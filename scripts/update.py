@@ -1,0 +1,58 @@
+"""Save today's TCGplayer market prices (via tcgcsv.com) to data/prices.json."""
+import json, pathlib, re, sys, time, urllib.request
+
+BASE = "https://tcgcsv.com/"
+GROUPS = dict(SVI=22873, PAL=23120, OBF=23228, MEW=23237, PAR=23286, PAF=23353, TEF=23381,
+              TWM=23473, SFA=23529, SCR=23537, SSP=23651, PRE=23821, JTG=24073, DRI=24269,
+              BLK=24325, WHT=24326, MEG=24380, PFL=24448, ASC=24541, POR=24587, CRI=24655,
+              PBL=24688, DLR=24831)
+GROUPS["30C"] = 24722
+KINDS = ["Booster Box", "Elite Trainer Box", "Booster Bundle"]
+SKIP = re.compile(r"case|pokemon center|pokémon center|enhanced|half|display|code card|exclusive|set of", re.I)
+
+
+def get(path):
+    req = urllib.request.Request(BASE + path, headers={"User-Agent": "PTCG-Index/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as res:
+        body = res.read().decode()
+    time.sleep(0.2)
+    return body
+
+
+def matches(name, kind):
+    """The plain product, allowing a variant tag such as [Koraidon]."""
+    return not SKIP.search(name) and bool(re.search(kind + r"(\s*[\[\(].*[\]\)]|\s+-\s+.*)?$", name, re.I))
+
+
+def main():
+    date = get("last-updated.txt").strip()[:10]
+    prices = {}
+    for code, gid in GROUPS.items():
+        products = json.loads(get(f"tcgplayer/3/{gid}/products"))["results"]
+        market = {}
+        for row in json.loads(get(f"tcgplayer/3/{gid}/prices"))["results"]:
+            if row.get("marketPrice") is not None:
+                market.setdefault(row["productId"], row["marketPrice"])
+        prices[code] = []
+        for kind in KINDS:
+            found = [p for p in products if matches(p["name"], kind) and p["productId"] in market]
+            for p in found:
+                print(f"{code}  {p['name']}: ${market[p['productId']]}")
+            # several versions of one product (two ETB designs) are averaged
+            values = [market[p["productId"]] for p in found]
+            prices[code].append(round(sum(values) / len(values), 2) if values else None)
+
+    count = sum(v is not None for row in prices.values() for v in row)
+    print(f"{count} prices for {date}")
+    if count < 40:
+        sys.exit("Too few prices found; keeping the old file.")
+
+    out = pathlib.Path(__file__).resolve().parent.parent / "data" / "prices.json"
+    snaps = json.loads(out.read_text())["snapshots"] if out.exists() else []
+    snaps = [s for s in snaps if s["date"] != date] + [{"date": date, "p": prices}]
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps({"snapshots": sorted(snaps, key=lambda s: s["date"])}, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

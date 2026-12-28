@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokémon Sealed Index</title>
+<meta name="claude:search" content="A Pokémon sealed product tracker styled like a stock quote page. Pick a set and product to see its price, growth percentage and line chart over time spans, for Scarlet & Violet and Mega Evolution sets.">
+<style>
+:root{--bg:#fff;--ink:#202124;--mut:#5f6368;--line:#dadce0;--up:#137333;--dn:#a50e0e;--hl:#e8f0fe;--ac:#1a73e8}
+@media(prefers-color-scheme:dark){:root{--bg:#202124;--ink:#e8eaed;--mut:#9aa0a6;--line:#3c4043;--up:#81c995;--dn:#f28b82;--hl:#303846;--ac:#8ab4f8}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 60px}.m{color:var(--mut);font-size:12px}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:5px 12px}button{cursor:pointer}
+button[aria-pressed=true]{background:var(--hl);border-color:var(--hl);color:var(--ac)}
+h1{font-size:24px;font-weight:400;margin:14px 0 0}#price{font-size:36px}.up{color:var(--up)}.dn{color:var(--dn)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#spans{border-bottom:1px solid var(--line);gap:0}#spans button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none}
+#spans button[aria-pressed=true]{border-bottom-color:var(--ac)}#spans button:disabled{opacity:.35;cursor:default}
+#chart{position:relative;touch-action:pan-y}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mut);font-size:11px}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;display:none;box-shadow:0 1px 6px #0003}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--hl)}a{color:var(--ac)}
+
+:root{--brand:#2f6f23;--panel:#fff;--page:#f2f3f3}
+@media(prefers-color-scheme:dark){:root{--brand:#24501c;--panel:#202124;--page:#141516}}
+body{background:var(--page)}main{max-width:1040px;padding:14px 12px 50px}
+header{background:var(--brand);color:#fff}header div{max-width:1040px;margin:auto;padding:0 12px}
+header b{display:block;font-size:19px;padding:12px 0 6px}nav{display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:4px solid transparent;border-radius:0;color:#fff;padding:8px 12px}
+nav button[aria-pressed=true]{background:none;color:#fff;border-bottom-color:#fff;font-weight:700}
+#tape{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+#tape button{border-radius:4px;background:var(--panel);text-align:left;padding:8px 10px;min-width:0}
+#tape button[aria-pressed=true]{background:var(--panel);color:inherit;border-color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
+#tape strong{display:block;font-size:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;margin-bottom:12px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel h2{font-size:15px;margin:0 0 8px;font-weight:700}h1{margin:6px 0 0}
+#stats{display:block;border:0;padding:0;margin:0}
+#stats>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:7px 0}
+#range{margin-top:12px}#range .t{height:6px;background:var(--line);border-radius:3px;position:relative;margin:8px 0 4px}
+#range .k{position:absolute;top:-4px;width:4px;height:14px;background:var(--ink);transform:translateX(-2px)}
+#range .l{display:flex;justify-content:space-between}
+th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media(max-width:500px){#spans{flex-wrap:nowrap;gap:0}#spans button{flex:1;padding-left:0;padding-right:0;min-width:0}.panel{padding:10px}}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
+#add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#add label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+#add input,#add select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#add input{width:110px}
+#pos{white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}#pos th,#pos td{text-align:right;padding:8px 10px}
+#pos th:first-child,#pos td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}#pos tbody tr{cursor:default}
+#pos th:first-child{background:var(--page)}
+#pos .sym{border:0;background:none;padding:0;font-weight:700;color:inherit;text-decoration:underline;border-radius:0}
+#pos .bar{height:4px;background:var(--brand);border-radius:2px;margin-left:auto;margin-top:3px}
+#pos tfoot td{font-weight:700;border-top:2px solid var(--line)}
+</style></head><body><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
+<main>
+<div id="tape"></div>
+<section id="v-quote">
+ <div class="panel"><div class="row" style="margin:0"><select id="set" aria-label="Look up a set"></select><span id="prods" class="row" style="margin:0"></span></div>
+ <div class="row" id="mode" role="group" aria-label="Growth measured against" style="margin-bottom:0"></div><div id="groups" hidden></div></div>
+ <div class="cols">
+  <div class="panel"><h1 id="name"></h1><div class="m" id="sub"></div>
+   <div><span id="price"></span> <span class="m" id="unit">USD</span></div><div id="delta"></div>
+   <div class="row" id="spans"></div><div id="chart"></div><div id="note" class="m"></div></div>
+  <aside class="panel"><h2>Key statistics</h2><div id="stats"></div><div id="range"></div></aside>
+ </div>
+</section>
+<section id="v-sets" class="panel" hidden><h2>All sets</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section id="v-port" hidden>
+ <div class="panel"><h2>Account summary</h2><div id="sum"></div></div>
+ <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div></div>
+ <div class="panel"><h2>Add a holding</h2><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
+</section>
+<section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">Daily prices are TCGplayer market prices collected from tcgcsv.com; products with several versions are averaged. Earlier month-end history and the Dec 26 snapshot come from other sources, so a product chart can step where they meet. The indexes are not moved by that change of source.</p><p class="m">History: month-end prices from <a href="https://tcgindex.io/pokemon">TCGIndex</a> product pages, read Dec 28, 2026; months before a set's release are left out. Some of its pages show headline prices that conflict with their own history tables; the tables are used here. Other current prices: <a href="https://doubleholo.com/pokemon/pack-prices">Double Holo</a>, Dec 26. Not financial advice.</p>
+</section>
+</main>
+<script>
+const SNAPSHOTS=[{date:"2026-12-26",p:{
+SVI:[301.51,148.51,98.28],PAL:[476.44,200.42,121.45],OBF:[375.86,250.05,119.82],MEW:[null,485.54,183.65],PAR:[284.92,142.21,101.14],PAF:[null,422.80,178.95],TEF:[325.59,142.04,88.57],TWM:[349.96,109.59,82.77],SFA:[null,112.24,52.36],SCR:[298.55,146.72,74.33],SSP:[304.92,150.44,72.64],PRE:[null,149.06,101.27],JTG:[205.31,136.49,44.36],DRI:[365.43,123.85,85.51],BLK:[null,160.64,97.37],WHT:[null,151.83,89.19],
+MEG:[299.61,117.33,66.92],PFL:[344.87,162.03,96.05],ASC:[null,133.30,98.43],POR:[174.96,59.21,35.86],CRI:[176.86,71.24,39.35],PBL:[184.28,71.05,39.61],"30C":[null,127.36,63.96],DLR:[180.78,72.10,41.44]}}];
+const SETS=`SVI|Scarlet & Violet|2023-03-31
+PAL|Paldea Evolved|2023-06-09
+OBF|Obsidian Flames|2023-08-11
+MEW|151*|2023-09-22
+PAR|Paradox Rift|2023-11-03
+PAF|Paldean Fates*|2024-01-26
+TEF|Temporal Forces|2024-03-22
+TWM|Twilight Masquerade|2024-05-24
+SFA|Shrouded Fable*|2024-08-02
+SCR|Stellar Crown|2024-09-13
+SSP|Surging Sparks|2024-11-08
+PRE|Prismatic Evolutions*|2025-01-17
+JTG|Journey Together|2025-03-28
+DRI|Destined Rivals|2025-05-30
+BLK|Black Bolt*|2025-07-18
+WHT|White Flare*|2025-07-18
+MEG|Mega Evolution|2025-09-26
+PFL|Phantasmal Flames|2025-11-14
+ASC|Ascended Heroes*|2026-01-30
+POR|Perfect Order|2026-03-27
+CRI|Chaos Rising|2026-05-22
+PBL|Pitch Black|2026-07-17
+30C|30th Celebration*|2026-09-16
+DLR|Delta Reign|2026-11-06`.split("\n").map((l,i)=>{const[c,n,d]=l.split("|");return{c,n:n.replace("*",""),sp:n.endsWith("*"),d,era:i<16?"SV":"ME"}});
+
+const PROD=[["Booster Box",161.64],["Elite Trainer Box",49.99],["Booster Bundle",26.94]];
+// Month-end prices Jan..Dec 2026; null = not available
+const HIST={
+"MEW:1":[425.67,481.38,622.14,601.42,659.29,609.67,616.10,569.14,482.84,494.16,488.09,487.25],
+"MEW:2":[118.73,143.90,179.83,198.66,191.93,186.93,182.75,176.58,170.58,163.10,164.55,177.93],
+"PRE:1":[140.19,174.42,180.38,168.93,174.44,211.68,166.71,149.77,139.49,120.50,122.39,134.74],
+"PRE:2":[67.66,74.15,75.20,90.10,91.95,91.74,88.34,91.64,86.10,78.16,76.48,76.78],
+"DRI:0":[488.79,535.25,578.74,596.22,605.13,581.38,540.76,402.88,413.74,382.19,392.29,367.78],
+"POR:0":[null,null,211.28,201.72,217.38,223.02,178.23,174.81,172.01,171.98,168.60,173.35],
+"PBL:0":[null,null,null,null,null,null,185.77,179.89,187.09,186.24,168.96,180.32],"SSP:0":[258.83,259.52,249.44,253.68,284.64,299.52,301.70,304.18,305.00,299.13,295.49,304.36],
+"SSP:2":[null,43.73,46.71,48.40,60.57,64.48,67.59,64.37,64.73,65.81,68.84,72.70],
+"MEG:0":[246.77,277.10,281.82,304.08,330.01,320.41,319.66,323.97,308.32,301.52,287.10,299.73],
+"MEG:2":[43.76,47.41,48.29,56.04,58.63,62.64,60.46,63.46,63.27,65.06,62.10,null]};
+const DATES=["01-31","02-28","03-31","04-30","05-31","06-30","07-31","08-31","09-30","10-31","11-30","12-27"].map(d=>Date.parse("2026-"+d+"T12:00Z"));
+const pts=a=>a.map((v,i)=>[DATES[i],v]).filter(p=>p[1]!=null);
+const S={};for(const k in HIST)S[k]=pts(HIST[k]);
+// chain-linked: each month moves by the average % change of the booster boxes priced in both months
+const GROUPS={ALL:["All Modern",["SSP","DRI","MEG","POR","PBL"]],SV:["Scarlet & Violet Block",["SSP","DRI"]],ME:["Mega Evolution Block",["MEG","POR","PBL"]]};
+for(const g in GROUPS){let v=100;S[g]=DATES.map((t,i)=>{if(i){const r=GROUPS[g][1].map(c=>HIST[c+":0"]).filter(h=>h[i]!=null&&h[i-1]!=null).map(h=>h[i]/h[i-1]-1);v*=1+r.reduce((x,y)=>x+y,0)/r.length}return[t,v]})}
+const SPANS=["1D","5D","1M","6M","YTD","1Y","5Y","Max"],BACK={"1M":1,"6M":6};
+const SPAN_DAYS={"1D":[1,.5],"5D":[5,1.5],"1M":[31,6],"6M":[183,16],"1Y":[365,16],"5Y":[1826,30]};
+function cut(s,sp){if(!s||s.length<2)return null;
+ if(sp==="Max")return s;
+ if(sp==="YTD"){const y=new Date(s.at(-1)[0]).getUTCFullYear();let i=s.findIndex(p=>new Date(p[0]).getUTCFullYear()===y);if(i)i--;return s.length-i>1?s.slice(i):null}
+ const [n,tol]=SPAN_DAYS[sp],want=s.at(-1)[0]-n*864e5;let i=0;s.forEach((p,k)=>{if(Math.abs(p[0]-want)<Math.abs(s[i][0]-want))i=k});
+ return i<s.length-1&&Math.abs(s[i][0]-want)<=tol*864e5?s.slice(i):null}
+const pct=a=>a?(a.at(-1)[1]/a[0][1]-1)*100:null;
+const fp=v=>v==null?"—":`<span class="${v>=0?"up":"dn"}">${v>=0?"+":""}${v.toFixed(2)}%</span>`;
+const $=i=>document.getElementById(i),day=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+let set="ALL",prod=0,span="YTD";
+let now=SNAPSHOTS.at(-1).p,asOf="Dec 26, 2026",live=false;
+const has=c=>[0,1,2].some(i=>S[c+":"+i]);
+function open_(c){set=c;const h=[0,1,2].find(i=>S[c+":"+i]);prod=h??[0,1,2].find(i=>now[c]?.[i]!=null)??0;show("quote");scrollTo({top:0})}
+$("set").innerHTML=`<option value="">Pick a set…</option>`+SETS.map(s=>`<option value="${s.c}">${s.n}${has(s.c)?" 📈":""}</option>`).join("");
+$("set").onchange=e=>e.target.value&&open_(e.target.value);
+function btn(parent,label,on,dis,fn){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",on);b.disabled=dis;b.onclick=fn;parent.append(b)}
+let msrp=false;
+const toPct=(v,i)=>(v/PROD[i][1]-1)*100;
+// MSRP view: average premium of the boxes priced that month
+for(const g in GROUPS)S["M"+g]=pts(DATES.map((_,i)=>{const v=GROUPS[g][1].map(c=>HIST[c+":0"][i]).filter(x=>x!=null);return v.length?v.reduce((t,x)=>t+toPct(x,0),0)/v.length:null}));
+function draw(){
+ $("mode").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode"),l,msrp===m,false,()=>{msrp=m;draw()}));
+ table();chrome();
+ const idx=!!GROUPS[set],s=SETS.find(x=>x.c===set),ser=S[idx?set:set+":"+prod],cur=idx?null:now[set][prod];
+ $("set").value=idx?"":set;$("prods").innerHTML="";$("groups").innerHTML="";for(const g in GROUPS)btn($("groups"),"📈 "+GROUPS[g][0],g===set,false,()=>{set=g;draw()});
+ if(!idx)PROD.forEach(([n],i)=>{if(now[set][i]!=null)btn($("prods"),n,i===prod,false,()=>{prod=i;draw()})});
+ $("name").textContent=idx?GROUPS[set][0]+" Index":s.n+" "+PROD[prod][0];
+ $("sub").textContent=idx?"Booster boxes of "+GROUPS[set][1].map(c=>SETS.find(x=>x.c===c).n).join(", ")+" · 100 = Jan 2026":(s.era==="SV"?"Scarlet & Violet":"Mega Evolution")+" · released "+s.d;
+ const last=ser?ser.at(-1):null,v=last?last[1]:cur;
+ // series shown on the chart: price or index, or % over MSRP
+ const view=!msrp?ser:idx?S["M"+set]:ser&&ser.map(p=>[p[0],toPct(p[1],prod)]);
+ $("unit").textContent=idx?(msrp?"vs MSRP":"points"):"USD";$("price").textContent=idx?(msrp?(S["M"+set].at(-1)[1]>=0?"+":"")+S["M"+set].at(-1)[1].toFixed(1)+"%":v.toFixed(2)):"$"+v.toFixed(2);
+ const a=cut(view,span);
+ if(a){const d=a.at(-1)[1]-a[0][1];$("delta").innerHTML=`<span class="${d>=0?"up":"dn"}">${d>=0?"+":"−"}${Math.abs(d).toFixed(2)} (${Math.abs(pct(a)).toFixed(2)}%) ${d>=0?"↑":"↓"}</span> <span class="m">${span} · ${day(a[0][0])} – ${day(a.at(-1)[0])}</span>`}
+ else $("delta").innerHTML=`<span class="m">Current price, ${asOf}</span>`;
+ if(msrp){const now_=view?view.at(-1)[1]:toPct(cur,prod);$("delta").innerHTML=`${fp(now_)} <span class="m">${idx?"average box premium over MSRP":"vs MSRP of $"+PROD[prod][1]}</span>`+(a?` <span class="m">· ${(a.at(-1)[1]-a[0][1]>=0?"up ":"down ")+Math.abs(a.at(-1)[1]-a[0][1]).toFixed(1)} points ${span}</span>`:"")}
+ $("spans").innerHTML="";SPANS.forEach(p=>btn($("spans"),p,p===span&&!!a,!cut(view,p),()=>{span=p;draw()}));
+ chart(a,idx);
+ $("note").textContent=ser?"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+". Greyed-out time spans don't have enough history yet."+(set==="MEG"&&prod===2?" This series ends Nov 2026.":"")+(idx?" Covers only the sets named above; later releases join once they are out.":""):"";
+ $("stats").innerHTML=ser?["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${(idx?"":"$")+f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join(""):"";
+ if(msrp&&view){const f_=v=>(v>=0?"+":"")+v.toFixed(1)+"%";$("stats").innerHTML=["1M","6M","YTD"].map(p=>{const c=cut(view,p);return`<div><div class="m">${p==="YTD"?"Start of 2026 data":p+" ago"}</div>${c?f_(c[0][1]):"—"}</div>`}).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n} vs MSRP</div>${f_(f(...view.map(p=>p[1])))}</div>`).join("")}
+ if(!idx)$("stats").innerHTML+=`<div><div class="m">MSRP</div>$${PROD[prod][1]}</div><div><div class="m">vs retail</div>${(v/PROD[prod][1]).toFixed(2)}×</div>`;
+}
+
+let view_="quote";
+function show(v){view_=v;for(const k of ["quote","port","sets","about"])$("v-"+k).hidden=k!==v;draw()}
+function chrome(){
+ $("nav").innerHTML="";[["Quote","quote"],["Portfolio","port"],["All Sets","sets"],["About","about"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>show(v)));
+ $("tape").innerHTML="";for(const g in GROUPS){const m=msrp?S["M"+g].at(-1)[1]:null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
+  $("tape").lastChild.innerHTML=`<span class="m">${g==="ALL"?"All Modern":g==="SV"?"SV Block":"Mega Block"}</span><strong>${msrp?(m>=0?"+":"")+m.toFixed(1)+"%":S[g].at(-1)[1].toFixed(2)}</strong><span class="m">${msrp?"vs MSRP":"1M "+fp(pct(cut(S[g],"1M")))}</span>`}
+ $("tape").hidden=view_==="port";$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
+}
+function range(){
+ const idx=!!GROUPS[set],ser=S[idx?set:set+":"+prod];if(!ser){$("range").innerHTML="";$("stats").innerHTML=`<div><span class="m">MSRP</span><span>$${PROD[prod][1]}</span></div><div><span class="m">vs retail</span><span>${(now[set][prod]/PROD[prod][1]).toFixed(2)}×</span></div>`;return}
+ const v=ser.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),c=v.at(-1),u=idx?"":"$";
+ $("range").innerHTML=`<div class="m">${idx?"Index":"Price"} range since Jan 2026</div><div class="t"><span class="k" style="left:${(c-lo)/(hi-lo||1)*100}%"></span></div><div class="l m"><span>${u}${lo.toFixed(2)}</span><span>${u}${hi.toFixed(2)}</span></div>`;
+}
+function chart(a,idx){
+ const el=$("chart");
+ if(!a){el.onpointermove=el.onpointerdown=el.onpointerleave=null;el.innerHTML=`<p class="m" style="padding:40px 0;text-align:center">No price history loaded for this product yet.</p>`;return}
+ const W=Math.max(el.clientWidth,280),H=250,L=48,B=20;
+ let lo=Math.min(...a.map(p=>p[1])),hi=Math.max(...a.map(p=>p[1]));const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
+ const x=t=>L+(t-a[0][0])/(a.at(-1)[0]-a[0][0])*(W-L-6),y=v=>8+(hi-v)/(hi-lo)*(H-B-8);
+ const col=a.at(-1)[1]>=a[0][1]?"var(--up)":"var(--dn)",line=a.map((p,i)=>(i?"L":"M")+x(p[0])+" "+y(p[1])).join("");
+ const step=Math.ceil(a.length/6);
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price line chart">`+
+ [0,1,2,3].map(i=>{const v=lo+(hi-lo)*(i+.5)/4;return`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+4}">${msrp?v.toFixed(0)+"%":(idx?"":"$")+v.toFixed(0)}</text>`}).join("")+
+ a.filter((_,i)=>(a.length-1-i)%step===0).map(p=>`<text x="${x(p[0])}" y="${H-3}" text-anchor="${p===a.at(-1)?"end":p===a[0]?"start":"middle"}">${new Date(p[0]).toLocaleDateString("en-US",a.at(-1)[0]-a[0][0]<62*864e5?{month:"short",day:"numeric",timeZone:"UTC"}:{month:"short",timeZone:"UTC"})}</text>`).join("")+
+ `<path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line id="cx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/><circle id="dot" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2" visibility="hidden"/></svg><div id="tip"></div>`;
+ el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width;const p=a.reduce((b,q)=>Math.abs(x(q[0])-mx)<Math.abs(x(b[0])-mx)?q:b);
+  for(const [id,at] of [["cx",{x1:x(p[0]),x2:x(p[0])}],["dot",{cx:x(p[0]),cy:y(p[1])}]]){for(const k in at)$(id).setAttribute(k,at[k]);$(id).setAttribute("visibility","visible")}
+  const t=$("tip");t.style.display="block";t.innerHTML=`<b>${msrp?(p[1]>=0?"+":"")+p[1].toFixed(1)+"%":(idx?"":"$")+p[1].toFixed(2)}</b> <span class="m">${day(p[0])}</span>`;t.style.left=Math.min(x(p[0])*r.width/W+8,r.width-t.offsetWidth)+"px"};
+ el.onpointerleave=()=>{$("tip").style.display="none";$("cx").setAttribute("visibility","hidden");$("dot").setAttribute("visibility","hidden")};
+}
+const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);return`<svg style="width:90px;height:28px;display:inline-block" viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--${v.at(-1)>=v[0]?"up":"dn"})" stroke-width="2" points="${v.map((y,i)=>i*86/(v.length-1)+2+","+(25-(y-lo)/(hi-lo||1)*22)).join(" ")}"/></svg>`};
+const draw0=draw;draw=function(){draw0();range()};
+function table(){
+ $("th").innerHTML=msrp?"<th>Set</th><th>Box</th><th>ETB</th><th>Bundle</th>":"<th>Set</th><th>Trend</th><th>1M</th><th>YTD</th>";
+ $("tnote").textContent=msrp?"Latest price compared with MSRP, as of "+asOf+". +100% means double retail.":"Tap a set for its products. Trend and growth follow the booster box, or the Elite Trainer Box for sets without one.";
+ $("tb").innerHTML=[...SETS].sort((a,b)=>has(b.c)-has(a.c)).map(s=>{if(msrp)return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td>`+now[s.c].map((v,i)=>`<td>${v==null?"—":fp(toPct(v,i))}</td>`).join("")+"</tr>";const k=S[s.c+":0"]||S[s.c+":1"];return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td><td>${spark(k)}</td><td>${fp(pct(cut(k,"1M")))}</td><td>${fp(pct(cut(k,"YTD")))}</td></tr>`}).join("");
+ $("tb").querySelectorAll("tr").forEach(t=>t.onclick=t.onkeydown=e=>{if(e.key&&e.key!=="Enter")return;open_(t.dataset.c)});
+}
+// ---- portfolio ----
+const KEY="sealed-holdings-v1",SHORT=["BOX","ETB","BNDL"];
+const valid=h=>h&&now[h.c]?.[h.p]!=null&&h.q>0&&h.cost>=0;
+let mine=[],demo=false,canSave=true;
+const load=()=>{try{return(JSON.parse(localStorage.getItem(KEY))||[]).filter(valid)}catch(e){canSave=false;return mine}};
+mine=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));canSave=true}catch(e){canSave=false}};
+const DEMO=[{c:"MEW",p:1,q:2,cost:250},{c:"SSP",p:0,q:1,cost:220},{c:"PRE",p:2,q:4,cost:45},{c:"MEG",p:0,q:1,cost:330}];
+const usd=v=>(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const gain=v=>v==null?"—":`<span class="${v>=0?"up":"dn"}">${v>=0?"+":""}${usd(v)}</span>`;
+// today's gain needs a price from the day before; stays blank until the data has one
+function dayMove(c,p){const a=SNAPSHOTS.at(-2),b=SNAPSHOTS.at(-1);if(!a?.tcg||!b.tcg||Date.parse(b.date)-Date.parse(a.date)!==864e5||a.p[c]?.[p]==null)return null;return b.p[c][p]-a.p[c][p]}
+function port(){
+ const list=demo?DEMO:mine;
+ const rows=list.map((h,i)=>{const ser=S[h.c+":"+h.p],last=ser?ser.at(-1)[1]:now[h.c][h.p],val=last*h.q,basis=h.cost*h.q,d=dayMove(h.c,h.p);
+  return{...h,i,last,val,basis,g:val-basis,gp:basis?(val/basis-1)*100:null,day:d==null?null:d*h.q,m:pct(cut(ser,"1M"))}});
+ const sum=k=>rows.reduce((t,r)=>t+r[k],0),V=sum("val"),B=sum("basis"),G=V-B,GP=B?G/B*100:null;
+ const D=rows.length&&rows.every(r=>r.day!=null)?sum("day"):null;
+ $("sum").innerHTML=[["Total account value",usd(V),""],["Today's gain/loss",gain(D),D==null?"Needs daily prices":fp(D/(V-D)*100)],["Total gain/loss",rows.length?gain(G):"—",rows.length?fp(GP):""],["Total cost basis",usd(B),""]].map(([l,v,x])=>`<div><span class="m">${l}</span><strong>${v}</strong><span class="m">${x}</span></div>`).join("");
+ $("pos").innerHTML=rows.length?`<thead><tr><th>Symbol</th><th>Last price</th><th>Today's gain</th><th>Total gain $</th><th>Total gain %</th><th>Current value</th><th>% of account</th><th>Qty</th><th>Cost per item</th><th>Cost basis</th><th>1M price change</th><th></th></tr></thead><tbody>`+
+  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td><button class="sym" data-go="${r.i}">${r.c} ${SHORT[r.p]}</button><div class="m">${SETS.find(x=>x.c===r.c).n}</div></td><td>${usd(r.last)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove ${r.c} ${SHORT[r.p]}">✕</button>`}</td></tr>`}).join("")+
+  `</tbody><tfoot><tr><td>Account total</td><td></td><td>${gain(D)}</td><td>${gain(G)}</td><td>${fp(GP)}</td><td>${usd(V)}</td><td>100.00%</td><td>${sum("q")}</td><td></td><td>${usd(B)}</td><td></td><td></td></tr></tfoot>`:"";
+ $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length?"":'<span class="m">No holdings yet. Add one below.</span>';
+ if(demo||!mine.length)btn($("example"),demo?"Close example":"Show an example",false,false,()=>{demo=!demo;port()});
+ $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", before selling fees and shipping.":"";
+ $("saved").textContent=canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
+ $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];open_(r.c);prod=r.p;draw()});
+ $("pos").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.del,1);save();port()});
+}
+$("aset").innerHTML=SETS.map(s=>`<option value="${s.c}">${s.n}</option>`).join("");
+function prods(){$("aprod").innerHTML=PROD.map(([n],i)=>now[$("aset").value][i]!=null?`<option value="${i}">${n}</option>`:"").join("");msrpFill()}
+function msrpFill(){$("acost").value=PROD[$("aprod").value][1]}
+$("aset").onchange=prods;$("aprod").onchange=msrpFill;prods();
+$("add").onsubmit=e=>{e.preventDefault();const h={c:$("aset").value,p:+$("aprod").value,q:Math.floor(+$("aqty").value),cost:+$("acost").value};if(!valid(h))return;
+ const o=mine.find(x=>x.c===h.c&&x.p===h.p);if(o){o.cost=(o.cost*o.q+h.cost*h.q)/(o.q+h.q);o.q+=h.q}else mine.push(h);
+ demo=false;save();port();$("aqty").value=1};
+port();
+// ---- daily prices saved by the GitHub job ----
+function apply(snaps){
+ const after=DATES.at(-1),last={},level={};let prev=null;
+ for(const g in GROUPS)level[g]=S[g].at(-1)[1];
+ for(const sn of snaps){const t=Date.parse(sn.date+"T20:00Z"),p={};
+  // a price missing today keeps its last known value
+  for(const s of SETS)p[s.c]=[0,1,2].map(i=>sn.p[s.c]?.[i]??now[s.c]?.[i]??null);
+  now=p;SNAPSHOTS.push({date:sn.date,p,tcg:true});asOf=day(t);live=true;
+  if(t<=after)continue;
+  for(const k in HIST){const[c,i]=k.split(":");if(sn.p[c]?.[i]!=null)S[k].push([t,sn.p[c][i]])}
+  for(const g in GROUPS){const boxes=GROUPS[g][1].map(c=>[c,sn.p[c]?.[0]]).filter(x=>x[1]!=null);
+   if(prev){const r=boxes.filter(([c])=>prev[c]?.[0]!=null).map(([c,v])=>v/prev[c][0]-1);if(r.length)level[g]*=1+r.reduce((x,y)=>x+y,0)/r.length}
+   S[g].push([t,level[g]]);if(boxes.length)S["M"+g].push([t,boxes.reduce((x,[,v])=>x+toPct(v,0),0)/boxes.length])}
+  prev=sn.p}
+}
+addEventListener("resize",draw);draw();
+fetch("data/prices.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d){apply(d.snapshots);mine=load();port();draw()}}).catch(()=>{});
+</script></body></html>

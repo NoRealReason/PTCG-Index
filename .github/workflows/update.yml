@@ -1,0 +1,43 @@
+name: Update prices and site
+on:
+  schedule:
+    - cron: "30 21 * * *"   # after TCGCSV's daily 20:00 UTC refresh
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch prices
+        run: python3 scripts/update.py
+        continue-on-error: true
+        id: fetch
+      - name: Save prices
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          if [ -d data ]; then git add data; fi
+          git diff --cached --quiet || { git commit -m "Daily prices" && git push; }
+      - name: Collect the site
+        run: mkdir _site && cp index.html _site/ && if [ -d data ]; then cp -r data _site/; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Report a failed price fetch
+        if: steps.fetch.outcome == 'failure'
+        run: exit 1
