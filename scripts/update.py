@@ -8,7 +8,7 @@ GROUPS = dict(SVI=22873, PAL=23120, OBF=23228, MEW=23237, PAR=23286, PAF=23353, 
               PBL=24688, DLR=24831)
 GROUPS["30C"] = 24722
 KINDS = ["Booster Box", "Elite Trainer Box", "Booster Bundle"]
-SKIP = re.compile(r"case|pokemon center|pokémon center|enhanced|half|display|code card|exclusive|set of", re.I)
+SKIP = re.compile(r"case|pokemon center|pokémon center|enhanced|half|display|code card|exclusive|set of|costco|2-pack", re.I)
 
 
 def get(path):
