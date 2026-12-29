@@ -61,7 +61,9 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
 [aria-expanded=false]+.go{display:none}
 #pchart{position:relative;touch-action:pan-y}
-#csym,#ckey{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#csym{width:110px;text-transform:uppercase}#cform,#kform{align-items:center}#cpk{max-width:100%}
+#csym,#ckey{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#csym{width:170px;box-sizing:border-box}#symbox{position:relative}
+#ticks{position:absolute;z-index:5;left:0;width:min(300px,calc(100vw - 50px));margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
+#ticks li{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line)}#ticks li[aria-selected=true],#ticks li:hover{background:var(--page)}#cform,#kform{align-items:center}#cpk{max-width:100%}
 .leg{display:flex;align-items:center;gap:8px;padding:3px 0}.leg i{width:14px;height:4px;border-radius:2px}.leg span{min-width:0}
 #cchart{position:relative;touch-action:pan-y}#ctip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;display:none;font-size:12px}
 :root{--alt:#b45309}@media(prefers-color-scheme:dark){:root{--alt:#fdba74}}
@@ -90,7 +92,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products, e.g. prismatic etb" aria-label="Search products"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
 <section id="v-cmp" class="panel" hidden><h2>Compare with a stock or ETF</h2>
- <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index"></select><span>vs</span><input id="csym" aria-label="Stock or ETF symbol" value="SPY" maxlength="10" autocapitalize="characters" autocomplete="off" list="csyms"><datalist id="csyms"><option value="SPY">S&amp;P 500 ETF</option><option value="QQQ">Nasdaq-100 ETF</option><option value="NTDOY">Nintendo</option><option value="HAS">Hasbro</option><option value="GME">GameStop</option></datalist><button>Compare</button></form>
+ <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index"></select><span>vs</span><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol or name"><ul id="ticks" role="listbox" hidden></ul></span><button>Compare</button></form>
  <div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
  <div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
 <section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
@@ -339,9 +341,107 @@ function overlay(lines,start,end){
  el.onpointerleave=()=>{el.querySelector("#ctip").style.display="none";el.querySelector("#ccx").setAttribute("visibility","hidden")};
 }
 $("cpk").onchange=()=>compare();
-$("cform").onsubmit=e=>{e.preventDefault();sym=$("csym").value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"")||"SPY";$("csym").value=sym;loadStock(sym)};
+$("cform").onsubmit=e=>{e.preventDefault();showTicks(false);sym=$("csym").value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"")||"SPY";$("csym").value=sym;loadStock(sym)};
 $("kform").onsubmit=e=>{e.preventDefault();avKey=$("ckey").value.trim();if(!avKey)return;store.set(AV,avKey);$("ckey").value="";loadStock(sym)};
 $("nav").addEventListener("click",()=>{if(view_==="cmp"&&stock?.s!==sym&&loading!==sym)loadStock(sym)});
+// ---- ticker suggestions ----
+const TICKERS=`SPY|SPDR S&P 500 ETF
+VOO|Vanguard S&P 500 ETF
+IVV|iShares Core S&P 500 ETF
+RSP|Invesco S&P 500 Equal Weight ETF
+SPYG|SPDR S&P 500 Growth ETF
+SPYD|SPDR S&P 500 High Dividend ETF
+VTI|Vanguard Total Stock Market ETF
+QQQ|Invesco QQQ, Nasdaq-100 ETF
+DIA|SPDR Dow Jones Industrial Average ETF
+IWM|iShares Russell 2000 small-cap ETF
+VT|Vanguard Total World Stock ETF
+VXUS|Vanguard Total International Stock ETF
+SCHD|Schwab US Dividend Equity ETF
+VUG|Vanguard Growth ETF
+VTV|Vanguard Value ETF
+VGT|Vanguard Information Technology ETF
+XLK|Technology Select Sector SPDR ETF
+XLF|Financial Select Sector SPDR ETF
+XLE|Energy Select Sector SPDR ETF
+XLV|Health Care Select Sector SPDR ETF
+SMH|VanEck Semiconductor ETF
+GLD|SPDR Gold Shares ETF
+SLV|iShares Silver Trust
+BND|Vanguard Total Bond Market ETF
+IBIT|iShares Bitcoin Trust ETF
+NTDOY|Nintendo
+SONY|Sony
+HAS|Hasbro
+MAT|Mattel
+GME|GameStop
+EBAY|eBay, owner of TCGplayer
+RBLX|Roblox
+EA|Electronic Arts
+TTWO|Take-Two Interactive
+DIS|Disney
+NFLX|Netflix
+AAPL|Apple
+MSFT|Microsoft
+NVDA|Nvidia
+AMZN|Amazon
+GOOGL|Alphabet, Google
+META|Meta Platforms, Facebook
+TSLA|Tesla
+AMD|Advanced Micro Devices
+INTC|Intel
+AVGO|Broadcom
+PLTR|Palantir
+COIN|Coinbase
+HOOD|Robinhood
+BRK.B|Berkshire Hathaway
+JPM|JPMorgan Chase
+BAC|Bank of America
+V|Visa
+MA|Mastercard
+WMT|Walmart
+COST|Costco
+TGT|Target
+MCD|McDonald's
+SBUX|Starbucks
+KO|Coca-Cola
+PEP|PepsiCo
+NKE|Nike
+F|Ford
+GM|General Motors
+BA|Boeing
+XOM|Exxon Mobil`.split("\n").map(l=>{const[t,n]=l.split("|");return{t,n}});
+const flat=x=>x.toLowerCase().replace(/&/g,"").replace(/[^a-z0-9 ]+/g," ").trim();
+function suggest(q){
+ const f=flat(q),up=q.trim().toUpperCase();if(!f)return[];
+ const rank=o=>{if(o.t===up)return 100;let r=0;if(o.t.startsWith(up))r=60-o.t.length;
+  if(/^s\s?p( ?5(00?)?)?$/.test(f)&&o.n.includes("S&P 500"))r=Math.max(r,70-TICKERS.indexOf(o));
+  const words=flat(o.n).split(/ +/);if(f.split(/ +/).every(t=>words.some(w=>w.startsWith(t))))r=Math.max(r,40);return r};
+ const out=TICKERS.map(o=>[rank(o),o]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,7).map(x=>x[1]);
+ // always let an unlisted symbol through, or look it up by name
+ if((up.length<6||!out.length)&&/^[A-Z0-9.\-]{1,10}$/.test(up)&&!out.some(o=>o.t===up))out.push({t:up,n:"Use this symbol as typed"});
+ if(avKey)out.push({find:q.trim(),n:"Search all symbols (uses 1 free request)"});
+ return out}
+let ticks=[],tat=0;
+function showTicks(open=ticks.length>0){$("ticks").hidden=!open;$("csym").setAttribute("aria-expanded",open);
+ $("ticks").innerHTML=ticks.map((o,i)=>`<li role="option" id="tick${i}" aria-selected="${i===tat}" data-i="${i}">${o.t?`<b>${esc(o.t)}</b> `:""}<span class="m">${esc(o.n)}</span></li>`).join("");
+ $("csym").setAttribute("aria-activedescendant",open?"tick"+tat:"");$("tick"+tat)?.scrollIntoView({block:"nearest"})}
+async function findSymbols(q){
+ ticks=[{n:"Searching…"}];tat=0;showTicks();
+ try{const d=await(await fetch(`https://www.alphavantage.co/query?function=SYMBOL_SEARCH&keywords=${encodeURIComponent(q)}&apikey=${encodeURIComponent(avKey)}`)).json();
+  ticks=(d.bestMatches||[]).slice(0,8).map(m=>({t:m["1. symbol"],n:m["2. name"]+" · "+m["4. region"]}));
+  if(!ticks.length)ticks=[{n:d.bestMatches?"No matches":"Couldn't search. You may have used today's free requests."}];
+ }catch(e){ticks=[{n:"Couldn't reach Alpha Vantage"}]}
+ tat=0;if(document.activeElement===$("csym"))showTicks()}
+function pickTick(o){if(!o)return;if(o.find)return findSymbols(o.find);if(!o.t)return;$("csym").value=o.t;showTicks(false);$("cform").requestSubmit()}
+$("csym").oninput=()=>{ticks=suggest($("csym").value);tat=0;showTicks()};
+$("csym").onfocus=()=>$("csym").select();
+$("csym").onkeydown=e=>{const open=!$("ticks").hidden;if(e.key==="Escape"){showTicks(false);return}
+ if(e.key==="Enter"&&open){e.preventDefault();pickTick(ticks[tat]);return}
+ if(open&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();tat=(tat+(e.key==="ArrowDown"?1:ticks.length-1))%ticks.length;showTicks()}};
+$("csym").onblur=()=>showTicks(false);
+$("ticks").onpointerdown=e=>e.preventDefault();
+$("ticks").onclick=e=>{const li=e.target.closest("li");if(li)pickTick(ticks[li.dataset.i])};
 // ---- product search ----
 const SAY={etb:"elite trainer box",bb:"booster box",upc:"ultra premium collection",spc:"super premium collection",pc:"pokemon center",pkc:"pokemon center"};
 const words=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
