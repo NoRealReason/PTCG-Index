@@ -93,8 +93,8 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products, e.g. prismatic etb" aria-label="Search products"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
 <section id="v-cmp" class="panel" hidden><h2>Compare with a stock or ETF</h2>
- <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index"></select><span>vs</span><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol or name"><ul id="ticks" role="listbox" hidden></ul></span><button>Compare</button></form>
- <div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
+ <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index"></select><span>vs</span><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol, name or sector"><ul id="ticks" role="listbox" hidden></ul></span><button>Compare</button></form>
+ <div class="m">Try a sector, such as semiconductors, healthcare or energy.</div><div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
  <div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><select class="feewho" aria-label="Where you would sell"><option value="tcg">TCGplayer</option><option value="ebay">eBay</option></select></div><div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
 <section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
 </main>
@@ -358,6 +358,27 @@ document.querySelectorAll(".fees").forEach(f=>f.onchange=()=>{feeOn=f.querySelec
  syncFees();port();if(view_==="cmp")compare()});
 syncFees();
 // ---- ticker suggestions ----
+const SECTORS=`Semiconductors|semiconductor chips|SOXQ~Invesco PHLX Semiconductor ETF,SMH~VanEck Semiconductor ETF,SOXX~iShares Semiconductor ETF,FSELX~Fidelity Select Semiconductors Fund
+Healthcare|healthcare health care medical|XLV~Health Care Select Sector SPDR ETF,VHT~Vanguard Health Care ETF,IYH~iShares US Healthcare ETF,FSPHX~Fidelity Select Health Care Fund
+Biotech|biotech biotechnology|XBI~SPDR S&P Biotech ETF,IBB~iShares Biotechnology ETF,FBIOX~Fidelity Select Biotechnology Fund
+Technology|technology tech software|XLK~Technology Select Sector SPDR ETF,VGT~Vanguard Information Technology ETF,FTEC~Fidelity MSCI Information Technology ETF,FSPTX~Fidelity Select Technology Fund
+Financials|financials finance banks banking|XLF~Financial Select Sector SPDR ETF,VFH~Vanguard Financials ETF,KBE~SPDR S&P Bank ETF,FSRBX~Fidelity Select Banking Fund
+Energy|energy oil gas|XLE~Energy Select Sector SPDR ETF,VDE~Vanguard Energy ETF,FSENX~Fidelity Select Energy Fund
+Clean energy|clean energy solar renewable|ICLN~iShares Global Clean Energy ETF,TAN~Invesco Solar ETF
+Consumer discretionary|consumer discretionary retail|XLY~Consumer Discretionary Select Sector SPDR ETF,VCR~Vanguard Consumer Discretionary ETF,XRT~SPDR S&P Retail ETF
+Consumer staples|consumer staples food|XLP~Consumer Staples Select Sector SPDR ETF,VDC~Vanguard Consumer Staples ETF
+Industrials|industrials industrial|XLI~Industrial Select Sector SPDR ETF,VIS~Vanguard Industrials ETF
+Defense and aerospace|defense aerospace|ITA~iShares US Aerospace & Defense ETF,XAR~SPDR S&P Aerospace & Defense ETF,FSDAX~Fidelity Select Defense & Aerospace Fund
+Utilities|utilities utility|XLU~Utilities Select Sector SPDR ETF,VPU~Vanguard Utilities ETF
+Real estate|real estate reit housing|VNQ~Vanguard Real Estate ETF,XLRE~Real Estate Select Sector SPDR ETF,ITB~iShares US Home Construction ETF
+Materials|materials mining|XLB~Materials Select Sector SPDR ETF,VAW~Vanguard Materials ETF
+Communication|communication media telecom|XLC~Communication Services Select Sector SPDR ETF,VOX~Vanguard Communication Services ETF
+Video games|video games gaming esports|ESPO~VanEck Video Gaming and eSports ETF,HERO~Global X Video Games & Esports ETF
+Cybersecurity|cybersecurity security|CIBR~First Trust Nasdaq Cybersecurity ETF
+Gold and silver|gold silver metals|GLD~SPDR Gold Shares ETF,SLV~iShares Silver Trust
+Bonds|bonds bond fixed income|BND~Vanguard Total Bond Market ETF,AGG~iShares Core US Aggregate Bond ETF
+International|international world emerging global|VXUS~Vanguard Total International Stock ETF,VT~Vanguard Total World Stock ETF,VWO~Vanguard Emerging Markets ETF
+Total market|broad total market index|VTI~Vanguard Total Stock Market ETF,SPY~SPDR S&P 500 ETF,FXAIX~Fidelity 500 Index Fund,QQQ~Invesco QQQ, Nasdaq-100 ETF`.split("\n").map(l=>{const[label,words,funds]=l.split("|");return{label,words,funds:funds.split(/,(?=[A-Z.]+~)/).map(f=>f.split("~"))}});
 const TICKERS=`SPY|SPDR S&P 500 ETF
 VOO|Vanguard S&P 500 ETF
 IVV|iShares Core S&P 500 ETF
@@ -430,9 +451,12 @@ function suggest(q){
  const rank=o=>{if(o.t===up)return 100;let r=0;if(o.t.startsWith(up))r=60-o.t.length;
   if(/^s\s?p( ?5(00?)?)?$/.test(f)&&o.n.includes("S&P 500"))r=Math.max(r,70-TICKERS.indexOf(o));
   const words=flat(o.n).split(/ +/);if(f.split(/ +/).every(t=>words.some(w=>w.startsWith(t))))r=Math.max(r,40);return r};
- const out=TICKERS.map(o=>[rank(o),o]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,7).map(x=>x[1]);
+ // a sector name lists its ETFs and funds first
+ const asked=f.split(/ +/),sector=f.length>2?SECTORS.find(x=>asked.every(t=>x.words.split(" ").some(w=>w.startsWith(t)||(t.length>3&&t.replace(/s$/,"")===w)))):null;
+ const picks=sector?sector.funds.map(([t,n])=>({t,n:n+" · "+sector.label})):[];
+ const out=[...picks,...TICKERS.map(o=>[rank(o),o]).filter(x=>x[0]&&!picks.some(p=>p.t===x[1].t)).sort((a,b)=>b[0]-a[0]).map(x=>x[1])].slice(0,7);
  // always let an unlisted symbol through, or look it up by name
- if((up.length<6||!out.length)&&/^[A-Z0-9.\-]{1,10}$/.test(up)&&!out.some(o=>o.t===up))out.push({t:up,n:"Use this symbol as typed"});
+ if(!picks.length&&(up.length<6||!out.length)&&/^[A-Z0-9.\-]{1,10}$/.test(up)&&!out.some(o=>o.t===up))out.push({t:up,n:"Use this symbol as typed"});
  if(avKey)out.push({find:q.trim(),n:"Search all symbols (uses 1 free request)"});
  return out}
 let ticks=[],tat=0;
