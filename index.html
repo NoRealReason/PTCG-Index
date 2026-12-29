@@ -313,7 +313,7 @@ async function edit(change){
   if(user?.uid===uid){mine=list;say("");port()}return true}
  catch(e){console.error(e);say("Couldn't reach your account, so that change wasn't saved. Check your connection and try again.");$("acct").scrollIntoView({block:"nearest"});return false}}
 async function refresh(){if(!user)return;const uid=user.uid;try{const d=await fb.getDoc(fb.doc(db,"users",uid));if(user?.uid===uid){mine=(d.data()?.holdings||[]).filter(shaped);port()}}catch(e){console.error(e)}}
-addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+addEventListener("visibilitychange",async()=>{if(document.hidden)return;refresh();if(user&&!user.emailVerified&&user.reload)try{await user.reload();if(user?.emailVerified)account()}catch(e){console.error(e)}});
 async function signedIn(u){
  user=u;demo=false;deleting=false;amsg="";
  if(!u){mine=guest();account();port();return}
@@ -333,18 +333,18 @@ function account(){
   const swap=v=>{const e=$("aemail").value,p=$("apass").value;signup=v;amsg="";account();$("aemail").value=e;$("apass").value=p};
   $("ain").onclick=()=>swap(false);$("aup").onclick=()=>swap(true);
   $("aform").onsubmit=e=>{e.preventDefault();const email=$("aemail").value.trim(),pass=$("apass").value,name=$("aname")?.value.trim();
-   attempt(async()=>{if(!signup){await fb.signInWithEmailAndPassword(auth,email,pass);return}const c=await fb.createUserWithEmailAndPassword(auth,email,pass);await fb.updateProfile(c.user,{displayName:name});account()})};
+   attempt(async()=>{if(!signup){await fb.signInWithEmailAndPassword(auth,email,pass);return}const c=await fb.createUserWithEmailAndPassword(auth,email,pass);await fb.updateProfile(c.user,{displayName:name});account();await fb.sendEmailVerification(c.user);say("We sent a verification link to "+email+". Check spam too.")})};
   if($("aforgot"))$("aforgot").onclick=()=>{const email=$("aemail").value.trim();if(!email){say(WHY["auth/missing-email"]);return}attempt(async()=>{await fb.sendPasswordResetEmail(auth,email);say("If that email has an account, a reset link is on its way. Check spam too.")})};
   $("agoogle").onclick=()=>attempt(()=>fb.signInWithPopup(auth,new fb.GoogleAuthProvider()));
  }else{
   const byPass=user.providerData.some(p=>p.providerId==="password");
-  el.innerHTML=`<div>Signed in as <b>${esc(user.displayName||user.email)}</b></div><div class="m">${esc(user.email||"")}</div>`+(deleting?`<form id="dform"><div class="m">This deletes your account and saved holdings for good.</div>${byPass?'<input id="dpass" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password" required>':""}<div class="row"><button>Delete for good</button><button type="button" id="dno">Cancel</button></div></form>`:`<div class="row"><button type="button" id="aout">Sign out</button><button type="button" id="adel">Delete account</button></div>`)+`<div class="m" id="amsg" role="status"></div>`;
+  el.innerHTML=`<div>Signed in as <b>${esc(user.displayName||user.email)}</b></div><div class="m">${esc(user.email||"")}${user.emailVerified?" · verified":""}</div>`+(byPass&&!user.emailVerified&&!deleting?`<div class="row"><span class="m" style="flex-basis:100%">Your email isn't verified yet. Open the link we email you.</span><button type="button" id="averify">Send link</button></div>`:"")+(deleting?`<form id="dform"><div class="m">This deletes your account and saved holdings for good.</div>${byPass?'<input id="dpass" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password" required>':""}<div class="row"><button>Delete for good</button><button type="button" id="dno">Cancel</button></div></form>`:`<div class="row"><button type="button" id="aout">Sign out</button><button type="button" id="adel">Delete account</button></div>`)+`<div class="m" id="amsg" role="status"></div>`;
   if(deleting){$("dno").onclick=()=>{deleting=false;amsg="";account()};
    $("dform").onsubmit=e=>{e.preventDefault();const pass=$("dpass")?.value,u=user;attempt(async()=>{
     // confirm it's really you before anything is removed
     if(byPass)await fb.reauthenticateWithCredential(u,fb.EmailAuthProvider.credential(u.email,pass));else await fb.reauthenticateWithPopup(u,new fb.GoogleAuthProvider());
     await fb.deleteDoc(fb.doc(db,"users",u.uid));await fb.deleteUser(u)})}}
-  else{$("aout").onclick=()=>attempt(()=>fb.signOut(auth));$("adel").onclick=()=>{deleting=true;amsg="";account()}}
+  else{if($("averify"))$("averify").onclick=()=>attempt(async()=>{await fb.sendEmailVerification(user);say("Link sent to "+user.email+". Check spam too.")});$("aout").onclick=()=>attempt(()=>fb.signOut(auth));$("adel").onclick=()=>{deleting=true;amsg="";account()}}
  }
  say(amsg);
 }
