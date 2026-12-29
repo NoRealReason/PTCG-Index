@@ -61,8 +61,14 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
 [aria-expanded=false]+.go{display:none}
 #pchart{position:relative;touch-action:pan-y}
+#csym,#ckey{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#csym{width:110px;text-transform:uppercase}#cform,#kform{align-items:center}#cpk{max-width:100%}
+.leg{display:flex;align-items:center;gap:8px;padding:3px 0}.leg i{width:14px;height:4px;border-radius:2px}.leg span{min-width:0}
+#cchart{position:relative;touch-action:pan-y}#ctip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;display:none;font-size:12px}
+:root{--alt:#b45309}@media(prefers-color-scheme:dark){:root{--alt:#fdba74}}
+#cspans{border-bottom:1px solid var(--line);gap:0}#cspans button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none}#cspans button[aria-pressed=true]{border-bottom-color:var(--ac)}
 #pspans{border-bottom:1px solid var(--line);gap:0;flex-wrap:nowrap}#pspans button{flex:1;padding:5px 0;border:0;border-radius:0;border-bottom:3px solid transparent;background:none}
 #pspans button[aria-pressed=true]{border-bottom-color:var(--ac)}#pspans button:disabled{opacity:.35;cursor:default}
+nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{padding:8px 7px!important}}
 </style></head><body><div id="pop" hidden><div class="ph" hidden><h2 id="ptitle"></h2><span id="plink"></span></div><div class="m" id="psub"></div><div id="pprice"></div><div id="pdelta"></div><div class="row" id="pspans"></div><div id="pchart"></div></div><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
 <main>
 <div id="tape"></div>
@@ -83,7 +89,11 @@ tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
  <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div></div>
  <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products, e.g. prismatic etb" aria-label="Search products"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
-<section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. Not financial advice.</p></section>
+<section id="v-cmp" class="panel" hidden><h2>Compare with a stock or ETF</h2>
+ <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index"></select><span>vs</span><input id="csym" aria-label="Stock or ETF symbol" value="SPY" maxlength="10" autocapitalize="characters" autocomplete="off" list="csyms"><datalist id="csyms"><option value="SPY">S&amp;P 500 ETF</option><option value="QQQ">Nasdaq-100 ETF</option><option value="NTDOY">Nintendo</option><option value="HAS">Hasbro</option><option value="GME">GameStop</option></datalist><button>Compare</button></form>
+ <div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
+ <div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
+<section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
 </main>
 <script>
 const SNAPSHOTS=[{date:"2026-12-27",p:{"SVI":[300.31,147.23,98.48],"PAL":[476.44,200.78,122.35],"OBF":[375.86,251.08,119.82],"MEW":[null,486.62,182.93],"PAR":[284.75,138.07,101.97],"PAF":[null,421.16,182.58],"TEF":[327.07,137.72,89.01],"TWM":[349.96,109.56,82.91],"SFA":[null,112.56,51.12],"SCR":[299.27,151.84,74.0],"SSP":[306.83,148.9,66.55],"PRE":[null,148.94,99.26],"JTG":[203.36,136.49,45.53],"DRI":[365.39,120.16,70.0],"BLK":[null,171.15,92.2],"WHT":[null,154.55,89.24],"MEG":[299.97,116.91,68.53],"PFL":[339.66,163.02,100.96],"ASC":[null,133.73,95.2],"POR":[175.15,63.0,37.72],"CRI":[172.54,69.63,39.43],"PBL":[185.5,72.99,39.75],"DLR":[181.85,72.68,44.47],"30C":[null,129.13,63.73]}}];
@@ -182,12 +192,12 @@ function draw(){
 }
 
 let view_="quote";
-function show(v){view_=v;for(const k of ["quote","port","sets","about"])$("v-"+k).hidden=k!==v;draw()}
+function show(v){view_=v;for(const k of ["quote","port","cmp","sets","about"])$("v-"+k).hidden=k!==v;draw()}
 function chrome(){
- $("nav").innerHTML="";[["Quote","quote"],["Portfolio","port"],["All Sets","sets"],["About","about"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>show(v)));
+ $("nav").innerHTML="";[["Quote","quote"],["Portfolio","port"],["Compare","cmp"],["All Sets","sets"],["About","about"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>show(v)));
  $("tape").innerHTML="";for(const g of ["ALL","SV","ME"]){const m=msrp?S["M"+g].at(-1)[1]:null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
   $("tape").lastChild.innerHTML=`<span class="m">${g==="ALL"?"All Modern":g==="SV"?"SV Block":"Mega Block"}</span><strong>${msrp?(m>=0?"+":"")+m.toFixed(1)+"%":S[g].at(-1)[1].toFixed(2)}</strong><span class="m">${msrp?"vs MSRP":"1M "+fp(pct(cut(S[g],"1M")))}</span>`}
- $("tape").hidden=view_==="port";$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
+ $("tape").hidden=view_==="port"||view_==="cmp";if(view_==="cmp")compare();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
 }
 function range(){
  const idx=!!GROUPS[set],ser=S[idx?set:set+":"+prod];if(!ser){$("range").innerHTML="";$("stats").innerHTML=`<div><span class="m">MSRP</span><span>$${PROD[prod][1]}</span></div><div><span class="m">vs retail</span><span>${(now[set][prod]/PROD[prod][1]).toFixed(2)}×</span></div>`;return}
@@ -276,6 +286,62 @@ function drawItem(){
  chart(a,false,$("pchart"),false);
 }
 $("etf").onclick=e=>{const b=e.target.closest(".pname");if(b)toggleItem("etf",set.slice(2),b.dataset.k)};
+// ---- compare with a stock or ETF ----
+const AV="alphavantage-key",STOCK="stock-cache:";
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let avKey=store.get(AV)||"",cspan="1Y",sym="SPY",stock=null,loading="";
+function choices(){const cur=$("cpk").value||"ALL";$("cpk").innerHTML=["ALL","SV","ME"].map(g=>`<option value="${g}">${GROUPS[g][0]} Index</option>`).join("")+SETS.filter(x=>S["E:"+x.c]).map(x=>`<option value="E:${x.c}">${x.n} Sealed</option>`).join("");$("cpk").value=cur;if(!$("cpk").value)$("cpk").value="ALL"}
+// weekly closes adjusted for dividends and splits, kept for the day in this browser
+async function loadStock(s){
+ const today=new Date().toISOString().slice(0,10);
+ try{const c=JSON.parse(store.get(STOCK+s));if(c?.day===today){stock={s,pts:c.pts};return compare()}}catch(e){}
+ if(!avKey){stock=null;return compare()}
+ loading=s;compare();
+ try{const d=await(await fetch(`https://www.alphavantage.co/query?function=TIME_SERIES_WEEKLY_ADJUSTED&symbol=${encodeURIComponent(s)}&apikey=${encodeURIComponent(avKey)}`)).json();
+  if(s!==sym)return;
+  const rows=d["Weekly Adjusted Time Series"];
+  if(!rows)throw Error(d["Error Message"]?"Alpha Vantage doesn't recognize "+s+".":"Alpha Vantage didn't send prices. Check your key, or you may have used today's free requests.");
+  const pts=Object.entries(rows).map(([k,v])=>[Date.parse(k+"T20:00Z"),+v["5. adjusted close"]]).filter(p=>p[1]>0).sort((a,b)=>a[0]-b[0]);
+  stock={s,pts};store.set(STOCK+s,JSON.stringify({day:today,pts}));loading="";compare()
+ }catch(e){if(s!==sym)return;stock=null;loading="";compare(e.name==="TypeError"?"Couldn't reach Alpha Vantage. Try again in a minute.":e.message)}
+}
+const valueAt=(a,t)=>{let v=null;for(const p of a){if(p[0]>t)break;v=p[1]}return v};
+function compare(error){
+ choices();
+ const id=$("cpk").value,poke=S[id],pname=$("cpk").selectedOptions[0].text,other=stock?.s===sym?stock.pts:null;
+ $("ckeybox").hidden=!!avKey&&!error;
+ $("cmsg").textContent=error||(loading===sym&&!other?"Loading "+sym+"…":!other&&!avKey?"Add your key to draw the "+sym+" line.":"");
+ const end=other?Math.min(poke.at(-1)[0],other.at(-1)[0]+6*864e5):poke.at(-1)[0];
+ const first=Math.max(poke[0][0],other?other[0][0]:0);
+ const back={"1M":31,"6M":183,"1Y":365}[cspan];
+ const start=Math.max(first,cspan==="Max"?first:cspan==="YTD"?Date.UTC(new Date(end).getUTCFullYear()-1,11,31,20):end-back*864e5);
+ // both lines as % change since the same start date
+ const line=(src)=>{const base=valueAt(src,start)??src[0][1];return[[start,0],...src.filter(p=>p[0]>start&&p[0]<=end).map(p=>[p[0],(p[1]/base-1)*100])]};
+ const lines=[{n:pname,c:"var(--ac)",a:line(poke)}];if(other)lines.push({n:sym,c:"var(--alt)",a:line(other)});
+ $("clegend").innerHTML=lines.map(l=>`<div class="leg"><i style="background:${l.c}"></i><span>${esc(l.n)}</span>${fp(l.a.at(-1)[1])}</div>`).join("");
+ $("cspans").innerHTML="";["1M","6M","YTD","1Y","Max"].forEach(p=>btn($("cspans"),p,p===cspan,false,()=>{cspan=p;compare()}));
+ $("cnote").textContent="Change since "+day(start)+". Stock prices are weekly and include dividends; Pokémon prices don't count selling fees, shipping or storage.";
+ overlay(lines,start,end);
+}
+function overlay(lines,start,end){
+ const el=$("cchart"),W=Math.max(el.clientWidth,280),H=280,L=52,B=20,all=lines.flatMap(l=>l.a.map(p=>p[1]));
+ let lo=Math.min(0,...all),hi=Math.max(0,...all);const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
+ const x=t=>L+(t-start)/(end-start||1)*(W-L-6),y=v=>8+(hi-v)/(hi-lo)*(H-B-8),pc=v=>(v>0?"+":"")+v.toFixed(Math.abs(hi-lo)<20?1:0)+"%";
+ const grid=[0,1,2,3].map(i=>lo+(hi-lo)*(i+.5)/4).filter(v=>Math.abs(y(v)-y(0))>18).concat(0);
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Percent change comparison">`+
+ grid.map(v=>`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v===0?"mut":"line"})"/><text x="0" y="${y(v)+4}">${pc(v)}</text>`).join("")+
+ [0,1,2,3].map(i=>{const t=start+(end-start)*i/3;return`<text x="${x(t)}" y="${H-3}" text-anchor="${i===3?"end":i?"middle":"start"}">${new Date(t).toLocaleDateString("en-US",end-start<100*864e5?{month:"short",day:"numeric",timeZone:"UTC"}:{month:"short",year:"2-digit",timeZone:"UTC"})}</text>`}).join("")+
+ lines.map(l=>`<path d="${l.a.map((p,i)=>(i?"L":"M")+x(p[0])+" "+y(p[1])).join("")}" fill="none" stroke="${l.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`).join("")+
+ `<line id="ccx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/></svg><div id="ctip"></div>`;
+ el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,t=Math.min(end,Math.max(start,start+(mx-L)/(W-L-6)*(end-start)));
+  const c=el.querySelector("#ccx");c.setAttribute("x1",x(t));c.setAttribute("x2",x(t));c.setAttribute("visibility","visible");
+  const tip=el.querySelector("#ctip");tip.style.display="block";tip.innerHTML=`<span class="m">${day(t)}</span>`+lines.map(l=>`<div><b style="color:${l.c}">●</b> ${esc(l.n)} ${fp(valueAt(l.a,t))}</div>`).join("");tip.style.left=Math.max(0,Math.min(x(t)*r.width/W+8,r.width-tip.offsetWidth))+"px"};
+ el.onpointerleave=()=>{el.querySelector("#ctip").style.display="none";el.querySelector("#ccx").setAttribute("visibility","hidden")};
+}
+$("cpk").onchange=()=>compare();
+$("cform").onsubmit=e=>{e.preventDefault();sym=$("csym").value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"")||"SPY";$("csym").value=sym;loadStock(sym)};
+$("kform").onsubmit=e=>{e.preventDefault();avKey=$("ckey").value.trim();if(!avKey)return;store.set(AV,avKey);$("ckey").value="";loadStock(sym)};
+$("nav").addEventListener("click",()=>{if(view_==="cmp"&&stock?.s!==sym&&loading!==sym)loadStock(sym)});
 // ---- product search ----
 const SAY={etb:"elite trainer box",bb:"booster box",upc:"ultra premium collection",spc:"super premium collection",pc:"pokemon center",pkc:"pokemon center"};
 const words=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
