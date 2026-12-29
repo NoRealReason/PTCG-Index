@@ -54,6 +54,7 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 #pos .sym{border:0;background:none;padding:0;font-weight:700;color:inherit;text-decoration:underline;border-radius:0}
 #pos .bar{height:4px;background:var(--brand);border-radius:2px;margin-left:auto;margin-top:3px}
 #pos tfoot td{font-weight:700;border-top:2px solid var(--line)}
+#etf tbody tr{cursor:default}#etf a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 </style></head><body><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
 <main>
 <div id="tape"></div>
@@ -303,7 +304,7 @@ function rebuild(snaps){
  fillSets();
 }
 // ---- whole-set index: every sealed product, weighted by price ----
-let SEALED=null;const ETF={},MULTI=/\bcase\b|display|set of|\[set|code card|sam.s club|costco/i;
+let SEALED=null;const ETF={},MULTI=/\bcase\b|display|set of|\[set|code card|sam.s club|costco|fun pack/i;
 function series(a,code){const d=SETS.find(x=>x.c===code).d;
  return Object.keys(a.snapshots).sort().filter(k=>k>=d).map(k=>[Date.parse(k+"T20:00Z"),a.snapshots[k]])}
 function buildEtf(data){
@@ -315,7 +316,7 @@ function buildEtf(data){
    if(was)v*=is/was;if(Object.keys(last).length)out.push([t,v])}
   if(!out.length)continue;
   const total=Object.values(last).reduce((a,b)=>a+b,0);
-  ETF[s.c]={total,items:Object.keys(last).map(i=>({n:data.products[i][1],x:last[i],w:last[i]/total*100,s:hist[i]})).sort((a,b)=>b.x-a.x)};
+  ETF[s.c]={total,items:Object.keys(last).map(i=>({id:i,n:data.products[i][1],x:last[i],w:last[i]/total*100,s:hist[i]})).sort((a,b)=>b.x-a.x)};
   S["E:"+s.c]=out;GROUPS["E:"+s.c]=[s.n+" Sealed",[s.c]]}
  addOwnable(data);
  // block indexes: every set counts equally, whether or not it has a booster box
@@ -326,7 +327,7 @@ function buildEtf(data){
 }
 function addOwnable(data){
  for(const s of SETS){OWN[s.c]=[];const rows=series(data,s.c),p=now[s.c]=Object.assign([],now[s.c]);
-  for(const[id,[code,name]]of Object.entries(data.products)){if(code!==s.c)continue;
+  for(const[id,[code,name]]of Object.entries(data.products)){if(code!==s.c||/fun pack/i.test(name))continue;
    const h=rows.filter(r=>r[1][id]!=null).map(r=>[r[0],r[1][id]]);if(!h.length)continue;
    const k="i"+id;S[s.c+":"+k]=h;p[k]=h.at(-1)[1];OWN[s.c].push({k,n:name})}
   OWN[s.c].sort((a,b)=>a.n.localeCompare(b.n))}
@@ -336,8 +337,8 @@ const itemName=(c,k)=>OWN[c]?.find(o=>o.k===k)?.n??"";
 function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
  const e=ETF[c];
- el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}).</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
- e.items.map(i=>`<tr><td>${esc(i.n)}</td><td>$${i.x.toFixed(2)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(pct(cut(i.s,"1M")))}</td><td>${fp(pct(cut(i.s,"YTD")))}</td></tr>`).join("")+"</tbody></table></div>";
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a product to open it on TCGplayer. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}).</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
+ e.items.map(i=>`<tr><td><a href="https://www.tcgplayer.com/product/${encodeURIComponent(i.id)}" target="_blank" rel="noopener noreferrer">${esc(i.n)}</a></td><td>$${i.x.toFixed(2)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(pct(cut(i.s,"1M")))}</td><td>${fp(pct(cut(i.s,"YTD")))}</td></tr>`).join("")+"</tbody></table></div>";
 }
 // ---- daily prices saved by the GitHub job ----
 function apply(snaps){

@@ -11,7 +11,7 @@ KINDS = ["Booster Box", "Elite Trainer Box", "Booster Bundle"]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SEALED = ROOT / "data" / "sealed.json"
 # left out of the whole-set index: multiples of another product, and code cards
-NOT_SEALED = re.compile(r"\bcase\b|display|set of|\[set|code card|sam.s club|costco", re.I)
+NOT_SEALED = re.compile(r"\bcase\b|display|set of|\[set|code card|sam.s club|costco|fun pack", re.I)
 SKIP = re.compile(r"case|pokemon center|pokémon center|enhanced|half|display|code card|exclusive|set of|costco|2-pack", re.I)
 
 
@@ -31,7 +31,7 @@ def matches(name, kind):
 def is_product(product):
     """Anything you can own sealed, cases and displays included (cards carry a number and rarity)."""
     fields = {f["name"] for f in product.get("extendedData", [])}
-    return not fields & {"Number", "Rarity"} and "code card" not in product["name"].lower()
+    return not fields & {"Number", "Rarity"} and not re.search("code card|fun pack", product["name"], re.I)
 
 
 def is_sealed(product):
