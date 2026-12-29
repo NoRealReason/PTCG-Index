@@ -44,7 +44,10 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 @media(max-width:500px){#spans{flex-wrap:nowrap;gap:0}#spans button{flex:1;padding-left:0;padding-right:0;min-width:0}.panel{padding:10px}}
 #sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
 #add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#add label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
-#add input,#add select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#add input{width:110px}#add select{max-width:min(100%,320px)}#add label{min-width:0;max-width:100%}#pos .sym{white-space:normal;text-align:left;max-width:220px}
+#add input,#add select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#find{position:relative;max-width:520px;margin-bottom:10px}#q{font:inherit;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}
+#hits{position:absolute;z-index:5;left:0;right:0;margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
+#hits li{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line)}#hits li[aria-selected=true],#hits li:hover{background:var(--page)}
+#add input{width:110px}#add select{max-width:min(100%,320px)}#add label{min-width:0;max-width:100%}#pos .sym{white-space:normal;text-align:left;max-width:220px}
 #pos{white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}#pos th,#pos td{text-align:right;padding:8px 10px}
 #pos th:first-child,#pos td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}#pos tbody tr{cursor:default}
 #pos th:first-child{background:var(--page)}
@@ -69,7 +72,7 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 <section id="v-port" hidden>
  <div class="panel"><h2>Account summary</h2><div id="sum"></div></div>
  <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div></div>
- <div class="panel"><h2>Add a holding</h2><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
+ <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products, e.g. prismatic etb" aria-label="Search products"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
 <section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. Not financial advice.</p></section>
 </main>
@@ -239,6 +242,36 @@ function port(){
  $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];open_(r.c);if(typeof r.p==="number"){set=r.c;prod=r.p;draw()}});
  $("pos").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{mine.splice(mine.indexOf(list[b.dataset.del]),1);save();port()});
 }
+// ---- product search ----
+const SAY={etb:"elite trainer box",bb:"booster box",upc:"ultra premium collection",spc:"super premium collection",pc:"pokemon center",pkc:"pokemon center"};
+const words=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+// number of single-letter edits between two words, a swap of neighbours counting as one
+function edits(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}
+ return d[a.length][b.length]}
+function fit(t,w){if(t===w)return 1;if(w.startsWith(t))return .9;if(t.length>2&&w.includes(t))return .6;
+ if(t.length<4||/\d/.test(t))return 0;const max=t.length>6?2:1;return Math.min(edits(t,w),edits(t,w.slice(0,t.length)))<=max?.5:0}
+function search(q){
+ const want=words(q).flatMap(t=>(SAY[t]||t).split(" "));if(!want.length)return[];
+ const out=[];
+ for(const s of SETS){const items=OWN[s.c]?.length?OWN[s.c]:PROD.map(([n],i)=>({k:i,n:s.n+" "+n})).filter(o=>now[s.c][o.k]!=null);
+  for(const o of items){const name=words(o.n),all=[...new Set([...name,...words(s.n),s.c.toLowerCase()])];
+   const got=want.map(t=>Math.max(...all.map(w=>fit(t,w)))),n=got.filter(x=>x).length;
+   if(n<Math.ceil(want.length*.6))continue;
+   out.push({c:s.c,k:o.k,n:o.n,set:s.n,score:got.reduce((a,b)=>a+b,0)/want.length-name.length*.005})}}
+ return out.sort((a,b)=>b.score-a.score||a.n.localeCompare(b.n)).slice(0,8)}
+let hits=[],at=0;
+function showHits(){const open=!!$("q").value.trim();$("hits").hidden=!open;$("q").setAttribute("aria-expanded",open);
+ $("hits").innerHTML=hits.map((h,i)=>`<li role="option" id="hit${i}" aria-selected="${i===at}" data-i="${i}">${esc(h.n)}<div class="m">${esc(h.set)} · $${now[h.c][h.k].toFixed(2)}</div></li>`).join("")||'<li class="m">No matching product</li>';
+ $("q").setAttribute("aria-activedescendant",hits.length&&open?"hit"+at:"");$("hit"+at)?.scrollIntoView({block:"nearest"})}
+function pick(h){if(!h)return;$("aset").value=h.c;prods();$("aprod").value=h.k;msrpFill();$("q").value=h.n;$("hits").hidden=true;$("q").setAttribute("aria-expanded",false);$("acost").focus();$("acost").select()}
+$("q").oninput=()=>{hits=search($("q").value);at=0;showHits()};
+$("q").onkeydown=e=>{if(e.key==="Escape"){$("hits").hidden=true;return}if(e.key==="Enter"){e.preventDefault();if(!$("hits").hidden)pick(hits[at]);return}
+ if((e.key==="ArrowDown"||e.key==="ArrowUp")&&hits.length){e.preventDefault();at=(at+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;showHits()}};
+$("q").onblur=()=>setTimeout(()=>$("hits").hidden=true,150);
+$("hits").onpointerdown=e=>e.preventDefault();
+$("hits").onclick=e=>{const li=e.target.closest("li[data-i]");if(li)pick(hits[li.dataset.i])};
 $("aset").innerHTML=SETS.map(s=>`<option value="${s.c}">${s.n}</option>`).join("");
 function prods(){const c=$("aset").value,main=PROD.map(([n],i)=>now[c][i]!=null?`<option value="${i}">${n}</option>`:"").join(""),all=(OWN[c]||[]).map(o=>`<option value="${o.k}">${esc(o.n)}</option>`).join("");
  $("aprod").innerHTML=all?`<optgroup label="Main products">${main}</optgroup><optgroup label="Every product, including cases and displays">${all}</optgroup>`:main;msrpFill()}
@@ -246,7 +279,7 @@ function msrpFill(){$("acost").value=PROD[$("aprod").value]?.[1]??""}
 $("aset").onchange=prods;$("aprod").onchange=msrpFill;prods();
 $("add").onsubmit=e=>{e.preventDefault();const h={c:$("aset").value,p:/^i/.test($("aprod").value)?$("aprod").value:+$("aprod").value,q:Math.floor(+$("aqty").value),cost:+$("acost").value};if(!valid(h))return;
  const o=mine.find(x=>x.c===h.c&&x.p===h.p);if(o){o.cost=(o.cost*o.q+h.cost*h.q)/(o.q+h.q);o.q+=h.q}else mine.push(h);
- demo=false;save();port();$("aqty").value=1};
+ demo=false;save();port();$("aqty").value=1;$("q").value=""};
 port();
 // ---- full TCGplayer history, when the file is there ----
 let full=false;
