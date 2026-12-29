@@ -51,11 +51,17 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 #pos{white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}#pos th,#pos td{text-align:right;padding:8px 10px}
 #pos th:first-child,#pos td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}#pos tbody tr{cursor:default}
 #pos th:first-child{background:var(--page)}
-#pos .sym{border:0;background:none;padding:0;font-weight:700;color:inherit;text-decoration:underline;border-radius:0}
+#pos .sym{border:0;background:none;padding:0;font-weight:700;color:inherit;border-radius:0}
 #pos .bar{height:4px;background:var(--brand);border-radius:2px;margin-left:auto;margin-top:3px}
 #pos tfoot td{font-weight:700;border-top:2px solid var(--line)}
-#etf tbody tr{cursor:default}#etf a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-</style></head><body><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
+#etf tbody tr{cursor:default}#etf .pname{border:0;background:none;padding:0;border-radius:0;text-align:left;color:inherit}#etf .pname:hover{color:var(--ac)}
+.go{display:inline-block;vertical-align:middle;margin-left:4px;padding:5px;color:var(--mut)}.go:hover{color:var(--ac)}.go svg{display:block;width:14px;height:14px}
+#pop{box-sizing:border-box;width:min(640px,calc(100vw - 20px));border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--panel);color:var(--ink)}#pop::backdrop{background:#0008}
+.ph{display:flex;align-items:start;gap:6px}.ph h2{margin:0;font-size:17px;flex:1}#pprice{font-size:30px;margin-top:6px}
+#pchart{position:relative;touch-action:pan-y}
+#pspans{border-bottom:1px solid var(--line);gap:0;flex-wrap:nowrap}#pspans button{flex:1;padding:5px 0;border:0;border-radius:0;border-bottom:3px solid transparent;background:none}
+#pspans button[aria-pressed=true]{border-bottom-color:var(--ac)}#pspans button:disabled{opacity:.35;cursor:default}
+</style></head><body><dialog id="pop" aria-labelledby="ptitle"><div class="ph"><h2 id="ptitle"></h2><span id="plink"></span><button id="pclose" aria-label="Close">✕</button></div><div class="m" id="psub"></div><div id="pprice"></div><div id="pdelta"></div><div class="row" id="pspans"></div><div id="pchart"></div></dialog><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
 <main>
 <div id="tape"></div>
 <section id="v-quote">
@@ -138,7 +144,7 @@ let set="ALL",prod=0,span="YTD";
 let now=SNAPSHOTS.at(-1).p,asOf="Dec 27, 2026",live=false;
 const has=c=>[0,1,2].some(i=>S[c+":"+i]);
 function open_(c){if(ETF[c]){set="E:"+c;prod=0;show("quote");scrollTo({top:0});return}set=c;const h=[0,1,2].find(i=>S[c+":"+i]);prod=h??[0,1,2].find(i=>now[c]?.[i]!=null)??0;show("quote");scrollTo({top:0})}
-function fillSets(){$("set").innerHTML=`<option value="">Pick a set…</option>`+SETS.map(s=>`<option value="${s.c}">${s.n}${has(s.c)?" 📈":""}</option>`).join("")}
+function fillSets(){$("set").innerHTML=`<option value="">Pick a set…</option>`+SETS.map(s=>`<option value="${s.c}">${s.n}</option>`).join("")}
 fillSets();
 $("set").onchange=e=>e.target.value&&open_(e.target.value);
 function btn(parent,label,on,dis,fn){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",on);b.disabled=dis;b.onclick=fn;parent.append(b)}
@@ -153,7 +159,7 @@ function draw(){
  const idx=!!GROUPS[set],s=SETS.find(x=>x.c===set),ser=S[idx?set:set+":"+prod],cur=idx?null:now[set][prod];
  $("set").value=etf?set.slice(2):idx?"":set;$("mode").hidden=etf;$("prods").innerHTML="";$("groups").innerHTML="";
  const code=etf?set.slice(2):idx?null:set;
- if(code){if(ETF[code])btn($("prods"),"Whole set",etf,false,()=>{set="E:"+code;draw()});PROD.forEach(([n],i)=>{if(now[code][i]!=null)btn($("prods"),n,!etf&&i===prod,false,()=>{set=code;prod=i;draw()})})}
+ if(code&&!ETF[code]){if(ETF[code])btn($("prods"),"Whole set",etf,false,()=>{set="E:"+code;draw()});PROD.forEach(([n],i)=>{if(now[code][i]!=null)btn($("prods"),n,!etf&&i===prod,false,()=>{set=code;prod=i;draw()})})}
  $("name").textContent=idx?GROUPS[set][0]+" Index":s.n+" "+PROD[prod][0];
  const from=idx?new Date(S[set][0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"}):"";
  $("sub").textContent=etf?"All sealed products, weighted by price · 100 = "+from:idx&&SEALED?"Average of "+GROUPS[set][1].length+" sets, each counted equally · 100 = "+from:idx?"Booster boxes of "+GROUPS[set][1].map(c=>SETS.find(x=>x.c===c).n).join(", ")+" · 100 = "+new Date(S[set][0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"}):(s.era==="SV"?"Scarlet & Violet":"Mega Evolution")+" · released "+s.d;
@@ -186,21 +192,20 @@ function range(){
  const v=ser.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),c=v.at(-1),u=idx?"":"$";
  $("range").innerHTML=`<div class="m">${idx?"Index":"Price"} range since ${new Date(ser[0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"})}</div><div class="t"><span class="k" style="left:${(c-lo)/(hi-lo||1)*100}%"></span></div><div class="l m"><span>${u}${lo.toFixed(2)}</span><span>${u}${hi.toFixed(2)}</span></div>`;
 }
-function chart(a,idx){
- const el=$("chart");
- if(!a){el.onpointermove=el.onpointerdown=el.onpointerleave=null;el.innerHTML=`<p class="m" style="padding:40px 0;text-align:center">No price history loaded for this product yet.</p>`;return}
+function chart(a,idx,el=$("chart"),asPct=msrp){
+ if(!a){el.onpointermove=el.onpointerdown=el.onpointerleave=null;el.innerHTML=`<p class="m" style="padding:40px 0;text-align:center">Not enough price history for this product yet.</p>`;return}
  const W=Math.max(el.clientWidth,280),H=250,L=48,B=20;
  let lo=Math.min(...a.map(p=>p[1])),hi=Math.max(...a.map(p=>p[1]));const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
  const x=t=>L+(t-a[0][0])/(a.at(-1)[0]-a[0][0])*(W-L-6),y=v=>8+(hi-v)/(hi-lo)*(H-B-8);
  const col=a.at(-1)[1]>=a[0][1]?"var(--up)":"var(--dn)",line=a.map((p,i)=>(i?"L":"M")+x(p[0])+" "+y(p[1])).join("");
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price line chart">`+
- [0,1,2,3].map(i=>{const v=lo+(hi-lo)*(i+.5)/4;return`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+4}">${msrp?v.toFixed(0)+"%":(idx?"":"$")+v.toFixed(0)}</text>`}).join("")+
+ [0,1,2,3].map(i=>{const v=lo+(hi-lo)*(i+.5)/4;return`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+4}">${asPct?v.toFixed(0)+"%":(idx?"":"$")+v.toFixed(0)}</text>`}).join("")+
  [0,1,2,3,4,5].map(i=>{const t=a[0][0]+(a.at(-1)[0]-a[0][0])*i/5,d=a.at(-1)[0]-a[0][0];return`<text x="${x(t)}" y="${H-3}" text-anchor="${i===5?"end":i?"middle":"start"}">${new Date(t).toLocaleDateString("en-US",d<100*864e5?{month:"short",day:"numeric",timeZone:"UTC"}:d>400*864e5?{month:"short",year:"2-digit",timeZone:"UTC"}:{month:"short",timeZone:"UTC"})}</text>`}).filter((_,i)=>a.length>5||i%5===0).join("")+
  `<path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line id="cx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/><circle id="dot" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2" visibility="hidden"/></svg><div id="tip"></div>`;
  el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width;const p=a.reduce((b,q)=>Math.abs(x(q[0])-mx)<Math.abs(x(b[0])-mx)?q:b);
-  for(const [id,at] of [["cx",{x1:x(p[0]),x2:x(p[0])}],["dot",{cx:x(p[0]),cy:y(p[1])}]]){for(const k in at)$(id).setAttribute(k,at[k]);$(id).setAttribute("visibility","visible")}
-  const t=$("tip");t.style.display="block";t.innerHTML=`<b>${msrp?(p[1]>=0?"+":"")+p[1].toFixed(1)+"%":(idx?"":"$")+p[1].toFixed(2)}</b> <span class="m">${day(p[0])}</span>`;t.style.left=Math.min(x(p[0])*r.width/W+8,r.width-t.offsetWidth)+"px"};
- el.onpointerleave=()=>{$("tip").style.display="none";$("cx").setAttribute("visibility","hidden");$("dot").setAttribute("visibility","hidden")};
+  for(const [id,at] of [["cx",{x1:x(p[0]),x2:x(p[0])}],["dot",{cx:x(p[0]),cy:y(p[1])}]]){for(const k in at)el.querySelector("#"+id).setAttribute(k,at[k]);el.querySelector("#"+id).setAttribute("visibility","visible")}
+  const t=el.querySelector("#tip");t.style.display="block";t.innerHTML=`<b>${asPct?(p[1]>=0?"+":"")+p[1].toFixed(1)+"%":(idx?"":"$")+p[1].toFixed(2)}</b> <span class="m">${day(p[0])}</span>`;t.style.left=Math.min(x(p[0])*r.width/W+8,r.width-t.offsetWidth)+"px"};
+ el.onpointerleave=()=>{el.querySelector("#tip").style.display="none";el.querySelector("#cx").setAttribute("visibility","hidden");el.querySelector("#dot").setAttribute("visibility","hidden")};
 }
 const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);return`<svg style="width:90px;height:28px;display:inline-block" viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--${v.at(-1)>=v[0]?"up":"dn"})" stroke-width="2" points="${v.map((y,i)=>(a[i][0]-a[0][0])*86/(a.at(-1)[0]-a[0][0]||1)+2+","+(25-(y-lo)/(hi-lo||1)*22)).join(" ")}"/></svg>`};
 const draw0=draw;draw=function(){draw0();range()};
@@ -239,9 +244,27 @@ function port(){
  if(demo||!mine.length)btn($("example"),demo?"Close example":"Show an example",false,false,()=>{demo=!demo;port()});
  $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", before selling fees and shipping.":"";
  $("saved").textContent=canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
- $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];open_(r.c);if(typeof r.p==="number"){set=r.c;prod=r.p;draw()}});
+ $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];openItem(r.c,r.p)});
  $("pos").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{mine.splice(mine.indexOf(list[b.dataset.del]),1);save();port()});
 }
+// ---- price chart pop-up ----
+let item=null,pspan="Max";
+function openItem(c,k){item={c,k};pspan="Max";$("pop").showModal();drawItem()}
+function drawItem(){
+ const{c,k}=item,own=typeof k==="string",name=own?itemName(c,k):SETS.find(x=>x.c===c).n+" "+PROD[k][0],ser=S[c+":"+k],v=ser?ser.at(-1)[1]:now[c][k];
+ const kind=own?(/pokemon center|enhanced|half|case|display|exclusive|bundle \+/i.test(name)?-1:PROD.findIndex(([n])=>new RegExp(n+"(\\s*\\[[^\\]]*\\]| \\((Retail|LGS)\\))?$","i").test(name))):k;
+ $("ptitle").textContent=name;$("plink").innerHTML=own?tcg(k.slice(1),name):"";
+ $("psub").textContent=SETS.find(x=>x.c===c).n+(kind>=0?" · "+(v/PROD[kind][1]).toFixed(2)+"× MSRP of $"+PROD[kind][1]:"");
+ $("pprice").textContent="$"+v.toFixed(2);
+ const a=cut(ser,pspan)||cut(ser,"Max");
+ $("pdelta").innerHTML=a?`${fp(pct(a))} <span class="m">${day(a[0][0])} – ${day(a.at(-1)[0])}</span>`:"";
+ $("pspans").innerHTML="";SPANS.forEach(p=>btn($("pspans"),p,p===pspan&&!!a,!cut(ser,p),()=>{pspan=p;drawItem()}));
+ chart(a,false,$("pchart"),false);
+}
+$("pclose").onclick=()=>$("pop").close();
+$("pop").onclick=e=>{if(e.target===$("pop"))$("pop").close()};
+$("etf").onclick=e=>{const b=e.target.closest(".pname");if(b)openItem(set.slice(2),b.dataset.k)};
+addEventListener("resize",()=>{if($("pop").open)drawItem()});
 // ---- product search ----
 const SAY={etb:"elite trainer box",bb:"booster box",upc:"ultra premium collection",spc:"super premium collection",pc:"pokemon center",pkc:"pokemon center"};
 const words=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
@@ -333,11 +356,13 @@ function addOwnable(data){
 }
 const esc=t=>t.replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[x]);
 const itemName=(c,k)=>OWN[c]?.find(o=>o.k===k)?.n??"";
+const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M14 4h6v6M20 4l-9 9"/></svg>';
+const tcg=(id,n)=>`<a class="go" href="https://www.tcgplayer.com/product/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer" title="Open on TCGplayer" aria-label="Open ${esc(n)} on TCGplayer">${ARROW}</a>`;
 function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
  const e=ETF[c];
- el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a product to open it on TCGplayer. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}).</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
- e.items.map(i=>`<tr><td><a href="https://www.tcgplayer.com/product/${encodeURIComponent(i.id)}" target="_blank" rel="noopener noreferrer">${esc(i.n)}</a></td><td>$${i.x.toFixed(2)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(pct(cut(i.s,"1M")))}</td><td>${fp(pct(cut(i.s,"YTD")))}</td></tr>`).join("")+"</tbody></table></div>";
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name for its price chart, or the arrow to open it on TCGplayer. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}).</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
+ e.items.map(i=>`<tr><td><button class="pname" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}</td><td>$${i.x.toFixed(2)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(pct(cut(i.s,"1M")))}</td><td>${fp(pct(cut(i.s,"YTD")))}</td></tr>`).join("")+"</tbody></table></div>";
 }
 // ---- daily prices saved by the GitHub job ----
 function apply(snaps){
