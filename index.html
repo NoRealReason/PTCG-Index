@@ -325,11 +325,11 @@ function compare(error){
  const start=Math.max(first,cspan==="Max"?first:cspan==="YTD"?Date.UTC(new Date(end).getUTCFullYear()-1,11,31,20):end-back*864e5);
  // both lines as % change since the same start date
  const line=(src,fee)=>{const base=valueAt(src,start)??src[0][1];return[[start,0],...src.filter(p=>p[0]>start&&p[0]<=end).map(p=>[p[0],(p[1]/base-1)*100])].map(([t,r])=>[t,fee?((1+r/100)*(1-feeRate/100)-1)*100:r])};
- const lines=[{n:pname,c:"var(--ac)",a:line(poke,feeOn)}];
- if(feeOn&&feeRate>0)lines.push({n:"Before fees",c:"var(--ac)",a:line(poke),dash:true});if(other)lines.push({n:sym,c:"var(--alt)",a:line(other)});
+ const lines=[{n:pname,c:"var(--ac)",a:line(poke)}];
+ if(feeOn&&feeRate>0)lines.push({n:"After fees",c:"var(--ac)",a:line(poke,true),dash:true});if(other)lines.push({n:sym,c:"var(--alt)",a:line(other)});
  $("clegend").innerHTML=lines.map(l=>`<div class="leg"><i style="background:${l.dash?`repeating-linear-gradient(90deg,${l.c} 0 4px,transparent 4px 7px)`:l.c}"></i><span>${esc(l.n)}</span>${fp(l.a.at(-1)[1])}</div>`).join("");
  $("cspans").innerHTML="";["1M","6M","YTD","1Y","Max"].forEach(p=>btn($("cspans"),p,p===cspan,false,()=>{cspan=p;compare()}));
- $("cnote").textContent="Change since "+day(start)+". Stock prices are weekly and include dividends; Pokémon prices don't count "+(feeOn?"shipping or storage. The Pokémon line shows what you'd keep if you bought at the start date and sold with a fee of "+feeRate+"%, so it begins below zero; the dashed line is the same index before fees. No fees come off the stock line.":"selling fees, shipping or storage.");
+ $("cnote").textContent="Change since "+day(start)+". Stock prices are weekly and include dividends; Pokémon prices don't count "+(feeOn?"shipping or storage. The dashed line shows what you'd keep if you bought at the start date and sold with a fee of "+feeRate+"%, so it begins below zero. The solid Pokémon line is before fees, and no fees come off the stock line.":"selling fees, shipping or storage.");
  overlay(lines,start,end);
 }
 function overlay(lines,start,end){
