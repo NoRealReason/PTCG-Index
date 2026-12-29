@@ -61,7 +61,7 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
 [aria-expanded=false]+.go{display:none}
 #pchart{position:relative;touch-action:pan-y}
-#csym,#ckey{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.fees{align-items:center}.fees label{display:flex;gap:6px;align-items:center;cursor:pointer}.fees select:disabled{opacity:.5}
+#csym,#ckey{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.fees{align-items:center}.fees label{display:flex;gap:6px;align-items:center;cursor:pointer}.feerate{font:inherit;width:70px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.feerate:disabled{opacity:.5}
 #csym{width:170px;box-sizing:border-box}#symbox{position:relative}
 #ticks{position:absolute;z-index:5;left:0;width:min(300px,calc(100vw - 50px));margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
 #ticks li{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line)}#ticks li[aria-selected=true],#ticks li:hover{background:var(--page)}#cform,#kform{align-items:center}#cpk{max-width:100%}
@@ -88,14 +88,14 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
 </section>
 <section id="v-sets" class="panel" hidden><h2>All sets</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
 <section id="v-port" hidden>
- <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><select class="feewho" aria-label="Where you would sell"><option value="tcg">TCGplayer</option><option value="ebay">eBay</option></select></div><div id="sum"></div></div>
+ <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fee <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="sum"></div></div>
  <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div></div>
  <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products, e.g. prismatic etb" aria-label="Search products"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
 <section id="v-cmp" class="panel" hidden><h2>Compare with a stock or ETF</h2>
  <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index"></select><span>vs</span><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol, name or sector"><ul id="ticks" role="listbox" hidden></ul></span><button>Compare</button></form>
  <div class="m">Try a sector, such as semiconductors, healthcare or energy.</div><div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
- <div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><select class="feewho" aria-label="Where you would sell"><option value="tcg">TCGplayer</option><option value="ebay">eBay</option></select></div><div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
+ <div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fee <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
 <section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
 </main>
 <script>
@@ -232,12 +232,11 @@ function table(){
 }
 // ---- portfolio ----
 const OWN={};
-// standard rates for an individual seller, one item per order
-const FEES={tcg:{n:"TCGplayer",rate:.1325,net:p=>p-Math.min(p*.1075,75)-p*.025-.3,why:"10.75% commission (capped at $75 an item) plus 2.5% and $0.30"},
- ebay:{n:"eBay",rate:.1325,net:p=>p-(p<=7500?p*.1325:993.75+(p-7500)*.0235)-(p>10?.4:.3),why:"13.25% plus $0.40 an order, or $0.30 on orders of $10 or less"}};
-let feeOn=false,feeWho="tcg";
-try{feeOn=localStorage.getItem("fees-on")==="1";feeWho=localStorage.getItem("fees-who")==="ebay"?"ebay":"tcg"}catch(e){}
-const net=p=>feeOn?FEES[feeWho].net(p):p;
+// one flat selling fee, about what TCGplayer and eBay take; the user can change it
+let feeOn=false,feeRate=13;
+const rateOf=v=>v!==""&&v!=null&&v>=0&&v<=50?+v:13;
+try{feeOn=localStorage.getItem("fees-on")==="1";feeRate=rateOf(localStorage.getItem("fees-rate"))}catch(e){}
+const net=p=>feeOn?p*(1-feeRate/100):p;
 const KEY="sealed-holdings-v1",SHORT=["BOX","ETB","BNDL"];
 const valid=h=>h&&now[h.c]?.[h.p]!=null&&h.q>0&&h.cost>=0;
 // keep every well-formed holding, even before its price has loaded
@@ -263,7 +262,7 @@ function port(){
   `</tbody><tfoot><tr><td>Account total</td><td></td><td>${gain(D)}</td><td>${gain(G)}</td><td>${fp(GP)}</td><td>${usd(V)}</td><td>100.00%</td><td>${sum("q")}</td><td></td><td>${usd(B)}</td><td></td><td></td></tr></tfoot>`:"";
  $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length?"":'<span class="m">No holdings yet. Add one below.</span>';
  if(demo||!mine.length)btn($("example"),demo?"Close example":"Show an example",false,false,()=>{demo=!demo;port()});
- $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", "+(feeOn?"after "+FEES[feeWho].n+" fees ("+FEES[feeWho].why+"), before shipping.":"before selling fees and shipping.")+"":"";
+ $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", "+(feeOn?"after a selling fee of "+feeRate+"%, before shipping.":"before selling fees and shipping.")+"":"";
  $("saved").textContent=canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
  $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];toggleItem("pos",r.c,r.p)});
  placeItem("pos");
@@ -325,11 +324,12 @@ function compare(error){
  const back={"1M":31,"6M":183,"1Y":365}[cspan];
  const start=Math.max(first,cspan==="Max"?first:cspan==="YTD"?Date.UTC(new Date(end).getUTCFullYear()-1,11,31,20):end-back*864e5);
  // both lines as % change since the same start date
- const line=(src,fee)=>{const base=valueAt(src,start)??src[0][1];return[[start,0],...src.filter(p=>p[0]>start&&p[0]<=end).map(p=>[p[0],(p[1]/base-1)*100])].map(([t,r])=>[t,fee?((1+r/100)*(1-FEES[feeWho].rate)-1)*100:r])};
- const lines=[{n:pname,c:"var(--ac)",a:line(poke,feeOn)}];if(other)lines.push({n:sym,c:"var(--alt)",a:line(other)});
- $("clegend").innerHTML=lines.map(l=>`<div class="leg"><i style="background:${l.c}"></i><span>${esc(l.n)}</span>${fp(l.a.at(-1)[1])}</div>`).join("");
+ const line=(src,fee)=>{const base=valueAt(src,start)??src[0][1];return[[start,0],...src.filter(p=>p[0]>start&&p[0]<=end).map(p=>[p[0],(p[1]/base-1)*100])].map(([t,r])=>[t,fee?((1+r/100)*(1-feeRate/100)-1)*100:r])};
+ const lines=[{n:pname,c:"var(--ac)",a:line(poke,feeOn)}];
+ if(feeOn&&feeRate>0)lines.push({n:"Before fees",c:"var(--ac)",a:line(poke),dash:true});if(other)lines.push({n:sym,c:"var(--alt)",a:line(other)});
+ $("clegend").innerHTML=lines.map(l=>`<div class="leg"><i style="background:${l.dash?`repeating-linear-gradient(90deg,${l.c} 0 4px,transparent 4px 7px)`:l.c}"></i><span>${esc(l.n)}</span>${fp(l.a.at(-1)[1])}</div>`).join("");
  $("cspans").innerHTML="";["1M","6M","YTD","1Y","Max"].forEach(p=>btn($("cspans"),p,p===cspan,false,()=>{cspan=p;compare()}));
- $("cnote").textContent="Change since "+day(start)+". Stock prices are weekly and include dividends; Pokémon prices don't count "+(feeOn?"shipping or storage. The Pokémon line shows what you'd keep if you bought at the start date and sold on "+FEES[feeWho].n+", so it begins below zero; no fees come off the stock line.":"selling fees, shipping or storage.");
+ $("cnote").textContent="Change since "+day(start)+". Stock prices are weekly and include dividends; Pokémon prices don't count "+(feeOn?"shipping or storage. The Pokémon line shows what you'd keep if you bought at the start date and sold with a fee of "+feeRate+"%, so it begins below zero; the dashed line is the same index before fees. No fees come off the stock line.":"selling fees, shipping or storage.");
  overlay(lines,start,end);
 }
 function overlay(lines,start,end){
@@ -340,7 +340,7 @@ function overlay(lines,start,end){
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Percent change comparison">`+
  grid.map(v=>`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v===0?"mut":"line"})"/><text x="0" y="${y(v)+4}">${pc(v)}</text>`).join("")+
  [0,1,2,3].map(i=>{const t=start+(end-start)*i/3;return`<text x="${x(t)}" y="${H-3}" text-anchor="${i===3?"end":i?"middle":"start"}">${new Date(t).toLocaleDateString("en-US",end-start<100*864e5?{month:"short",day:"numeric",timeZone:"UTC"}:{month:"short",year:"2-digit",timeZone:"UTC"})}</text>`}).join("")+
- lines.map(l=>`<path d="${l.a.map((p,i)=>(i?"L":"M")+x(p[0])+" "+y(p[1])).join("")}" fill="none" stroke="${l.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`).join("")+
+ lines.map(l=>`<path d="${l.a.map((p,i)=>(i?"L":"M")+x(p[0])+" "+y(p[1])).join("")}" fill="none" stroke="${l.c}" stroke-width="${l.dash?1.5:2.5}" ${l.dash?`stroke-dasharray="4 4" opacity=".7"`:""} stroke-linejoin="round" stroke-linecap="round"/>`).join("")+
  `<line id="ccx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/></svg><div id="ctip"></div>`;
  el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,t=Math.min(end,Math.max(start,start+(mx-L)/(W-L-6)*(end-start)));
   const c=el.querySelector("#ccx");c.setAttribute("x1",x(t));c.setAttribute("x2",x(t));c.setAttribute("visibility","visible");
@@ -352,10 +352,11 @@ $("cform").onsubmit=e=>{e.preventDefault();showTicks(false);sym=$("csym").value.
 $("kform").onsubmit=e=>{e.preventDefault();avKey=$("ckey").value.trim();if(!avKey)return;store.set(AV,avKey);$("ckey").value="";loadStock(sym)};
 $("nav").addEventListener("click",()=>{if(view_==="cmp"&&stock?.s!==sym&&loading!==sym)loadStock(sym)});
 // ---- selling-fee switch, shared by Portfolio and Compare ----
-function syncFees(){document.querySelectorAll(".feeon").forEach(x=>x.checked=feeOn);document.querySelectorAll(".feewho").forEach(x=>{x.value=feeWho;x.disabled=!feeOn})}
-document.querySelectorAll(".fees").forEach(f=>f.onchange=()=>{feeOn=f.querySelector(".feeon").checked;feeWho=f.querySelector(".feewho").value;
- try{localStorage.setItem("fees-on",feeOn?"1":"0");localStorage.setItem("fees-who",feeWho)}catch(e){}
- syncFees();port();if(view_==="cmp")compare()});
+function syncFees(){document.querySelectorAll(".feeon").forEach(x=>x.checked=feeOn);document.querySelectorAll(".feerate").forEach(x=>{if(x!==document.activeElement)x.value=feeRate;x.disabled=!feeOn})}
+function feesChanged(f){feeOn=f.querySelector(".feeon").checked;feeRate=rateOf(f.querySelector(".feerate").value);
+ try{localStorage.setItem("fees-on",feeOn?"1":"0");localStorage.setItem("fees-rate",feeRate)}catch(e){}
+ syncFees();port();if(view_==="cmp")compare()}
+document.querySelectorAll(".fees").forEach(f=>{f.oninput=f.onchange=()=>feesChanged(f);f.querySelector(".feerate").onblur=e=>e.target.value=feeRate});
 syncFees();
 // ---- ticker suggestions ----
 const SECTORS=`Semiconductors|semiconductor chips|SOXQ~Invesco PHLX Semiconductor ETF,SMH~VanEck Semiconductor ETF,SOXX~iShares Semiconductor ETF,FSELX~Fidelity Select Semiconductors Fund
