@@ -1,5 +1,5 @@
 """Save today's TCGplayer market prices (via tcgcsv.com) to data/prices.json."""
-import json, pathlib, re, sys, time, urllib.request
+import json, pathlib, re, sys, time, urllib.error, urllib.request
 
 BASE = "https://tcgcsv.com/"
 GROUPS = dict(SVI=22873, PAL=23120, OBF=23228, MEW=23237, PAR=23286, PAF=23353, TEF=23381,
@@ -11,16 +11,25 @@ KINDS = ["Booster Box", "Elite Trainer Box", "Booster Bundle"]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SEALED = ROOT / "data" / "sealed.json"
 # left out of the whole-set index: multiples of another product, and code cards
-NOT_SEALED = re.compile(r"\bcase\b|display|set of|\[set|code card|sam.s club|costco|fun pack", re.I)
+NOT_SEALED = re.compile(r"\bcase\b|\bcarton\b|collection set \[|display|set of|\[set|code card|sam.s club|costco|fun pack", re.I)
 SKIP = re.compile(r"case|pokemon center|pokémon center|enhanced|half|display|code card|exclusive|set of|costco|2-pack", re.I)
 
 
 def get(path):
     req = urllib.request.Request(BASE + path, headers={"User-Agent": "PTCG-Index/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as res:
-        body = res.read().decode()
-    time.sleep(0.2)
-    return body
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as res:
+                body = res.read().decode()
+            time.sleep(0.2)
+            return body
+        except OSError as error:
+            if attempt == 3:
+                raise
+            # one failed request shouldn't lose the whole day
+            wait = 660 if getattr(error, "code", None) == 429 else 15 * (attempt + 1)
+            print(f"{path}: {error}; retrying in {wait}s", flush=True)
+            time.sleep(wait)
 
 
 def matches(name, kind):
@@ -46,6 +55,18 @@ def load_sealed():
 def save_sealed(data):
     SEALED.parent.mkdir(exist_ok=True)
     SEALED.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True))
+
+
+def check_complete(sealed, today, date):
+    """Refuse a day that is missing a whole set, or much of what the day before had."""
+    earlier = [d for d in sealed["snapshots"] if d < date]
+    if not earlier:
+        return
+    before = sealed["snapshots"][max(earlier)]
+    code = lambda i: sealed["products"][i][0]
+    lost = {code(i) for i in before} - {code(i) for i in today}
+    if lost or len(today) < 0.9 * len(before):
+        sys.exit(f"Incomplete data ({len(today)} of {len(before)} products, missing sets: {sorted(lost)}).")
 
 
 def main():
@@ -77,6 +98,7 @@ def main():
     if count < 40:
         sys.exit("Too few prices found; keeping the old file.")
 
+    check_complete(sealed, today, date)
     sealed["snapshots"][date] = today
     save_sealed(sealed)
     out = ROOT / "data" / "prices.json"

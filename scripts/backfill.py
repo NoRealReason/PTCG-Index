@@ -1,19 +1,20 @@
-"""One-time history load from the TCGCSV daily archives into data/history.json.
+"""Load history from the TCGCSV daily archives, and fill any day the daily run missed.
 
-Month-ends from Feb 2024, plus every day of the last few weeks of 2026.
+Month-ends from Feb 2024, plus every day from late Nov 2026 up to yesterday.
 Dates already saved are never downloaded again.
 """
 import datetime as dt, json, pathlib, subprocess, tempfile, time, urllib.error, urllib.request
 
 from update import BASE, GROUPS, KINDS, get, is_sealed, load_sealed, matches, save_sealed
 
-START, DAILY_FROM, END = dt.date(2024, 2, 8), dt.date(2026, 11, 25), dt.date(2026, 12, 27)
+START, DAILY_FROM = dt.date(2024, 2, 8), dt.date(2026, 11, 25)
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "history.json"
 
 
 def wanted():
     days, d = set(), START
-    while d <= END:
+    yesterday = dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(1)
+    while d <= yesterday:
         if d >= DAILY_FROM or (d + dt.timedelta(1)).month != d.month:
             days.add(d)
         d += dt.timedelta(1)
@@ -62,6 +63,10 @@ def read_day(day, ids, sealed):
 def main():
     snaps = json.loads(OUT.read_text())["snapshots"] if OUT.exists() else []
     have = {s["date"] for s in snaps}
+    # days the daily run already saved don't need their archive
+    daily = OUT.parent / "prices.json"
+    if daily.exists():
+        have |= {s["date"] for s in json.loads(daily.read_text())["snapshots"]}
     sealed = load_sealed()
     missing = [d for d in wanted() if str(d) not in have or str(d) not in sealed["snapshots"]]
     if not missing:

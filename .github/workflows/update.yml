@@ -28,11 +28,20 @@ jobs:
         continue-on-error: true
         id: fetch
       - name: Save prices
+        id: save
+        continue-on-error: true
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
           if [ -d data ]; then git add data; fi
-          git diff --cached --quiet || { git commit -m "Daily prices" && git push; }
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily prices"
+          for try in 1 2 3; do
+            git push && exit 0
+            sleep 10
+            git pull --rebase
+          done
+          exit 1
       - name: Collect the site
         run: mkdir _site && cp index.html _site/ && if [ -d data ]; then cp -r data _site/; fi
       - uses: actions/configure-pages@v5
@@ -41,6 +50,6 @@ jobs:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
-      - name: Report a failed price fetch
-        if: steps.fetch.outcome == 'failure'
+      - name: Report a failed price fetch or save
+        if: steps.fetch.outcome == 'failure' || steps.save.outcome == 'failure'
         run: exit 1

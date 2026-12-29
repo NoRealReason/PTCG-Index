@@ -40,7 +40,7 @@ nav button[aria-pressed=true]{background:none;color:#fff;border-bottom-color:#ff
 #range .k{position:absolute;top:-4px;width:4px;height:14px;background:var(--ink);transform:translateX(-2px)}
 #range .l{display:flex;justify-content:space-between}
 th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:auto}
-[hidden]{display:none!important}
+[hidden]{display:none!important}main.loading>:not(#status){display:none!important}#status{margin:16px}
 @media(max-width:500px){#spans{flex-wrap:nowrap;gap:0}#spans button{flex:1;padding-left:0;padding-right:0;min-width:0}.panel{padding:10px}}
 #sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
 #add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#add label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
@@ -73,7 +73,8 @@ tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
 #pspans button[aria-pressed=true]{border-bottom-color:var(--ac)}#pspans button:disabled{opacity:.35;cursor:default}
 nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{padding:8px 7px!important}}
 </style></head><body><div id="pop" hidden><div class="ph" hidden><h2 id="ptitle"></h2><span id="plink"></span></div><div class="m" id="psub"></div><div id="pprice"></div><div id="pdelta"></div><div class="row" id="pspans"></div><div id="pchart"></div></div><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
-<main>
+<main class="loading">
+<p id="status" class="m" role="status">Loading prices…</p>
 <div id="tape"></div>
 <section id="v-quote">
  <div class="panel"><div class="row" style="margin:0"><select id="set" aria-label="Look up a set"></select><span id="prods" class="row" style="margin:0"></span></div>
@@ -168,7 +169,7 @@ const toPct=(v,i)=>(v/PROD[i][1]-1)*100;
 // MSRP view: average premium of the boxes priced that month
 for(const g in GROUPS)S["M"+g]=pts(DATES.map((_,i)=>{const v=GROUPS[g][1].map(c=>HIST[c+":0"][i]).filter(x=>x!=null);return v.length?v.reduce((t,x)=>t+toPct(x,0),0)/v.length:null}));
 function draw(){
- const etf=set.startsWith("E:");if(etf)msrp=false;
+ const etf=set.startsWith("E:"),keep=msrp;if(etf)msrp=false;
  $("mode").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode"),l,msrp===m,false,()=>{msrp=m;draw()}));
  table();chrome();
  const idx=!!GROUPS[set],s=SETS.find(x=>x.c===set),ser=S[idx?set:set+":"+prod],cur=idx?null:now[set][prod];
@@ -192,10 +193,15 @@ function draw(){
  $("stats").innerHTML=ser?["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${(idx?"":"$")+f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join(""):"";
  if(msrp&&view){const f_=v=>(v>=0?"+":"")+v.toFixed(1)+"%";$("stats").innerHTML=["1M","6M","YTD"].map(p=>{const c=cut(view,p);return`<div><div class="m">${p==="YTD"?"Start of year":p+" ago"}</div>${c?f_(c[0][1]):"—"}</div>`}).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n} vs MSRP</div>${f_(f(...view.map(p=>p[1])))}</div>`).join("")}
  if(!idx)$("stats").innerHTML+=`<div><div class="m">MSRP</div>$${PROD[prod][1]}</div><div><div class="m">vs retail</div>${(v/PROD[prod][1]).toFixed(2)}×</div>`;
+ msrp=keep;
 }
 
 let view_="quote";
-function show(v){view_=v;for(const k of ["quote","port","cmp","sets","about"])$("v-"+k).hidden=k!==v;draw()}
+function show(v,back){view_=v;for(const k of ["quote","port","cmp","sets","about"])$("v-"+k).hidden=k!==v;draw();
+ // each tab or set is a step the phone's Back button can return to
+ if(!back&&(history.state?.v!==v||history.state?.set!==set))history.pushState({v,set,prod},"")}
+history.replaceState({v:view_,set,prod},"");
+addEventListener("popstate",e=>{const s=e.state;if(!s)return;set=s.set;prod=s.prod;show(s.v,true);if(s.v==="cmp"&&stock?.s!==sym&&loading!==sym)loadStock(sym)});
 function chrome(){
  $("nav").innerHTML="";[["Quote","quote"],["Portfolio","port"],["Compare","cmp"],["All Sets","sets"],["About","about"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>show(v)));
  $("tape").innerHTML="";for(const g of ["ALL","SV","ME"]){const m=msrp?S["M"+g].at(-1)[1]:null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
@@ -242,6 +248,9 @@ function chart(a,idx,el=$("chart"),asPct=msrp){
    tip(`<b style="color:${c}">${g>=0?"+":""}${g.toFixed(2)}%</b>${asPct?"":` <span class="m">(${d>=0?"+":"−"}${idx?"":"$"}${Math.abs(d).toFixed(2)})</span>`}<div class="m">${day(p[0])} – ${day(q[0])}</div>`,(x(p[0])+x(q[0]))/2-$$("tip").offsetWidth/2*W/el.getBoundingClientRect().width,true)},
   clear:()=>{$$("tip").style.display="none";hide("band","cx","dot","cx2","dot2")}});
 }
+// a product with no price for over a week is shown as old, not as today's
+const stale=s=>!!s&&Date.parse(SNAPSHOTS.at(-1).date+"T20:00Z")-s.at(-1)[0]>7*864e5;
+const oldNote=s=>stale(s)?`<div class="m">last priced ${day(s.at(-1)[0])}</div>`:"";
 const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);return`<svg style="width:90px;height:28px;display:inline-block" viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--${v.at(-1)>=v[0]?"up":"dn"})" stroke-width="2" points="${v.map((y,i)=>(a[i][0]-a[0][0])*86/(a.at(-1)[0]-a[0][0]||1)+2+","+(25-(y-lo)/(hi-lo||1)*22)).join(" ")}"/></svg>`};
 const draw0=draw;draw=function(){draw0();range()};
 function table(){
@@ -273,16 +282,16 @@ function dayMove(c,p){if(typeof p==="string"){const s=S[c+":"+p];return s?.lengt
 function port(){
  const list=(demo?DEMO:mine).filter(valid);
  const rows=list.map((h,i)=>{const ser=S[h.c+":"+h.p],last=ser?ser.at(-1)[1]:now[h.c][h.p],val=net(last)*h.q,basis=h.cost*h.q,d=dayMove(h.c,h.p);
-  return{...h,i,last,val,basis,g:val-basis,gp:basis?(val/basis-1)*100:null,day:d==null?null:(net(last)-net(last-d))*h.q,m:pct(cut(ser,"1M"))}});
+  return{...h,i,last,val,basis,g:val-basis,gp:basis?(val/basis-1)*100:null,day:d==null?null:(net(last)-net(last-d))*h.q,old:stale(ser),ser,m:stale(ser)?null:pct(cut(ser,"1M"))}});
  const sum=k=>rows.reduce((t,r)=>t+r[k],0),V=sum("val"),B=sum("basis"),G=V-B,GP=B?G/B*100:null;
- const D=rows.length&&rows.every(r=>r.day!=null)?sum("day"):null;
+ const fresh=rows.filter(r=>!r.old),D=fresh.length&&fresh.every(r=>r.day!=null)?fresh.reduce((t,r)=>t+r.day,0):null;
  $("sum").innerHTML=[[feeOn?"Value after fees":"Total account value",usd(V),""],["Today's gain/loss",gain(D),D==null?"Needs daily prices":fp(D/(V-D)*100)],["Total gain/loss",rows.length?gain(G):"—",rows.length?fp(GP):""],["Total cost basis",usd(B),""]].map(([l,v,x])=>`<div><span class="m">${l}</span><strong>${v}</strong><span class="m">${x}</span></div>`).join("");
  $("pos").innerHTML=rows.length?`<thead><tr><th>Symbol</th><th>Last price</th><th>Today's gain</th><th>Total gain $</th><th>Total gain %</th><th>Current value</th><th>% of account</th><th>Qty</th><th>Cost per item</th><th>Cost basis</th><th>1M price change</th><th></th></tr></thead><tbody>`+
-  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td><button class="sym" aria-expanded="false" data-key="${r.c}:${r.p}" data-go="${r.i}">${typeof r.p==="string"?esc(itemName(r.c,r.p)):r.c+" "+SHORT[r.p]}</button>${typeof r.p==="string"?tcg(r.p.slice(1),itemName(r.c,r.p)):""}<div class="m">${SETS.find(x=>x.c===r.c).n}</div></td><td>${usd(r.last)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove holding">✕</button>`}</td></tr>`}).join("")+
+  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td><button class="sym" aria-expanded="false" data-key="${r.c}:${r.p}" data-go="${r.i}">${typeof r.p==="string"?esc(itemName(r.c,r.p)):r.c+" "+SHORT[r.p]}</button>${typeof r.p==="string"?tcg(r.p.slice(1),itemName(r.c,r.p)):""}<div class="m">${SETS.find(x=>x.c===r.c).n}</div></td><td>${usd(r.last)}${oldNote(r.ser)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove holding">✕</button>`}</td></tr>`}).join("")+
   `</tbody><tfoot><tr><td>Account total</td><td></td><td>${gain(D)}</td><td>${gain(G)}</td><td>${fp(GP)}</td><td>${usd(V)}</td><td>100.00%</td><td>${sum("q")}</td><td></td><td>${usd(B)}</td><td></td><td></td></tr></tfoot>`:"";
  $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length?"":'<span class="m">No holdings yet. Add one below.</span>';
  if(demo||!mine.length)btn($("example"),demo?"Close example":"Show an example",false,false,()=>{demo=!demo;port()});
- $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", "+(feeOn?"after a selling fee of "+feeRate+"%, before shipping.":"before selling fees and shipping.")+"":"";
+ $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", "+(feeOn?"after a selling fee of "+feeRate+"%, before shipping.":"before selling fees and shipping.")+(rows.some(r=>r.old)?" Items with old prices are left out of today's gain.":""):"";
  $("saved").textContent=canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
  $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];toggleItem("pos",r.c,r.p)});
  placeItem("pos");
@@ -304,9 +313,9 @@ function placeItem(where){
  BOX.style.width=row.closest(".scroll").clientWidth-20+"px";drawItem()}
 function drawItem(){
  const{c,k}=item,own=typeof k==="string",name=own?itemName(c,k):SETS.find(x=>x.c===c).n+" "+PROD[k][0],ser=S[c+":"+k],v=ser?ser.at(-1)[1]:now[c][k];
- const kind=own?(/pokemon center|enhanced|half|case|display|exclusive|bundle \+/i.test(name)?-1:PROD.findIndex(([n])=>new RegExp(n+"(\\s*\\[[^\\]]*\\]| \\((Retail|LGS)\\))?$","i").test(name))):k;
+ const kind=own?kindOf(name):k;
  $("ptitle").textContent=name;$("plink").innerHTML=own?tcg(k.slice(1),name):"";
- $("psub").textContent=SETS.find(x=>x.c===c).n+(kind>=0?" · "+(v/PROD[kind][1]).toFixed(2)+"× MSRP of $"+PROD[kind][1]:"");
+ $("psub").textContent=SETS.find(x=>x.c===c).n+(stale(ser)?" · last priced "+day(ser.at(-1)[0]):"")+(kind>=0?" · "+(v/PROD[kind][1]).toFixed(2)+"× MSRP of $"+PROD[kind][1]:"");
  $("pprice").textContent="$"+v.toFixed(2);
  const a=cut(ser,pspan)||cut(ser,"Max");
  $("pdelta").innerHTML=a?`${fp(pct(a))} <span class="m">${day(a[0][0])} – ${day(a.at(-1)[0])}</span>`:"";
@@ -341,8 +350,7 @@ function compare(error){
  $("cmsg").textContent=error||(loading===sym&&!other?"Loading "+sym+"…":!other&&!avKey?"Add your key to draw the "+sym+" line.":"");
  const end=other?Math.min(poke.at(-1)[0],other.at(-1)[0]+6*864e5):poke.at(-1)[0];
  const first=Math.max(poke[0][0],other?other[0][0]:0);
- const back={"1M":31,"6M":183,"1Y":365}[cspan];
- const start=Math.max(first,cspan==="Max"?first:cspan==="YTD"?Date.UTC(new Date(end).getUTCFullYear()-1,11,31,20):end-back*864e5);
+ const start=Math.max(first,cut(poke.filter(p=>p[0]<=end),cspan)?.[0][0]??first);
  // both lines as % change since the same start date
  const line=(src,fee)=>{const base=valueAt(src,start)??src[0][1];return[[start,0],...src.filter(p=>p[0]>start&&p[0]<=end).map(p=>[p[0],(p[1]/base-1)*100])].map(([t,r])=>[t,fee?((1+r/100)*(1-feeRate/100)-1)*100:r])};
  const lines=[{n:pname,c:"var(--ac)",a:line(poke)}];
@@ -568,7 +576,7 @@ function rebuild(snaps){
  fillSets();
 }
 // ---- whole-set index: every sealed product, weighted by price ----
-let SEALED=null;const ETF={},MULTI=/\bcase\b|display|set of|\[set|code card|sam.s club|costco|fun pack/i;
+let SEALED=null;const ETF={},MULTI=/\bcase\b|\bcarton\b|collection set \[|display|set of|\[set|code card|sam.s club|costco|fun pack/i;
 function series(a,code){const d=SETS.find(x=>x.c===code).d;
  return Object.keys(a.snapshots).sort().filter(k=>k>=d).map(k=>[Date.parse(k+"T20:00Z"),a.snapshots[k]])}
 function buildEtf(data){
@@ -600,11 +608,14 @@ const esc=t=>t.replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 const itemName=(c,k)=>OWN[c]?.find(o=>o.k===k)?.n??"";
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M14 4h6v6M20 4l-9 9"/></svg>';
 const tcg=(id,n)=>`<a class="go" href="https://www.tcgplayer.com/product/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer" title="Open on TCGplayer" aria-label="Open ${esc(n)} on TCGplayer">${ARROW}</a>`;
+// which of the three MSRP products a name is, or -1
+const kindOf=name=>/case|pokemon center|enhanced|half|display|exclusive|bundle \+/i.test(name)?-1:PROD.findIndex(([n])=>new RegExp(n+"(\\s*\\[[^\\]]*\\]| \\((Retail|LGS)\\))?$","i").test(name));
+const vsMsrp=(name,x)=>{const k=kindOf(name);return k<0?"—":fp(toPct(x,k))};
 function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
  const e=ETF[c];
- el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}).</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
- e.items.map(i=>`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}</td><td>$${i.x.toFixed(2)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(pct(cut(i.s,"1M")))}</td><td>${fp(pct(cut(i.s,"YTD")))}</td></tr>`).join("")+"</tbody></table></div>";
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares the main box, Elite Trainer Box and bundle with retail price.</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>vs MSRP</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
+ e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,"1M")))}</td><td>${fp(stale(real)?null:pct(cut(i.s,"YTD")))}</td></tr>`}).join("")+"</tbody></table></div>";
  placeItem("etf");
 }
 // ---- daily prices saved by the GitHub job ----
@@ -623,11 +634,13 @@ function apply(snaps){
   prev=sn.p}
 }
 let drawnW=innerWidth;addEventListener("resize",()=>{if(innerWidth!==drawnW){drawnW=innerWidth;draw()}});draw();
-const read=f=>fetch("data/"+f,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>d?.snapshots).catch(()=>null);
-const whole=fetch("data/sealed.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
-Promise.all([read("history.json"),read("prices.json"),whole]).then(([old,daily,all])=>{
+const get=f=>fetch("data/"+f,{cache:"no-store",signal:AbortSignal.timeout?.(20000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+const read=f=>get(f).then(d=>d?.snapshots);
+function ready(ok){document.querySelector("main").classList.remove("loading");
+ $("status").hidden=ok;$("status").textContent=ok?"":"Couldn't load the latest prices, so some figures are older estimates. Refresh to try again.";draw()}
+Promise.all([read("history.json"),read("prices.json"),get("sealed.json")]).then(([old,daily,all])=>{
  if(old){const by={};for(const sn of [...old,...(daily||[])])by[sn.date]=sn;rebuild(Object.values(by).sort((a,b)=>a.date<b.date?-1:1))}
- else if(daily)apply(daily);else return;
- if(all)buildEtf(all);
- mine=load();prods();port();draw()});
+ else if(daily)apply(daily);
+ if(all&&(old||daily))buildEtf(all);
+ mine=load();prods();port();ready(!!(old&&all))}).catch(e=>{console.error(e);ready(false)});
 </script></body></html>
