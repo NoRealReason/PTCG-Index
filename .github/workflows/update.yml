@@ -20,6 +20,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+      - name: Load older history (only downloads what is missing)
+        run: python3 -B scripts/backfill.py
+        continue-on-error: true
       - name: Fetch prices
         run: python3 scripts/update.py
         continue-on-error: true

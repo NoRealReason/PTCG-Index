@@ -1,0 +1,80 @@
+"""One-time history load from the TCGCSV daily archives into data/history.json.
+
+Month-ends from Feb 2024, plus every day of the last few weeks of 2026.
+Dates already saved are never downloaded again.
+"""
+import datetime as dt, json, pathlib, subprocess, tempfile, time, urllib.request
+
+from update import BASE, GROUPS, KINDS, get, matches
+
+START, DAILY_FROM, END = dt.date(2024, 2, 8), dt.date(2026, 11, 25), dt.date(2026, 12, 27)
+OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "history.json"
+
+
+def wanted():
+    days, d = set(), START
+    while d <= END:
+        if d >= DAILY_FROM or (d + dt.timedelta(1)).month != d.month:
+            days.add(d)
+        d += dt.timedelta(1)
+    return sorted(days)
+
+
+def product_ids():
+    ids = {}
+    for code, gid in GROUPS.items():
+        products = json.loads(get(f"tcgplayer/3/{gid}/products"))["results"]
+        ids[code] = [{p["productId"] for p in products if matches(p["name"], kind)} for kind in KINDS]
+    return ids
+
+
+def read_day(day, ids):
+    with tempfile.TemporaryDirectory() as tmp:
+        archive = pathlib.Path(tmp) / "day.7z"
+        req = urllib.request.Request(f"{BASE}archive/tcgplayer/prices-{day}.ppmd.7z",
+                                     headers={"User-Agent": "PTCG-Index/1.0"})
+        with urllib.request.urlopen(req, timeout=120) as res:
+            archive.write_bytes(res.read())
+        # extract only the Pokemon sets we track
+        paths = [f"{day}/3/{gid}/prices" for gid in GROUPS.values()]
+        subprocess.run(["7z", "x", "-y", f"-o{tmp}", str(archive), *paths], check=True, stdout=subprocess.DEVNULL)
+        prices = {}
+        for code, gid in GROUPS.items():
+            path = pathlib.Path(tmp) / str(day) / "3" / str(gid) / "prices"
+            market = {}
+            if path.exists():
+                for row in json.loads(path.read_text())["results"]:
+                    if row.get("marketPrice") is not None:
+                        market.setdefault(row["productId"], row["marketPrice"])
+            prices[code] = []
+            for group in ids[code]:
+                values = [market[i] for i in group if i in market]
+                prices[code].append(round(sum(values) / len(values), 2) if values else None)
+        return prices
+
+
+def main():
+    snaps = json.loads(OUT.read_text())["snapshots"] if OUT.exists() else []
+    have = {s["date"] for s in snaps}
+    missing = [d for d in wanted() if str(d) not in have]
+    if not missing:
+        print("History is already complete.")
+        return
+    ids = product_ids()
+    for day in missing:
+        try:
+            prices = read_day(day, ids)
+        except Exception as error:
+            print(f"{day}: skipped ({error})")
+            continue
+        count = sum(v is not None for row in prices.values() for v in row)
+        print(f"{day}: {count} prices")
+        if count:
+            snaps.append({"date": str(day), "p": prices})
+        time.sleep(0.5)
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps({"snapshots": sorted(snaps, key=lambda s: s["date"])}, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

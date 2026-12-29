@@ -70,8 +70,7 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
  <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div></div>
  <div class="panel"><h2>Add a holding</h2><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
-<section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">Daily prices are TCGplayer market prices collected from tcgcsv.com; products with several versions are averaged. Earlier month-end history and the Dec 26 snapshot come from other sources, so a product chart can step where they meet. The indexes are not moved by that change of source.</p><p class="m">History: month-end prices from <a href="https://tcgindex.io/pokemon">TCGIndex</a> product pages, read Dec 28, 2026; months before a set's release are left out. Some of its pages show headline prices that conflict with their own history tables; the tables are used here. Other current prices: <a href="https://doubleholo.com/pokemon/pack-prices">Double Holo</a>, Dec 26. Not financial advice.</p>
-</section>
+<section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. Each index follows the average price change of its booster boxes, so sets without a box are not in it. Not financial advice.</p></section>
 </main>
 <script>
 const SNAPSHOTS=[{date:"2026-12-26",p:{
@@ -135,7 +134,8 @@ let set="ALL",prod=0,span="YTD";
 let now=SNAPSHOTS.at(-1).p,asOf="Dec 26, 2026",live=false;
 const has=c=>[0,1,2].some(i=>S[c+":"+i]);
 function open_(c){set=c;const h=[0,1,2].find(i=>S[c+":"+i]);prod=h??[0,1,2].find(i=>now[c]?.[i]!=null)??0;show("quote");scrollTo({top:0})}
-$("set").innerHTML=`<option value="">Pick a set…</option>`+SETS.map(s=>`<option value="${s.c}">${s.n}${has(s.c)?" 📈":""}</option>`).join("");
+function fillSets(){$("set").innerHTML=`<option value="">Pick a set…</option>`+SETS.map(s=>`<option value="${s.c}">${s.n}${has(s.c)?" 📈":""}</option>`).join("")}
+fillSets();
 $("set").onchange=e=>e.target.value&&open_(e.target.value);
 function btn(parent,label,on,dis,fn){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",on);b.disabled=dis;b.onclick=fn;parent.append(b)}
 let msrp=false;
@@ -149,7 +149,7 @@ function draw(){
  $("set").value=idx?"":set;$("prods").innerHTML="";$("groups").innerHTML="";for(const g in GROUPS)btn($("groups"),"📈 "+GROUPS[g][0],g===set,false,()=>{set=g;draw()});
  if(!idx)PROD.forEach(([n],i)=>{if(now[set][i]!=null)btn($("prods"),n,i===prod,false,()=>{prod=i;draw()})});
  $("name").textContent=idx?GROUPS[set][0]+" Index":s.n+" "+PROD[prod][0];
- $("sub").textContent=idx?"Booster boxes of "+GROUPS[set][1].map(c=>SETS.find(x=>x.c===c).n).join(", ")+" · 100 = Jan 2026":(s.era==="SV"?"Scarlet & Violet":"Mega Evolution")+" · released "+s.d;
+ $("sub").textContent=idx?"Booster boxes of "+GROUPS[set][1].map(c=>SETS.find(x=>x.c===c).n).join(", ")+" · 100 = "+new Date(S[set][0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"}):(s.era==="SV"?"Scarlet & Violet":"Mega Evolution")+" · released "+s.d;
  const last=ser?ser.at(-1):null,v=last?last[1]:cur;
  // series shown on the chart: price or index, or % over MSRP
  const view=!msrp?ser:idx?S["M"+set]:ser&&ser.map(p=>[p[0],toPct(p[1],prod)]);
@@ -160,9 +160,9 @@ function draw(){
  if(msrp){const now_=view?view.at(-1)[1]:toPct(cur,prod);$("delta").innerHTML=`${fp(now_)} <span class="m">${idx?"average box premium over MSRP":"vs MSRP of $"+PROD[prod][1]}</span>`+(a?` <span class="m">· ${(a.at(-1)[1]-a[0][1]>=0?"up ":"down ")+Math.abs(a.at(-1)[1]-a[0][1]).toFixed(1)} points ${span}</span>`:"")}
  $("spans").innerHTML="";SPANS.forEach(p=>btn($("spans"),p,p===span&&!!a,!cut(view,p),()=>{span=p;draw()}));
  chart(a,idx);
- $("note").textContent=ser?"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+". Greyed-out time spans don't have enough history yet."+(set==="MEG"&&prod===2?" This series ends Nov 2026.":"")+(idx?" Covers only the sets named above; later releases join once they are out.":""):"";
+ $("note").textContent=ser?(full?"TCGplayer market prices: month-ends, then daily from late Nov 2026.":"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+".")+" Greyed-out time spans don't have enough history yet."+(!full&&set==="MEG"&&prod===2?" This series ends Nov 2026.":"")+(idx?" Covers only the sets named above; later releases join once they are out.":""):"";
  $("stats").innerHTML=ser?["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${(idx?"":"$")+f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join(""):"";
- if(msrp&&view){const f_=v=>(v>=0?"+":"")+v.toFixed(1)+"%";$("stats").innerHTML=["1M","6M","YTD"].map(p=>{const c=cut(view,p);return`<div><div class="m">${p==="YTD"?"Start of 2026 data":p+" ago"}</div>${c?f_(c[0][1]):"—"}</div>`}).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n} vs MSRP</div>${f_(f(...view.map(p=>p[1])))}</div>`).join("")}
+ if(msrp&&view){const f_=v=>(v>=0?"+":"")+v.toFixed(1)+"%";$("stats").innerHTML=["1M","6M","YTD"].map(p=>{const c=cut(view,p);return`<div><div class="m">${p==="YTD"?"Start of year":p+" ago"}</div>${c?f_(c[0][1]):"—"}</div>`}).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n} vs MSRP</div>${f_(f(...view.map(p=>p[1])))}</div>`).join("")}
  if(!idx)$("stats").innerHTML+=`<div><div class="m">MSRP</div>$${PROD[prod][1]}</div><div><div class="m">vs retail</div>${(v/PROD[prod][1]).toFixed(2)}×</div>`;
 }
 
@@ -177,7 +177,7 @@ function chrome(){
 function range(){
  const idx=!!GROUPS[set],ser=S[idx?set:set+":"+prod];if(!ser){$("range").innerHTML="";$("stats").innerHTML=`<div><span class="m">MSRP</span><span>$${PROD[prod][1]}</span></div><div><span class="m">vs retail</span><span>${(now[set][prod]/PROD[prod][1]).toFixed(2)}×</span></div>`;return}
  const v=ser.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),c=v.at(-1),u=idx?"":"$";
- $("range").innerHTML=`<div class="m">${idx?"Index":"Price"} range since Jan 2026</div><div class="t"><span class="k" style="left:${(c-lo)/(hi-lo||1)*100}%"></span></div><div class="l m"><span>${u}${lo.toFixed(2)}</span><span>${u}${hi.toFixed(2)}</span></div>`;
+ $("range").innerHTML=`<div class="m">${idx?"Index":"Price"} range since ${new Date(ser[0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"})}</div><div class="t"><span class="k" style="left:${(c-lo)/(hi-lo||1)*100}%"></span></div><div class="l m"><span>${u}${lo.toFixed(2)}</span><span>${u}${hi.toFixed(2)}</span></div>`;
 }
 function chart(a,idx){
  const el=$("chart");
@@ -186,17 +186,16 @@ function chart(a,idx){
  let lo=Math.min(...a.map(p=>p[1])),hi=Math.max(...a.map(p=>p[1]));const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
  const x=t=>L+(t-a[0][0])/(a.at(-1)[0]-a[0][0])*(W-L-6),y=v=>8+(hi-v)/(hi-lo)*(H-B-8);
  const col=a.at(-1)[1]>=a[0][1]?"var(--up)":"var(--dn)",line=a.map((p,i)=>(i?"L":"M")+x(p[0])+" "+y(p[1])).join("");
- const step=Math.ceil(a.length/6);
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price line chart">`+
  [0,1,2,3].map(i=>{const v=lo+(hi-lo)*(i+.5)/4;return`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+4}">${msrp?v.toFixed(0)+"%":(idx?"":"$")+v.toFixed(0)}</text>`}).join("")+
- a.filter((_,i)=>(a.length-1-i)%step===0).map(p=>`<text x="${x(p[0])}" y="${H-3}" text-anchor="${p===a.at(-1)?"end":p===a[0]?"start":"middle"}">${new Date(p[0]).toLocaleDateString("en-US",a.at(-1)[0]-a[0][0]<62*864e5?{month:"short",day:"numeric",timeZone:"UTC"}:{month:"short",timeZone:"UTC"})}</text>`).join("")+
+ [0,1,2,3,4,5].map(i=>{const t=a[0][0]+(a.at(-1)[0]-a[0][0])*i/5,d=a.at(-1)[0]-a[0][0];return`<text x="${x(t)}" y="${H-3}" text-anchor="${i===5?"end":i?"middle":"start"}">${new Date(t).toLocaleDateString("en-US",d<100*864e5?{month:"short",day:"numeric",timeZone:"UTC"}:d>400*864e5?{month:"short",year:"2-digit",timeZone:"UTC"}:{month:"short",timeZone:"UTC"})}</text>`}).filter((_,i)=>a.length>5||i%5===0).join("")+
  `<path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line id="cx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/><circle id="dot" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2" visibility="hidden"/></svg><div id="tip"></div>`;
  el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width;const p=a.reduce((b,q)=>Math.abs(x(q[0])-mx)<Math.abs(x(b[0])-mx)?q:b);
   for(const [id,at] of [["cx",{x1:x(p[0]),x2:x(p[0])}],["dot",{cx:x(p[0]),cy:y(p[1])}]]){for(const k in at)$(id).setAttribute(k,at[k]);$(id).setAttribute("visibility","visible")}
   const t=$("tip");t.style.display="block";t.innerHTML=`<b>${msrp?(p[1]>=0?"+":"")+p[1].toFixed(1)+"%":(idx?"":"$")+p[1].toFixed(2)}</b> <span class="m">${day(p[0])}</span>`;t.style.left=Math.min(x(p[0])*r.width/W+8,r.width-t.offsetWidth)+"px"};
  el.onpointerleave=()=>{$("tip").style.display="none";$("cx").setAttribute("visibility","hidden");$("dot").setAttribute("visibility","hidden")};
 }
-const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);return`<svg style="width:90px;height:28px;display:inline-block" viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--${v.at(-1)>=v[0]?"up":"dn"})" stroke-width="2" points="${v.map((y,i)=>i*86/(v.length-1)+2+","+(25-(y-lo)/(hi-lo||1)*22)).join(" ")}"/></svg>`};
+const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);return`<svg style="width:90px;height:28px;display:inline-block" viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--${v.at(-1)>=v[0]?"up":"dn"})" stroke-width="2" points="${v.map((y,i)=>(a[i][0]-a[0][0])*86/(a.at(-1)[0]-a[0][0]||1)+2+","+(25-(y-lo)/(hi-lo||1)*22)).join(" ")}"/></svg>`};
 const draw0=draw;draw=function(){draw0();range()};
 function table(){
  $("th").innerHTML=msrp?"<th>Set</th><th>Box</th><th>ETB</th><th>Bundle</th>":"<th>Set</th><th>Trend</th><th>1M</th><th>YTD</th>";
@@ -241,6 +240,27 @@ $("add").onsubmit=e=>{e.preventDefault();const h={c:$("aset").value,p:+$("aprod"
  const o=mine.find(x=>x.c===h.c&&x.p===h.p);if(o){o.cost=(o.cost*o.q+h.cost*h.q)/(o.q+h.q);o.q+=h.q}else mine.push(h);
  demo=false;save();port();$("aqty").value=1};
 port();
+// ---- full TCGplayer history, when the file is there ----
+let full=false;
+function rebuild(snaps){
+ full=true;for(const k in S)delete S[k];SNAPSHOTS.length=0;
+ const released=c=>SETS.find(x=>x.c===c).d,last={};
+ const rows=snaps.map(sn=>{const p={};
+  // prices from before a set's release are preorders and are left out
+  for(const s of SETS)p[s.c]=[0,1,2].map(i=>sn.date>=released(s.c)?sn.p[s.c]?.[i]??null:null);
+  return{date:sn.date,t:Date.parse(sn.date+"T20:00Z"),p}});
+ for(const r of rows){const p={};for(const s of SETS){p[s.c]=r.p[s.c].map((v,i)=>v??last[s.c]?.[i]??null);last[s.c]=p[s.c];
+    r.p[s.c].forEach((v,i)=>{if(v!=null)(S[s.c+":"+i]??=[]).push([r.t,v])})}
+  now=p;SNAPSHOTS.push({date:r.date,p,tcg:true});asOf=day(r.t);live=true}
+ const withBox=SETS.filter(s=>rows.some(r=>r.p[s.c][0]!=null));
+ GROUPS.ALL[1]=withBox.map(s=>s.c);GROUPS.SV[1]=withBox.filter(s=>s.era==="SV").map(s=>s.c);GROUPS.ME[1]=withBox.filter(s=>s.era==="ME").map(s=>s.c);
+ for(const g in GROUPS){let v=100,prev={};S[g]=[];S["M"+g]=[];
+  for(const r of rows){const boxes=GROUPS[g][1].map(c=>[c,r.p[c][0]]).filter(x=>x[1]!=null);if(!boxes.length)continue;
+   const ch=boxes.filter(([c])=>prev[c]!=null).map(([c,x])=>x/prev[c]-1);if(ch.length)v*=1+ch.reduce((a,b)=>a+b,0)/ch.length;
+   for(const[c,x]of boxes)prev[c]=x;
+   S[g].push([r.t,v]);S["M"+g].push([r.t,boxes.reduce((a,[,x])=>a+toPct(x,0),0)/boxes.length])}}
+ fillSets();
+}
 // ---- daily prices saved by the GitHub job ----
 function apply(snaps){
  const after=DATES.at(-1),last={},level={};let prev=null;
@@ -257,5 +277,9 @@ function apply(snaps){
   prev=sn.p}
 }
 addEventListener("resize",draw);draw();
-fetch("data/prices.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d){apply(d.snapshots);mine=load();port();draw()}}).catch(()=>{});
+const read=f=>fetch("data/"+f,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>d?.snapshots).catch(()=>null);
+Promise.all([read("history.json"),read("prices.json")]).then(([old,daily])=>{
+ if(old){const by={};for(const sn of [...old,...(daily||[])])by[sn.date]=sn;rebuild(Object.values(by).sort((a,b)=>a.date<b.date?-1:1))}
+ else if(daily)apply(daily);else return;
+ mine=load();port();draw()});
 </script></body></html>
