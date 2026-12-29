@@ -270,7 +270,7 @@ function rebuild(snaps){
  fillSets();
 }
 // ---- whole-set index: every sealed product, weighted by price ----
-let SEALED=null;const ETF={},MULTI=/\bcase\b|display|set of|\[set|code card/i;
+let SEALED=null;const ETF={},MULTI=/\bcase\b|display|set of|\[set|code card|sam.s club|costco/i;
 function series(a,code){const d=SETS.find(x=>x.c===code).d;
  return Object.keys(a.snapshots).sort().filter(k=>k>=d).map(k=>[Date.parse(k+"T20:00Z"),a.snapshots[k]])}
 function buildEtf(data){

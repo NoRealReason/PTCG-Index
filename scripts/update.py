@@ -11,7 +11,7 @@ KINDS = ["Booster Box", "Elite Trainer Box", "Booster Bundle"]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SEALED = ROOT / "data" / "sealed.json"
 # left out of the whole-set index: multiples of another product, and code cards
-NOT_SEALED = re.compile(r"\bcase\b|display|set of|\[set|code card", re.I)
+NOT_SEALED = re.compile(r"\bcase\b|display|set of|\[set|code card|sam.s club|costco", re.I)
 SKIP = re.compile(r"case|pokemon center|pokémon center|enhanced|half|display|code card|exclusive|set of|costco|2-pack", re.I)
 
 
