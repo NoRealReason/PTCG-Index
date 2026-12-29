@@ -78,9 +78,7 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 <section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. Not financial advice.</p></section>
 </main>
 <script>
-const SNAPSHOTS=[{date:"2026-12-26",p:{
-SVI:[301.51,148.51,98.28],PAL:[476.44,200.42,121.45],OBF:[375.86,250.05,119.82],MEW:[null,485.54,183.65],PAR:[284.92,142.21,101.14],PAF:[null,422.80,178.95],TEF:[325.59,142.04,88.57],TWM:[349.96,109.59,82.77],SFA:[null,112.24,52.36],SCR:[298.55,146.72,74.33],SSP:[304.92,150.44,72.64],PRE:[null,149.06,101.27],JTG:[205.31,136.49,44.36],DRI:[365.43,123.85,85.51],BLK:[null,160.64,97.37],WHT:[null,151.83,89.19],
-MEG:[299.61,117.33,66.92],PFL:[344.87,162.03,96.05],ASC:[null,133.30,98.43],POR:[174.96,59.21,35.86],CRI:[176.86,71.24,39.35],PBL:[184.28,71.05,39.61],"30C":[null,127.36,63.96],DLR:[180.78,72.10,41.44]}}];
+const SNAPSHOTS=[{date:"2026-12-27",p:{"SVI":[300.31,147.23,98.48],"PAL":[476.44,200.78,122.35],"OBF":[375.86,251.08,119.82],"MEW":[null,486.62,182.93],"PAR":[284.75,138.07,101.97],"PAF":[null,421.16,182.58],"TEF":[327.07,137.72,89.01],"TWM":[349.96,109.56,82.91],"SFA":[null,112.56,51.12],"SCR":[299.27,151.84,74.0],"SSP":[306.83,148.9,66.55],"PRE":[null,148.94,99.26],"JTG":[203.36,136.49,45.53],"DRI":[365.39,120.16,70.0],"BLK":[null,171.15,92.2],"WHT":[null,154.55,89.24],"MEG":[299.97,116.91,68.53],"PFL":[339.66,163.02,100.96],"ASC":[null,133.73,95.2],"POR":[175.15,63.0,37.72],"CRI":[172.54,69.63,39.43],"PBL":[185.5,72.99,39.75],"DLR":[181.85,72.68,44.47],"30C":[null,129.13,63.73]}}];
 const SETS=`SVI|Scarlet & Violet|2023-03-31
 PAL|Paldea Evolved|2023-06-09
 OBF|Obsidian Flames|2023-08-11
@@ -109,16 +107,17 @@ DLR|Delta Reign|2026-11-06`.split("\n").map((l,i)=>{const[c,n,d]=l.split("|");re
 const PROD=[["Booster Box",161.64],["Elite Trainer Box",49.99],["Booster Bundle",26.94]];
 // Month-end prices Jan..Dec 2026; null = not available
 const HIST={
-"MEW:1":[425.67,481.38,622.14,601.42,659.29,609.67,616.10,569.14,482.84,494.16,488.09,487.25],
-"MEW:2":[118.73,143.90,179.83,198.66,191.93,186.93,182.75,176.58,170.58,163.10,164.55,177.93],
-"PRE:1":[140.19,174.42,180.38,168.93,174.44,211.68,166.71,149.77,139.49,120.50,122.39,134.74],
-"PRE:2":[67.66,74.15,75.20,90.10,91.95,91.74,88.34,91.64,86.10,78.16,76.48,76.78],
-"DRI:0":[488.79,535.25,578.74,596.22,605.13,581.38,540.76,402.88,413.74,382.19,392.29,367.78],
-"POR:0":[null,null,211.28,201.72,217.38,223.02,178.23,174.81,172.01,171.98,168.60,173.35],
-"PBL:0":[null,null,null,null,null,null,185.77,179.89,187.09,186.24,168.96,180.32],"SSP:0":[258.83,259.52,249.44,253.68,284.64,299.52,301.70,304.18,305.00,299.13,295.49,304.36],
-"SSP:2":[null,43.73,46.71,48.40,60.57,64.48,67.59,64.37,64.73,65.81,68.84,72.70],
-"MEG:0":[246.77,277.10,281.82,304.08,330.01,320.41,319.66,323.97,308.32,301.52,287.10,299.73],
-"MEG:2":[43.76,47.41,48.29,56.04,58.63,62.64,60.46,63.46,63.27,65.06,62.10,null]};
+"MEW:1":[425.67,484.43,620.72,604.15,657.93,605.55,612.02,569.14,488.56,494.4,489.44,486.62],
+"MEW:2":[117.82,147.68,181.47,201.82,191.86,185.6,182.99,177.82,170.34,166.64,165.13,182.93],
+"PRE:1":[139.39,180.13,181.26,170.12,173.86,206.9,164.49,151.3,138.55,119.88,129.5,148.94],
+"PRE:2":[66.27,72.06,77.66,98.16,92.22,93.09,83.34,91.11,86.46,73.94,74.94,99.26],
+"DRI:0":[505.46,525.16,579.46,595.42,605.01,580.1,528.44,409.06,388.49,381.59,398.29,365.39],
+"POR:0":[242.75,207.95,206.82,202.67,216.52,222.8,174.72,174.52,173.1,171.97,168.69,175.15],
+"PBL:0":[null,null,null,null,253.54,288.55,187.52,187.44,186.06,180.69,172.07,185.5],
+"SSP:0":[250.29,265.53,252.95,260.42,287.07,307.7,300.36,305.05,305.11,298.42,298.3,306.83],
+"SSP:2":[41.15,44.88,45.97,52.59,60.8,64.6,63.5,62.2,63.36,60.44,67.14,66.55],
+"MEG:0":[248.13,277.1,282.25,319.01,330.77,321.53,319.78,323.97,307.99,300.51,290.36,299.97],
+"MEG:2":[44.14,47.94,47.96,55.61,59.39,62.79,61.01,63.66,63.32,64.85,62.24,68.53]};
 const DATES=["01-31","02-28","03-31","04-30","05-31","06-30","07-31","08-31","09-30","10-31","11-30","12-27"].map(d=>Date.parse("2026-"+d+"T12:00Z"));
 const pts=a=>a.map((v,i)=>[DATES[i],v]).filter(p=>p[1]!=null);
 const S={};for(const k in HIST)S[k]=pts(HIST[k]);
@@ -136,7 +135,7 @@ const pct=a=>a?(a.at(-1)[1]/a[0][1]-1)*100:null;
 const fp=v=>v==null?"—":`<span class="${v>=0?"up":"dn"}">${v>=0?"+":""}${v.toFixed(2)}%</span>`;
 const $=i=>document.getElementById(i),day=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 let set="ALL",prod=0,span="YTD";
-let now=SNAPSHOTS.at(-1).p,asOf="Dec 26, 2026",live=false;
+let now=SNAPSHOTS.at(-1).p,asOf="Dec 27, 2026",live=false;
 const has=c=>[0,1,2].some(i=>S[c+":"+i]);
 function open_(c){if(ETF[c]){set="E:"+c;prod=0;show("quote");scrollTo({top:0});return}set=c;const h=[0,1,2].find(i=>S[c+":"+i]);prod=h??[0,1,2].find(i=>now[c]?.[i]!=null)??0;show("quote");scrollTo({top:0})}
 function fillSets(){$("set").innerHTML=`<option value="">Pick a set…</option>`+SETS.map(s=>`<option value="${s.c}">${s.n}${has(s.c)?" 📈":""}</option>`).join("")}
@@ -168,7 +167,7 @@ function draw(){
  if(msrp){const now_=view?view.at(-1)[1]:toPct(cur,prod);$("delta").innerHTML=`${fp(now_)} <span class="m">${idx?"average box premium over MSRP":"vs MSRP of $"+PROD[prod][1]}</span>`+(a?` <span class="m">· ${(a.at(-1)[1]-a[0][1]>=0?"up ":"down ")+Math.abs(a.at(-1)[1]-a[0][1]).toFixed(1)} points ${span}</span>`:"")}
  $("spans").innerHTML="";SPANS.forEach(p=>btn($("spans"),p,p===span&&!!a,!cut(view,p),()=>{span=p;draw()}));
  chart(a,idx);holdings();
- $("note").textContent=ser?(full?"TCGplayer market prices: month-ends, then daily from late Nov 2026.":"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+".")+" Greyed-out time spans don't have enough history yet."+(!full&&set==="MEG"&&prod===2?" This series ends Nov 2026.":"")+(idx&&!SEALED?" Covers only the sets named above; later releases join once they are out.":""):"";
+ $("note").textContent=ser?(full?"TCGplayer market prices: month-ends, then daily from late Nov 2026.":"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+".")+" Greyed-out time spans don't have enough history yet."+(idx&&!SEALED?" Covers only the sets named above; later releases join once they are out.":""):"";
  $("stats").innerHTML=ser?["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${(idx?"":"$")+f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join(""):"";
  if(msrp&&view){const f_=v=>(v>=0?"+":"")+v.toFixed(1)+"%";$("stats").innerHTML=["1M","6M","YTD"].map(p=>{const c=cut(view,p);return`<div><div class="m">${p==="YTD"?"Start of year":p+" ago"}</div>${c?f_(c[0][1]):"—"}</div>`}).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n} vs MSRP</div>${f_(f(...view.map(p=>p[1])))}</div>`).join("")}
  if(!idx)$("stats").innerHTML+=`<div><div class="m">MSRP</div>$${PROD[prod][1]}</div><div><div class="m">vs retail</div>${(v/PROD[prod][1]).toFixed(2)}×</div>`;
