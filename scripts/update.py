@@ -28,10 +28,15 @@ def matches(name, kind):
     return not SKIP.search(name) and bool(re.search(kind + r"(\s*[\[\(].*[\]\)]|\s+-\s+.*)?$", name, re.I))
 
 
-def is_sealed(product):
-    """Anything that is not a single card (cards carry a number and rarity)."""
+def is_product(product):
+    """Anything you can own sealed, cases and displays included (cards carry a number and rarity)."""
     fields = {f["name"] for f in product.get("extendedData", [])}
-    return not fields & {"Number", "Rarity"} and not NOT_SEALED.search(product["name"])
+    return not fields & {"Number", "Rarity"} and "code card" not in product["name"].lower()
+
+
+def is_sealed(product):
+    """The products that count toward a set's index."""
+    return is_product(product) and not NOT_SEALED.search(product["name"])
 
 
 def load_sealed():
@@ -54,7 +59,7 @@ def main():
             if row.get("marketPrice") is not None:
                 market.setdefault(row["productId"], row["marketPrice"])
         for p in products:
-            if is_sealed(p) and p["productId"] in market:
+            if is_product(p) and p["productId"] in market:
                 sealed["products"][str(p["productId"])] = [code, p["name"]]
                 today[str(p["productId"])] = market[p["productId"]]
                 print(f"sealed {code}  {p['name']}: ${market[p['productId']]}")
