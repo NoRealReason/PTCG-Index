@@ -3,7 +3,7 @@
 Month-ends from Feb 2024, plus every day of the last few weeks of 2026.
 Dates already saved are never downloaded again.
 """
-import datetime as dt, json, pathlib, subprocess, tempfile, time, urllib.request
+import datetime as dt, json, pathlib, subprocess, tempfile, time, urllib.error, urllib.request
 
 from update import BASE, GROUPS, KINDS, get, matches
 
@@ -61,17 +61,35 @@ def main():
         print("History is already complete.")
         return
     ids = product_ids()
-    for day in missing:
+    waits = 0
+    while missing:
+        day = missing[0]
         try:
             prices = read_day(day, ids)
+        except urllib.error.HTTPError as error:
+            if error.code == 429 and waits < 8:
+                # rate limited: stay quiet until the limit has passed, then carry on
+                waits += 1
+                print(f"{day}: rate limited, waiting 11 minutes", flush=True)
+                time.sleep(660)
+                continue
+            if error.code == 429:
+                print("Still rate limited; the next run will pick up from here.")
+                break
+            print(f"{day}: skipped ({error})")
         except Exception as error:
             print(f"{day}: skipped ({error})")
-            continue
-        count = sum(v is not None for row in prices.values() for v in row)
-        print(f"{day}: {count} prices")
-        if count:
-            snaps.append({"date": str(day), "p": prices})
-        time.sleep(0.5)
+        else:
+            count = sum(v is not None for row in prices.values() for v in row)
+            print(f"{day}: {count} prices", flush=True)
+            if count:
+                snaps.append({"date": str(day), "p": prices})
+                save(snaps)
+        missing.pop(0)
+        time.sleep(10)
+
+
+def save(snaps):
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({"snapshots": sorted(snaps, key=lambda s: s["date"])}, separators=(",", ":")))
 
