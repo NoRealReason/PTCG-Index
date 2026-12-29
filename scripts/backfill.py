@@ -5,7 +5,7 @@ Dates already saved are never downloaded again.
 """
 import datetime as dt, json, pathlib, subprocess, tempfile, time, urllib.error, urllib.request
 
-from update import BASE, GROUPS, KINDS, get, matches
+from update import BASE, GROUPS, KINDS, get, is_sealed, load_sealed, matches, save_sealed
 
 START, DAILY_FROM, END = dt.date(2024, 2, 8), dt.date(2026, 11, 25), dt.date(2026, 12, 27)
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "history.json"
@@ -20,15 +20,18 @@ def wanted():
     return sorted(days)
 
 
-def product_ids():
+def product_ids(sealed):
     ids = {}
     for code, gid in GROUPS.items():
         products = json.loads(get(f"tcgplayer/3/{gid}/products"))["results"]
         ids[code] = [{p["productId"] for p in products if matches(p["name"], kind)} for kind in KINDS]
+        for p in products:
+            if is_sealed(p):
+                sealed["products"][str(p["productId"])] = [code, p["name"]]
     return ids
 
 
-def read_day(day, ids):
+def read_day(day, ids, sealed):
     with tempfile.TemporaryDirectory() as tmp:
         archive = pathlib.Path(tmp) / "day.7z"
         req = urllib.request.Request(f"{BASE}archive/tcgplayer/prices-{day}.ppmd.7z",
@@ -38,7 +41,7 @@ def read_day(day, ids):
         # extract only the Pokemon sets we track
         paths = [f"{day}/3/{gid}/prices" for gid in GROUPS.values()]
         subprocess.run(["7z", "x", "-y", f"-o{tmp}", str(archive), *paths], check=True, stdout=subprocess.DEVNULL)
-        prices = {}
+        prices, everything = {}, {}
         for code, gid in GROUPS.items():
             path = pathlib.Path(tmp) / str(day) / "3" / str(gid) / "prices"
             market = {}
@@ -46,26 +49,30 @@ def read_day(day, ids):
                 for row in json.loads(path.read_text())["results"]:
                     if row.get("marketPrice") is not None:
                         market.setdefault(row["productId"], row["marketPrice"])
+            for product_id, price in market.items():
+                if str(product_id) in sealed["products"]:
+                    everything[str(product_id)] = price
             prices[code] = []
             for group in ids[code]:
                 values = [market[i] for i in group if i in market]
                 prices[code].append(round(sum(values) / len(values), 2) if values else None)
-        return prices
+        return prices, everything
 
 
 def main():
     snaps = json.loads(OUT.read_text())["snapshots"] if OUT.exists() else []
     have = {s["date"] for s in snaps}
-    missing = [d for d in wanted() if str(d) not in have]
+    sealed = load_sealed()
+    missing = [d for d in wanted() if str(d) not in have or str(d) not in sealed["snapshots"]]
     if not missing:
         print("History is already complete.")
         return
-    ids = product_ids()
+    ids = product_ids(sealed)
     waits = 0
     while missing:
         day = missing[0]
         try:
-            prices = read_day(day, ids)
+            prices, everything = read_day(day, ids, sealed)
         except urllib.error.HTTPError as error:
             if error.code == 429 and waits < 8:
                 # rate limited: stay quiet until the limit has passed, then carry on
@@ -83,6 +90,9 @@ def main():
             count = sum(v is not None for row in prices.values() for v in row)
             print(f"{day}: {count} prices", flush=True)
             if count:
+                sealed["snapshots"][str(day)] = everything
+                save_sealed(sealed)
+                snaps[:] = [s for s in snaps if s["date"] != str(day)]
                 snaps.append({"date": str(day), "p": prices})
                 save(snaps)
         missing.pop(0)

@@ -63,6 +63,7 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
    <div class="row" id="spans"></div><div id="chart"></div><div id="note" class="m"></div></div>
   <aside class="panel"><h2>Key statistics</h2><div id="stats"></div><div id="range"></div></aside>
  </div>
+ <div class="panel" id="etf" hidden></div>
 </section>
 <section id="v-sets" class="panel" hidden><h2>All sets</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
 <section id="v-port" hidden>
@@ -70,7 +71,7 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
  <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div></div>
  <div class="panel"><h2>Add a holding</h2><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
-<section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. Each index follows the average price change of its booster boxes, so sets without a box are not in it. Not financial advice.</p></section>
+<section id="v-about" class="panel" hidden><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. Not financial advice.</p></section>
 </main>
 <script>
 const SNAPSHOTS=[{date:"2026-12-26",p:{
@@ -133,7 +134,7 @@ const $=i=>document.getElementById(i),day=t=>new Date(t).toLocaleDateString("en-
 let set="ALL",prod=0,span="YTD";
 let now=SNAPSHOTS.at(-1).p,asOf="Dec 26, 2026",live=false;
 const has=c=>[0,1,2].some(i=>S[c+":"+i]);
-function open_(c){set=c;const h=[0,1,2].find(i=>S[c+":"+i]);prod=h??[0,1,2].find(i=>now[c]?.[i]!=null)??0;show("quote");scrollTo({top:0})}
+function open_(c){if(ETF[c]){set="E:"+c;prod=0;show("quote");scrollTo({top:0});return}set=c;const h=[0,1,2].find(i=>S[c+":"+i]);prod=h??[0,1,2].find(i=>now[c]?.[i]!=null)??0;show("quote");scrollTo({top:0})}
 function fillSets(){$("set").innerHTML=`<option value="">Pick a set…</option>`+SETS.map(s=>`<option value="${s.c}">${s.n}${has(s.c)?" 📈":""}</option>`).join("")}
 fillSets();
 $("set").onchange=e=>e.target.value&&open_(e.target.value);
@@ -143,13 +144,16 @@ const toPct=(v,i)=>(v/PROD[i][1]-1)*100;
 // MSRP view: average premium of the boxes priced that month
 for(const g in GROUPS)S["M"+g]=pts(DATES.map((_,i)=>{const v=GROUPS[g][1].map(c=>HIST[c+":0"][i]).filter(x=>x!=null);return v.length?v.reduce((t,x)=>t+toPct(x,0),0)/v.length:null}));
 function draw(){
+ const etf=set.startsWith("E:");if(etf)msrp=false;
  $("mode").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode"),l,msrp===m,false,()=>{msrp=m;draw()}));
  table();chrome();
  const idx=!!GROUPS[set],s=SETS.find(x=>x.c===set),ser=S[idx?set:set+":"+prod],cur=idx?null:now[set][prod];
- $("set").value=idx?"":set;$("prods").innerHTML="";$("groups").innerHTML="";for(const g in GROUPS)btn($("groups"),"📈 "+GROUPS[g][0],g===set,false,()=>{set=g;draw()});
- if(!idx)PROD.forEach(([n],i)=>{if(now[set][i]!=null)btn($("prods"),n,i===prod,false,()=>{prod=i;draw()})});
+ $("set").value=etf?set.slice(2):idx?"":set;$("mode").hidden=etf;$("prods").innerHTML="";$("groups").innerHTML="";
+ const code=etf?set.slice(2):idx?null:set;
+ if(code){if(ETF[code])btn($("prods"),"Whole set",etf,false,()=>{set="E:"+code;draw()});PROD.forEach(([n],i)=>{if(now[code][i]!=null)btn($("prods"),n,!etf&&i===prod,false,()=>{set=code;prod=i;draw()})})}
  $("name").textContent=idx?GROUPS[set][0]+" Index":s.n+" "+PROD[prod][0];
- $("sub").textContent=idx?"Booster boxes of "+GROUPS[set][1].map(c=>SETS.find(x=>x.c===c).n).join(", ")+" · 100 = "+new Date(S[set][0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"}):(s.era==="SV"?"Scarlet & Violet":"Mega Evolution")+" · released "+s.d;
+ const from=idx?new Date(S[set][0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"}):"";
+ $("sub").textContent=etf?"All sealed products, weighted by price · 100 = "+from:idx&&SEALED?"Average of "+GROUPS[set][1].length+" sets, each counted equally · 100 = "+from:idx?"Booster boxes of "+GROUPS[set][1].map(c=>SETS.find(x=>x.c===c).n).join(", ")+" · 100 = "+new Date(S[set][0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"}):(s.era==="SV"?"Scarlet & Violet":"Mega Evolution")+" · released "+s.d;
  const last=ser?ser.at(-1):null,v=last?last[1]:cur;
  // series shown on the chart: price or index, or % over MSRP
  const view=!msrp?ser:idx?S["M"+set]:ser&&ser.map(p=>[p[0],toPct(p[1],prod)]);
@@ -159,8 +163,8 @@ function draw(){
  else $("delta").innerHTML=`<span class="m">Current price, ${asOf}</span>`;
  if(msrp){const now_=view?view.at(-1)[1]:toPct(cur,prod);$("delta").innerHTML=`${fp(now_)} <span class="m">${idx?"average box premium over MSRP":"vs MSRP of $"+PROD[prod][1]}</span>`+(a?` <span class="m">· ${(a.at(-1)[1]-a[0][1]>=0?"up ":"down ")+Math.abs(a.at(-1)[1]-a[0][1]).toFixed(1)} points ${span}</span>`:"")}
  $("spans").innerHTML="";SPANS.forEach(p=>btn($("spans"),p,p===span&&!!a,!cut(view,p),()=>{span=p;draw()}));
- chart(a,idx);
- $("note").textContent=ser?(full?"TCGplayer market prices: month-ends, then daily from late Nov 2026.":"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+".")+" Greyed-out time spans don't have enough history yet."+(!full&&set==="MEG"&&prod===2?" This series ends Nov 2026.":"")+(idx?" Covers only the sets named above; later releases join once they are out.":""):"";
+ chart(a,idx);holdings();
+ $("note").textContent=ser?(full?"TCGplayer market prices: month-ends, then daily from late Nov 2026.":"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+".")+" Greyed-out time spans don't have enough history yet."+(!full&&set==="MEG"&&prod===2?" This series ends Nov 2026.":"")+(idx&&!SEALED?" Covers only the sets named above; later releases join once they are out.":""):"";
  $("stats").innerHTML=ser?["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${(idx?"":"$")+f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join(""):"";
  if(msrp&&view){const f_=v=>(v>=0?"+":"")+v.toFixed(1)+"%";$("stats").innerHTML=["1M","6M","YTD"].map(p=>{const c=cut(view,p);return`<div><div class="m">${p==="YTD"?"Start of year":p+" ago"}</div>${c?f_(c[0][1]):"—"}</div>`}).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n} vs MSRP</div>${f_(f(...view.map(p=>p[1])))}</div>`).join("")}
  if(!idx)$("stats").innerHTML+=`<div><div class="m">MSRP</div>$${PROD[prod][1]}</div><div><div class="m">vs retail</div>${(v/PROD[prod][1]).toFixed(2)}×</div>`;
@@ -170,7 +174,7 @@ let view_="quote";
 function show(v){view_=v;for(const k of ["quote","port","sets","about"])$("v-"+k).hidden=k!==v;draw()}
 function chrome(){
  $("nav").innerHTML="";[["Quote","quote"],["Portfolio","port"],["All Sets","sets"],["About","about"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>show(v)));
- $("tape").innerHTML="";for(const g in GROUPS){const m=msrp?S["M"+g].at(-1)[1]:null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
+ $("tape").innerHTML="";for(const g of ["ALL","SV","ME"]){const m=msrp?S["M"+g].at(-1)[1]:null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
   $("tape").lastChild.innerHTML=`<span class="m">${g==="ALL"?"All Modern":g==="SV"?"SV Block":"Mega Block"}</span><strong>${msrp?(m>=0?"+":"")+m.toFixed(1)+"%":S[g].at(-1)[1].toFixed(2)}</strong><span class="m">${msrp?"vs MSRP":"1M "+fp(pct(cut(S[g],"1M")))}</span>`}
  $("tape").hidden=view_==="port";$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
 }
@@ -199,8 +203,8 @@ const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=
 const draw0=draw;draw=function(){draw0();range()};
 function table(){
  $("th").innerHTML=msrp?"<th>Set</th><th>Box</th><th>ETB</th><th>Bundle</th>":"<th>Set</th><th>Trend</th><th>1M</th><th>YTD</th>";
- $("tnote").textContent=msrp?"Latest price compared with MSRP, as of "+asOf+". +100% means double retail.":"Tap a set for its products. Trend and growth follow the booster box, or the Elite Trainer Box for sets without one.";
- $("tb").innerHTML=[...SETS].sort((a,b)=>has(b.c)-has(a.c)).map(s=>{if(msrp)return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td>`+now[s.c].map((v,i)=>`<td>${v==null?"—":fp(toPct(v,i))}</td>`).join("")+"</tr>";const k=S[s.c+":0"]||S[s.c+":1"];return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td><td>${spark(k)}</td><td>${fp(pct(cut(k,"1M")))}</td><td>${fp(pct(cut(k,"YTD")))}</td></tr>`}).join("");
+ $("tnote").textContent=msrp?"Latest price compared with MSRP, as of "+asOf+". +100% means double retail.":"Tap a set for its products. Trend and growth follow "+(SEALED?"all of its sealed products.":"the booster box, or the Elite Trainer Box for sets without one.");
+ $("tb").innerHTML=[...SETS].sort((a,b)=>has(b.c)-has(a.c)).map(s=>{if(msrp)return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td>`+now[s.c].map((v,i)=>`<td>${v==null?"—":fp(toPct(v,i))}</td>`).join("")+"</tr>";const k=S["E:"+s.c]||S[s.c+":0"]||S[s.c+":1"];return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td><td>${spark(k)}</td><td>${fp(pct(cut(k,"1M")))}</td><td>${fp(pct(cut(k,"YTD")))}</td></tr>`}).join("");
  $("tb").querySelectorAll("tr").forEach(t=>t.onclick=t.onkeydown=e=>{if(e.key&&e.key!=="Enter")return;open_(t.dataset.c)});
 }
 // ---- portfolio ----
@@ -229,7 +233,7 @@ function port(){
  if(demo||!mine.length)btn($("example"),demo?"Close example":"Show an example",false,false,()=>{demo=!demo;port()});
  $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", before selling fees and shipping.":"";
  $("saved").textContent=canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
- $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];open_(r.c);prod=r.p;draw()});
+ $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];open_(r.c);set=r.c;prod=r.p;draw()});
  $("pos").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.del,1);save();port()});
 }
 $("aset").innerHTML=SETS.map(s=>`<option value="${s.c}">${s.n}</option>`).join("");
@@ -261,6 +265,33 @@ function rebuild(snaps){
    S[g].push([r.t,v]);S["M"+g].push([r.t,boxes.reduce((a,[,x])=>a+toPct(x,0),0)/boxes.length])}}
  fillSets();
 }
+// ---- whole-set index: every sealed product, weighted by price ----
+let SEALED=null;const ETF={};
+function series(a,code){const d=SETS.find(x=>x.c===code).d;
+ return Object.keys(a.snapshots).sort().filter(k=>k>=d).map(k=>[Date.parse(k+"T20:00Z"),a.snapshots[k]])}
+function buildEtf(data){
+ SEALED=data;
+ for(const s of SETS){const ids=Object.keys(data.products).filter(i=>data.products[i][0]===s.c),rows=series(data,s.c);
+  const last={},hist={},out=[];let v=100;
+  for(const[t,p]of rows){let was=0,is=0;
+   for(const i of ids){const x=p[i]??last[i];if(x==null)continue;if(last[i]!=null){was+=last[i];is+=x}last[i]=x;(hist[i]??=[]).push([t,x])}
+   if(was)v*=is/was;if(Object.keys(last).length)out.push([t,v])}
+  if(!out.length)continue;
+  const total=Object.values(last).reduce((a,b)=>a+b,0);
+  ETF[s.c]={total,items:Object.keys(last).map(i=>({n:data.products[i][1],x:last[i],w:last[i]/total*100,s:hist[i]})).sort((a,b)=>b.x-a.x)};
+  S["E:"+s.c]=out;GROUPS["E:"+s.c]=[s.n+" Sealed",[s.c]]}
+ // block indexes: every set counts equally, whether or not it has a booster box
+ for(const g of ["ALL","SV","ME"]){const codes=Object.keys(ETF).filter(c=>g==="ALL"||SETS.find(x=>x.c===c).era===g),maps=codes.map(c=>new Map(S["E:"+c]));
+  const times=[...new Set(codes.flatMap(c=>S["E:"+c].map(p=>p[0])))].sort((a,b)=>a-b);let v=100;
+  S[g]=times.map((t,k)=>{if(k){const r=maps.filter(m=>m.has(t)&&m.has(times[k-1])).map(m=>m.get(t)/m.get(times[k-1])-1);if(r.length)v*=1+r.reduce((a,b)=>a+b,0)/r.length}return[t,v]});
+  GROUPS[g][1]=codes}
+}
+function holdings(){
+ const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
+ const e=ETF[c];
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}).</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
+ e.items.map(i=>`<tr><td>${i.n.replace(/[&<>]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[x])}</td><td>$${i.x.toFixed(2)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(pct(cut(i.s,"1M")))}</td><td>${fp(pct(cut(i.s,"YTD")))}</td></tr>`).join("")+"</tbody></table></div>";
+}
 // ---- daily prices saved by the GitHub job ----
 function apply(snaps){
  const after=DATES.at(-1),last={},level={};let prev=null;
@@ -278,8 +309,10 @@ function apply(snaps){
 }
 addEventListener("resize",draw);draw();
 const read=f=>fetch("data/"+f,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>d?.snapshots).catch(()=>null);
-Promise.all([read("history.json"),read("prices.json")]).then(([old,daily])=>{
+const whole=fetch("data/sealed.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([read("history.json"),read("prices.json"),whole]).then(([old,daily,all])=>{
  if(old){const by={};for(const sn of [...old,...(daily||[])])by[sn.date]=sn;rebuild(Object.values(by).sort((a,b)=>a.date<b.date?-1:1))}
  else if(daily)apply(daily);else return;
+ if(all)buildEtf(all);
  mine=load();port();draw()});
 </script></body></html>
