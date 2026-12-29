@@ -13,7 +13,7 @@ h1{font-size:24px;font-weight:400;margin:14px 0 0}#price{font-size:36px}.up{colo
 .row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 #spans{border-bottom:1px solid var(--line);gap:0}#spans button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none}
 #spans button[aria-pressed=true]{border-bottom-color:var(--ac)}#spans button:disabled{opacity:.35;cursor:default}
-#chart{position:relative;touch-action:pan-y}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mut);font-size:11px}
+#chart{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mut);font-size:11px}
 #tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;display:none;box-shadow:0 1px 6px #0003}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
@@ -60,13 +60,13 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 .ph{display:flex;align-items:center;gap:6px}.ph[hidden]{display:none}.ph h2{margin:0;font-size:15px}#pprice{font-size:26px}
 tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
 [aria-expanded=false]+.go{display:none}
-#pchart{position:relative;touch-action:pan-y}
+#pchart{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 #csym,#ckey{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.row.fees{flex-direction:column;align-items:flex-start;gap:8px}.fees label{display:flex;gap:6px;align-items:center;cursor:pointer}.feerate{font:inherit;width:70px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.feerate:disabled{opacity:.5}
 #csym{width:170px;box-sizing:border-box}#symbox{position:relative}
 #ticks{position:absolute;z-index:5;left:0;width:min(300px,calc(100vw - 50px));margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
 #ticks li{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line)}#ticks li[aria-selected=true],#ticks li:hover{background:var(--page)}#cform,#kform{align-items:center}#cpk{max-width:100%}
 .leg{display:flex;align-items:center;gap:8px;padding:3px 0}.leg i{width:14px;height:4px;border-radius:2px}.leg span{min-width:0}
-#cchart{position:relative;touch-action:pan-y}#ctip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;display:none;font-size:12px}
+#cchart{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}#ctip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;display:none;font-size:12px}
 :root{--alt:#b45309}@media(prefers-color-scheme:dark){:root{--alt:#fdba74}}
 #cspans{border-bottom:1px solid var(--line);gap:0}#cspans button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none}#cspans button[aria-pressed=true]{border-bottom-color:var(--ac)}
 #pspans{border-bottom:1px solid var(--line);gap:0;flex-wrap:nowrap}#pspans button{flex:1;padding:5px 0;border:0;border-radius:0;border-bottom:3px solid transparent;background:none}
@@ -207,8 +207,21 @@ function range(){
  const v=ser.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),c=v.at(-1),u=idx?"":"$";
  $("range").innerHTML=`<div class="m">${idx?"Index":"Price"} range since ${new Date(ser[0][0]).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"})}</div><div class="t"><span class="k" style="left:${(c-lo)/(hi-lo||1)*100}%"></span></div><div class="l m"><span>${u}${lo.toFixed(2)}</span><span>${u}${hi.toFixed(2)}</span></div>`;
 }
+// hover for one value; drag across (or hold two fingers) to measure between two points
+function scrub(el,{at,hover,range,clear}){
+ const pts=new Map();let from=null,kept=false;
+ const span=(a,b)=>{if(a.k===b.k){kept=false;hover(a)}else{kept=true;range(...[a,b].sort((p,q)=>p.k-q.k))}};
+ el.onpointerdown=e=>{if(e.button>0)return;pts.set(e.pointerId,e.clientX);try{el.setPointerCapture(e.pointerId)}catch(_){}
+  if(pts.size===1){from=at(e.clientX);kept=false;hover(from)}else{from=null;span(...[...pts.values()].slice(0,2).map(at))}};
+ el.onpointermove=e=>{if(pts.has(e.pointerId)){pts.set(e.pointerId,e.clientX);if(pts.size>1)span(...[...pts.values()].slice(0,2).map(at));else if(from)span(from,at(e.clientX))}
+  else if(e.pointerType==="mouse"&&!kept)hover(at(e.clientX))};
+ el.onpointerup=e=>{pts.delete(e.pointerId)};
+ el.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size&&!kept)clear()};
+ el.onpointerleave=()=>{if(!pts.size&&!kept)clear()};
+}
+const growth=(a,b)=>((100+b)/(100+a)-1)*100;
 function chart(a,idx,el=$("chart"),asPct=msrp){
- if(!a){el.onpointermove=el.onpointerdown=el.onpointerleave=null;el.innerHTML=`<p class="m" style="padding:40px 0;text-align:center">Not enough price history for this product yet.</p>`;return}
+ if(!a){el.onpointermove=el.onpointerdown=el.onpointerup=el.onpointercancel=el.onpointerleave=null;el.innerHTML=`<p class="m" style="padding:40px 0;text-align:center">Not enough price history for this product yet.</p>`;return}
  const W=Math.max(el.clientWidth,280),H=250,L=48,B=20;
  let lo=Math.min(...a.map(p=>p[1])),hi=Math.max(...a.map(p=>p[1]));const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
  const x=t=>L+(t-a[0][0])/(a.at(-1)[0]-a[0][0])*(W-L-6),y=v=>8+(hi-v)/(hi-lo)*(H-B-8);
@@ -216,11 +229,18 @@ function chart(a,idx,el=$("chart"),asPct=msrp){
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price line chart">`+
  [0,1,2,3].map(i=>{const v=lo+(hi-lo)*(i+.5)/4;return`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+4}">${asPct?v.toFixed(0)+"%":(idx?"":"$")+v.toFixed(0)}</text>`}).join("")+
  [0,1,2,3,4,5].map(i=>{const t=a[0][0]+(a.at(-1)[0]-a[0][0])*i/5,d=a.at(-1)[0]-a[0][0];return`<text x="${x(t)}" y="${H-3}" text-anchor="${i===5?"end":i?"middle":"start"}">${new Date(t).toLocaleDateString("en-US",d<100*864e5?{month:"short",day:"numeric",timeZone:"UTC"}:d>400*864e5?{month:"short",year:"2-digit",timeZone:"UTC"}:{month:"short",timeZone:"UTC"})}</text>`}).filter((_,i)=>a.length>5||i%5===0).join("")+
- `<path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line id="cx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/><circle id="dot" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2" visibility="hidden"/></svg><div id="tip"></div>`;
- el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width;const p=a.reduce((b,q)=>Math.abs(x(q[0])-mx)<Math.abs(x(b[0])-mx)?q:b);
-  for(const [id,at] of [["cx",{x1:x(p[0]),x2:x(p[0])}],["dot",{cx:x(p[0]),cy:y(p[1])}]]){for(const k in at)el.querySelector("#"+id).setAttribute(k,at[k]);el.querySelector("#"+id).setAttribute("visibility","visible")}
-  const t=el.querySelector("#tip");t.style.display="block";t.innerHTML=`<b>${asPct?(p[1]>=0?"+":"")+p[1].toFixed(1)+"%":(idx?"":"$")+p[1].toFixed(2)}</b> <span class="m">${day(p[0])}</span>`;t.style.left=Math.min(x(p[0])*r.width/W+8,r.width-t.offsetWidth)+"px"};
- el.onpointerleave=()=>{el.querySelector("#tip").style.display="none";el.querySelector("#cx").setAttribute("visibility","hidden");el.querySelector("#dot").setAttribute("visibility","hidden")};
+ `<rect id="band" y="8" height="${H-B-8}" opacity=".14" visibility="hidden"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line id="cx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/><circle id="dot" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2" visibility="hidden"/><line id="cx2" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/><circle id="dot2" r="5" stroke="var(--bg)" stroke-width="2" visibility="hidden"/></svg><div id="tip"></div>`;
+ const $$=id=>el.querySelector("#"+id),put=(id,at)=>{for(const k in at)$$(id).setAttribute(k,at[k]);$$(id).setAttribute("visibility","visible")},hide=(...ids)=>ids.forEach(id=>$$(id).setAttribute("visibility","hidden"));
+ const val=v=>asPct?(v>=0?"+":"")+v.toFixed(1)+"%":(idx?"":"$")+v.toFixed(2);
+ const tip=(html,mid,above)=>{const r=el.getBoundingClientRect(),t=$$("tip");t.style.display="block";t.innerHTML=html;t.style.top=above?8-t.offsetHeight+"px":"0";t.style.left=Math.max(0,Math.min(mid*r.width/W,r.width-t.offsetWidth))+"px"};
+ const mark=(n,p,c)=>{put("cx"+n,{x1:x(p[0]),x2:x(p[0])});put("dot"+n,{cx:x(p[0]),cy:y(p[1]),fill:c})};
+ scrub(el,{
+  at:cx=>{const r=el.getBoundingClientRect(),mx=(cx-r.left)*W/r.width;const p=a.reduce((b,q)=>Math.abs(x(q[0])-mx)<Math.abs(x(b[0])-mx)?q:b);return{k:p[0],p}},
+  hover:({p})=>{mark("",p,col);hide("band","cx2","dot2");tip(`<b>${val(p[1])}</b> <span class="m">${day(p[0])}</span>`,x(p[0])+8)},
+  range:({p},{p:q})=>{const g=asPct?growth(p[1],q[1]):(q[1]/p[1]-1)*100,c=g>=0?"var(--up)":"var(--dn)",d=q[1]-p[1];
+   mark("",p,c);mark("2",q,c);put("band",{x:x(p[0]),width:x(q[0])-x(p[0]),fill:c});
+   tip(`<b style="color:${c}">${g>=0?"+":""}${g.toFixed(2)}%</b>${asPct?"":` <span class="m">(${d>=0?"+":"−"}${idx?"":"$"}${Math.abs(d).toFixed(2)})</span>`}<div class="m">${day(p[0])} – ${day(q[0])}</div>`,(x(p[0])+x(q[0]))/2-$$("tip").offsetWidth/2*W/el.getBoundingClientRect().width,true)},
+  clear:()=>{$$("tip").style.display="none";hide("band","cx","dot","cx2","dot2")}});
 }
 const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);return`<svg style="width:90px;height:28px;display:inline-block" viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--${v.at(-1)>=v[0]?"up":"dn"})" stroke-width="2" points="${v.map((y,i)=>(a[i][0]-a[0][0])*86/(a.at(-1)[0]-a[0][0]||1)+2+","+(25-(y-lo)/(hi-lo||1)*22)).join(" ")}"/></svg>`};
 const draw0=draw;draw=function(){draw0();range()};
@@ -340,12 +360,19 @@ function overlay(lines,start,end){
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Percent change comparison">`+
  grid.map(v=>`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v===0?"mut":"line"})"/><text x="0" y="${y(v)+4}">${pc(v)}</text>`).join("")+
  [0,1,2,3].map(i=>{const t=start+(end-start)*i/3;return`<text x="${x(t)}" y="${H-3}" text-anchor="${i===3?"end":i?"middle":"start"}">${new Date(t).toLocaleDateString("en-US",end-start<100*864e5?{month:"short",day:"numeric",timeZone:"UTC"}:{month:"short",year:"2-digit",timeZone:"UTC"})}</text>`}).join("")+
+ `<rect id="cband" y="8" height="${H-B-8}" fill="var(--ac)" opacity=".12" visibility="hidden"/>`+
  lines.map(l=>`<path d="${l.a.map((p,i)=>(i?"L":"M")+x(p[0])+" "+y(p[1])).join("")}" fill="none" stroke="${l.c}" stroke-width="${l.dash?1.5:2.5}" ${l.dash?`stroke-dasharray="4 4" opacity=".7"`:""} stroke-linejoin="round" stroke-linecap="round"/>`).join("")+
- `<line id="ccx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/></svg><div id="ctip"></div>`;
- el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,t=Math.min(end,Math.max(start,start+(mx-L)/(W-L-6)*(end-start)));
-  const c=el.querySelector("#ccx");c.setAttribute("x1",x(t));c.setAttribute("x2",x(t));c.setAttribute("visibility","visible");
-  const tip=el.querySelector("#ctip");tip.style.display="block";tip.innerHTML=`<span class="m">${day(t)}</span>`+lines.map(l=>`<div><b style="color:${l.c}">●</b> ${esc(l.n)} ${fp(valueAt(l.a,t))}</div>`).join("");tip.style.left=Math.max(0,Math.min(x(t)*r.width/W+8,r.width-tip.offsetWidth))+"px"};
- el.onpointerleave=()=>{el.querySelector("#ctip").style.display="none";el.querySelector("#ccx").setAttribute("visibility","hidden")};
+ `<line id="ccx" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/><line id="ccx2" y1="8" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/></svg><div id="ctip"></div>`;
+ const $$=id=>el.querySelector("#"+id),mark=(id,t)=>{$$(id).setAttribute("x1",x(t));$$(id).setAttribute("x2",x(t));$$(id).setAttribute("visibility","visible")},hide=(...ids)=>ids.forEach(id=>$$(id).setAttribute("visibility","hidden"));
+ const tip=(html,mid,center)=>{const r=el.getBoundingClientRect(),b=$$("ctip");b.style.display="block";b.innerHTML=html;b.style.top=center?8-b.offsetHeight+"px":"0";b.style.left=Math.max(0,Math.min(mid*r.width/W-(center?b.offsetWidth/2:0),r.width-b.offsetWidth))+"px"};
+ const row=(l,v)=>`<div><b style="color:${l.c}">●</b> ${esc(l.n)} ${fp(v)}</div>`;
+ scrub(el,{
+  at:cx=>{const r=el.getBoundingClientRect(),mx=(cx-r.left)*W/r.width,t=Math.min(end,Math.max(start,start+(mx-L)/(W-L-6)*(end-start)));return{k:Math.round(t/864e5),t}},
+  hover:({t})=>{mark("ccx",t);hide("ccx2","cband");tip(`<span class="m">${day(t)}</span>`+lines.map(l=>row(l,valueAt(l.a,t))).join(""),x(t)+8)},
+  range:({t},{t:u})=>{mark("ccx",t);mark("ccx2",u);const b=$$("cband");b.setAttribute("x",x(t));b.setAttribute("width",x(u)-x(t));b.setAttribute("visibility","visible");
+   // the dashed line is a purchase on the first date sold on the second, so the fee comes off once
+   tip(`<span class="m">${day(t)} – ${day(u)}</span>`+lines.map(l=>{const base=l.dash?lines[0]:l,p=valueAt(base.a,t),q=valueAt(base.a,u);let g=p==null||q==null?null:growth(p,q);if(g!=null&&l.dash)g=net(100+g)-100;return row(l,g)}).join(""),(x(t)+x(u))/2,true)},
+  clear:()=>{$$("ctip").style.display="none";hide("ccx","ccx2","cband")}});
 }
 $("cpk").onchange=()=>compare();
 $("cform").onsubmit=e=>{e.preventDefault();showTicks(false);sym=$("csym").value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"")||"SPY";$("csym").value=sym;loadStock(sym)};
@@ -595,7 +622,7 @@ function apply(snaps){
    S[g].push([t,level[g]]);if(boxes.length)S["M"+g].push([t,boxes.reduce((x,[,v])=>x+toPct(v,0),0)/boxes.length])}
   prev=sn.p}
 }
-addEventListener("resize",draw);draw();
+let drawnW=innerWidth;addEventListener("resize",()=>{if(innerWidth!==drawnW){drawnW=innerWidth;draw()}});draw();
 const read=f=>fetch("data/"+f,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>d?.snapshots).catch(()=>null);
 const whole=fetch("data/sealed.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
 Promise.all([read("history.json"),read("prices.json"),whole]).then(([old,daily,all])=>{
