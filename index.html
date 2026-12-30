@@ -98,7 +98,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index"></select><span>vs</span><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol, name or sector"><ul id="ticks" role="listbox" hidden></ul></span><button>Compare</button></form>
  <div class="m">Try a sector, such as semiconductors, healthcare or energy.</div><div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
  <div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
-<section id="v-about" class="panel" hidden><h2>Accounts and privacy</h2><p class="m">Signing in is optional. If you do, your email, display name and holdings are stored with Google's Firebase so they follow you between devices. Other visitors can't see them; the site's owner can, through the Firebase console. Passwords are handled by Firebase and never stored by this site. You can delete your account and holdings on the Portfolio tab.</p><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
+<section id="v-about" class="panel" hidden><h2>Accounts and privacy</h2><p class="m">Signing in is optional. If you do, syncing starts once your email is verified, and your email, display name and holdings are stored with Google's Firebase so they follow you between devices. Other visitors can't see them; the site's owner can, through the Firebase console. Passwords are handled by Firebase and never stored by this site. You can delete your account and holdings on the Portfolio tab.</p><h2>About the data</h2><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
 </main>
 <script>
 const SNAPSHOTS=[{date:"2026-12-27",p:{"SVI":[300.31,147.23,98.48],"PAL":[476.44,200.78,122.35],"OBF":[375.86,251.08,119.82],"MEW":[null,486.62,182.93],"PAR":[284.75,138.07,101.97],"PAF":[null,421.16,182.58],"TEF":[327.07,137.72,89.01],"TWM":[349.96,109.56,82.91],"SFA":[null,112.56,51.12],"SCR":[299.27,151.84,74.0],"SSP":[306.83,148.9,66.55],"PRE":[null,148.94,99.26],"JTG":[203.36,136.49,45.53],"DRI":[365.39,120.16,70.0],"BLK":[null,171.15,92.2],"WHT":[null,154.55,89.24],"MEG":[299.97,116.91,68.53],"PFL":[339.66,163.02,100.96],"ASC":[null,133.73,95.2],"POR":[175.15,63.0,37.72],"CRI":[172.54,69.63,39.43],"PBL":[185.5,72.99,39.75],"DLR":[181.85,72.68,44.47],"30C":[null,129.13,63.73]}}];
@@ -273,8 +273,9 @@ const valid=h=>h&&now[h.c]?.[h.p]!=null&&h.q>0&&h.cost>=0;
 const shaped=h=>h&&typeof h.c==="string"&&h.q>0&&h.cost>=0&&(typeof h.p==="number"||/^i\d+$/.test(h.p));
 let mine=[],demo=false,canSave=true,user=null;
 const guest=()=>{try{return(JSON.parse(localStorage.getItem(KEY))||[]).filter(shaped)}catch(e){canSave=false;return mine}};
-// signed in, the account holds the portfolio; signed out, this browser does
-const load=()=>user?mine:guest();
+// with a verified email the account holds the portfolio; otherwise this browser does
+const synced=()=>!!user?.emailVerified;
+const load=()=>synced()?mine:guest();
 mine=load();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));canSave=true}catch(e){canSave=false}};
 const DEMO=[{c:"MEW",p:1,q:2,cost:250},{c:"SSP",p:0,q:1,cost:220},{c:"PRE",p:2,q:4,cost:45},{c:"MEG",p:0,q:1,cost:330}];
@@ -295,7 +296,7 @@ function port(){
  $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length?"":'<span class="m">No holdings yet. Add one below.</span>';
  if(demo||!mine.length)btn($("example"),demo?"Close example":"Show an example",false,false,()=>{demo=!demo;port()});
  $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", "+(feeOn?"after a selling fee of "+feeRate+"%, before shipping.":"before selling fees and shipping.")+(rows.some(r=>r.old)?" Items with old prices are left out of today's gain.":""):"";
- $("saved").textContent=user?"Holdings are saved to your account.":canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
+ $("saved").textContent=synced()?"Holdings are saved to your account.":canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
  $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];toggleItem("pos",r.c,r.p)});
  placeItem("pos");
  $("pos").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const gone=list[b.dataset.del];edit(l=>l.filter(x=>!(x.c===gone.c&&x.p===gone.p)))});
@@ -307,17 +308,23 @@ function addTo(l,h){const o=l.find(x=>x.c===h.c&&x.p===h.p);if(o){o.cost=(o.cost
 const say=t=>{amsg=t;const m=$("amsg");if(m)m.textContent=t};
 // apply a change to the saved list; in an account it is applied to the newest copy, so two devices don't overwrite each other
 async function edit(change){
- if(!user){mine=change(mine.map(h=>({...h})));save();port();return true}
+ if(!synced()){mine=change(mine.map(h=>({...h})));save();port();return true}
  const uid=user.uid,ref=fb.doc(db,"users",uid);
  try{const list=await fb.runTransaction(db,async t=>{const l=change(((await t.get(ref)).data()?.holdings||[]).filter(shaped));t.set(ref,{holdings:l,updated:Date.now()});return l});
   if(user?.uid===uid){mine=list;say("");port()}return true}
  catch(e){console.error(e);say("Couldn't reach your account, so that change wasn't saved. Check your connection and try again.");$("acct").scrollIntoView({block:"nearest"});return false}}
-async function refresh(){if(!user)return;const uid=user.uid;try{const d=await fb.getDoc(fb.doc(db,"users",uid));if(user?.uid===uid){mine=(d.data()?.holdings||[]).filter(shaped);port()}}catch(e){console.error(e)}}
-addEventListener("visibilitychange",async()=>{if(document.hidden)return;refresh();if(user&&!user.emailVerified&&user.reload)try{await user.reload();if(user?.emailVerified)account()}catch(e){console.error(e)}});
+async function refresh(){if(!synced())return;const uid=user.uid;try{const d=await fb.getDoc(fb.doc(db,"users",uid));if(user?.uid===uid){mine=(d.data()?.holdings||[]).filter(shaped);port()}}catch(e){console.error(e)}}
+addEventListener("visibilitychange",()=>{if(document.hidden)return;refresh();check().catch(e=>console.error(e))});
+// has the emailed link been opened since we last looked?
+async function check(){const u=user;if(!u||u.emailVerified)return false;await u.reload();if(user!==u||!u.emailVerified)return false;await sync();return true}
 async function signedIn(u){
  user=u;demo=false;deleting=false;amsg="";
- if(!u){mine=guest();account();port();return}
+ if(!synced()){mine=guest();account();port();if(u)check().catch(e=>console.error(e));return}
+ await sync()}
+async function sync(){
  mine=[];account();port();
+ // the database checks verification from the sign-in token, so fetch a current one
+ try{await user.getIdToken(true)}catch(e){console.error(e)}
  // holdings saved in this browser move into the account
  const local=guest(),ok=await edit(l=>{for(const g of local){const o=l.find(x=>x.c===g.c&&x.p===g.p);if(!o||o.q!==g.q||o.cost!==g.cost)addTo(l,g)}return l});
  if(ok)try{localStorage.removeItem(KEY)}catch(e){}}
@@ -338,13 +345,13 @@ function account(){
   $("agoogle").onclick=()=>attempt(()=>fb.signInWithPopup(auth,new fb.GoogleAuthProvider()));
  }else{
   const byPass=user.providerData.some(p=>p.providerId==="password");
-  el.innerHTML=`<div>Signed in as <b>${esc(user.displayName||user.email)}</b></div><div class="m">${esc(user.email||"")}${user.emailVerified?" · verified":""}</div>`+(byPass&&!user.emailVerified&&!deleting?`<div class="row"><span class="m" style="flex-basis:100%">Your email isn't verified yet. Open the link we email you.</span><button type="button" id="averify">Send link</button></div>`:"")+(deleting?`<form id="dform"><div class="m">This deletes your account and saved holdings for good.</div>${byPass?'<input id="dpass" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password" required>':""}<div class="row"><button>Delete for good</button><button type="button" id="dno">Cancel</button></div></form>`:`<div class="row"><button type="button" id="aout">Sign out</button><button type="button" id="adel">Delete account</button></div>`)+`<div class="m" id="amsg" role="status"></div>`;
+  el.innerHTML=`<div>Signed in as <b>${esc(user.displayName||user.email)}</b></div><div class="m">${esc(user.email||"")}${user.emailVerified?" · verified":""}</div>`+(byPass&&!user.emailVerified&&!deleting?`<div class="row"><span class="m" style="flex-basis:100%">Verify your email to turn on syncing: open the link we email you. Until then, holdings stay in this browser.</span><button type="button" id="acheck">I've verified</button><button type="button" id="averify">Send link</button></div>`:"")+(deleting?`<form id="dform"><div class="m">This deletes your account and saved holdings for good.</div>${byPass?'<input id="dpass" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password" required>':""}<div class="row"><button>Delete for good</button><button type="button" id="dno">Cancel</button></div></form>`:`<div class="row"><button type="button" id="aout">Sign out</button><button type="button" id="adel">Delete account</button></div>`)+`<div class="m" id="amsg" role="status"></div>`;
   if(deleting){$("dno").onclick=()=>{deleting=false;amsg="";account()};
    $("dform").onsubmit=e=>{e.preventDefault();const pass=$("dpass")?.value,u=user;attempt(async()=>{
     // confirm it's really you before anything is removed
     if(byPass)await fb.reauthenticateWithCredential(u,fb.EmailAuthProvider.credential(u.email,pass));else await fb.reauthenticateWithPopup(u,new fb.GoogleAuthProvider());
     await fb.deleteDoc(fb.doc(db,"users",u.uid));await fb.deleteUser(u)})}}
-  else{if($("averify"))$("averify").onclick=()=>attempt(async()=>{await fb.sendEmailVerification(user);say("Link sent to "+user.email+". Check spam too.")});$("aout").onclick=()=>attempt(()=>fb.signOut(auth));$("adel").onclick=()=>{deleting=true;amsg="";account()}}
+  else{if($("acheck"))$("acheck").onclick=()=>attempt(async()=>{if(!await check())say("Not verified yet. Open the link in the email, then try again.")});if($("averify"))$("averify").onclick=()=>attempt(async()=>{await fb.sendEmailVerification(user);say("Link sent to "+user.email+". Check spam too.")});$("aout").onclick=()=>attempt(()=>fb.signOut(auth));$("adel").onclick=()=>{deleting=true;amsg="";account()}}
  }
  say(amsg);
 }
