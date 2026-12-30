@@ -54,14 +54,14 @@ nav button[aria-pressed=true]{background:none;color:#fff;border-bottom-color:#ff
 th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:auto}
 [hidden]{display:none!important}main.loading>:not(#status){display:none!important}#status{margin:16px}
 @media(max-width:500px){#spans,#sspans{flex-wrap:nowrap;gap:0}#spans button,#sspans button{flex:1;padding-left:0;padding-right:0;min-width:0}.panel{padding:10px}}
-#espans,#cspans,#mspans{flex-wrap:wrap;margin:8px 0}#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
+#espans,#tspans,#mspans{flex-wrap:wrap;margin:8px 0}#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
 #add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#add label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
 #add input,#add select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#find{position:relative;max-width:520px;margin-bottom:10px}#q{font:inherit;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}
 #hits{position:absolute;z-index:5;left:0;right:0;margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
 #hits li{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line)}#hits li[aria-selected=true],#hits li:hover{background:var(--page)}
 #add input{width:110px}#add select{max-width:min(100%,320px)}#add label{min-width:0;max-width:100%}#pos .sym{white-space:normal;text-align:left;max-width:220px}
 #pos{white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}#pos th,#pos td{text-align:right;padding:8px 10px}
-#pos th:first-child,#pos td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}#pos tbody tr{cursor:default}
+#pos th:first-child,#pos td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}#pos tbody tr{cursor:default}#pos tbody td:first-child{white-space:normal;min-width:150px}
 #pos th:first-child{background:var(--page)}
 #pos .sym{border:0;background:none;padding:0;font-weight:700;color:inherit;border-radius:0}
 #pos .bar{height:4px;background:var(--brand);border-radius:2px;margin-left:auto;margin-top:3px}
@@ -326,7 +326,7 @@ function port(){
  const fresh=rows.filter(r=>!r.old),D=fresh.length&&fresh.every(r=>r.day!=null)?fresh.reduce((t,r)=>t+r.day,0):null;
  $("sum").innerHTML=[[feeOn?"Value after fees":"Total account value",usd(V),""],["Today's gain/loss",gain(D),D==null?"Needs daily prices":fp(D/(V-D)*100)],["Total gain/loss",rows.length?gain(G):"—",rows.length?fp(GP):""],["Total cost basis",usd(B),""]].map(([l,v,x])=>`<div><span class="m">${l}</span><strong>${v}</strong><span class="m">${x}</span></div>`).join("");
  $("pos").innerHTML=rows.length?`<thead><tr><th>Symbol</th><th>Last price</th><th>Today's gain</th><th>Total gain $</th><th>Total gain %</th><th>Current value</th><th>% of account</th><th>Qty</th><th>Cost per item</th><th>Cost basis</th><th>1M price change</th><th></th></tr></thead><tbody>`+
-  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td>${/^s/.test(r.p)?badge(CARDS[r.c].by[r.p].rarity)+" ":""}<button class="sym" aria-expanded="false" data-key="${r.c}:${r.p}" data-go="${r.i}">${typeof r.p==="string"?esc(itemName(r.c,r.p)):r.c+" "+SHORT[r.p]}</button>${typeof r.p==="string"?tcg(r.p.slice(1),itemName(r.c,r.p)):""}<div class="m">${SETS.find(x=>x.c===r.c).n}</div></td><td>${usd(r.last)}${oldNote(r.ser)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove holding">✕</button>`}</td></tr>`}).join("")+
+  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td><button class="sym" aria-expanded="false" data-key="${r.c}:${r.p}" data-go="${r.i}">${/^s/.test(r.p)?badge(CARDS[r.c].by[r.p].rarity)+" ":""}${typeof r.p==="string"?esc(itemName(r.c,r.p)):r.c+" "+SHORT[r.p]}</button>${typeof r.p==="string"?tcg(r.p.slice(1),itemName(r.c,r.p)):""}<div class="m">${SETS.find(x=>x.c===r.c).n}</div></td><td>${usd(r.last)}${oldNote(r.ser)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove holding">✕</button>`}</td></tr>`}).join("")+
   `</tbody><tfoot><tr><td>Account total</td><td></td><td>${gain(D)}</td><td>${gain(G)}</td><td>${fp(GP)}</td><td>${usd(V)}</td><td>100.00%</td><td>${sum("q")}</td><td></td><td>${usd(B)}</td><td></td><td></td></tr></tfoot>`:"";
  $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length||waiting.length?"":'<span class="m">No holdings yet. Add one below.</span>';
  if(waiting.length)$("example").innerHTML=`<span class="m">${loading?"Loading card prices…":"Couldn't price "+waiting.length+" card holding"+(waiting.length>1?"s":"")+", so the totals leave "+(waiting.length>1?"them":"it")+" out. Refresh to try again."}</span>`;
@@ -435,8 +435,10 @@ const CARDS={};
 let dataDone;const whenData=new Promise(done=>dataDone=done);
 // cards offered in the portfolio: illustration rare and up, plus any cheaper rarity worth $5 or more
 const addable=o=>o.x>=5||!!o.rarity&&!/^(Common|Uncommon|Rare|Double Rare)$/.test(o.rarity);
-let mper="1M",tper="1M",drawn="";
+let mper="1M",tper="1M",eper="1M",drawn="";
 // the date range buttons above a table or the movers; ranges with no history are greyed out
+// a range picked on one set may have no history on another, so show one that does
+const usable=(series,p)=>[p,"1M","Max"].find(x=>series.some(s=>cut(s,x)))||p;
 const spanRow=(el,on,series,fn)=>SPANS.forEach(p=>btn(el,p,p===on,!series.some(s=>cut(s,p)),()=>fn(p)));
 const cardCode=()=>set.startsWith("E:")?set.slice(2):null;
 // a set's singles index: every tracked card, weighted by price, built the same way as the sealed one
@@ -490,14 +492,15 @@ function singles(){
  $("cards").innerHTML=d.list.slice(0,25).map(o=>tile(o,"1M")).join("");
  $("rkey").innerHTML=[...new Set(d.list.slice(0,25).map(o=>o.rarity).filter(Boolean))].map(r=>`<span>${badge(r)} ${esc(r)}</span>`).join("");
  // movers: cards worth $5 or more with a price at the start of the period
- const moved=d.list.filter(o=>o.x>=5&&!stale(o.ser)).map(o=>({o,g:pct(cut(o.ser,mper))})).filter(m=>m.g!=null).sort((a,b)=>b.g-a.g);
- const strip=(title,l)=>`<h3>${title}</h3><div class="strip">${l.length?l.map(m=>tile(m.o,mper)).join(""):'<span class="m">Not enough price history yet.</span>'}</div>`;
+ const all=d.list.map(o=>o.ser),mp=usable(all,mper),tp=usable(all,tper);
+ const moved=d.list.filter(o=>o.x>=5&&!stale(o.ser)).map(o=>({o,g:pct(cut(o.ser,mp))})).filter(m=>m.g!=null).sort((a,b)=>b.g-a.g);
+ const strip=(title,l)=>`<h3>${title}</h3><div class="strip">${l.length?l.map(m=>tile(m.o,mp)).join(""):'<span class="m">Not enough price history yet.</span>'}</div>`;
  const n=Math.min(10,Math.ceil(moved.length/2));
  $("movers").innerHTML=`<h2>Card movers</h2><div class="row" id="mspans"></div>`+strip("Top performers",moved.slice(0,n))+strip("Bottom performers",moved.slice(n).slice(-10).reverse());
- spanRow($("mspans"),mper,d.list.map(o=>o.ser),p=>{mper=p;singles()});
- $("comp").innerHTML=`<h2>What's in it: ${d.list.length} cards</h2><div class="m">Every card worth about $3 or more. Weight is each card's share of the price of buying one of each. Cards are picked by today's prices, so past performance looks a bit better than it was.</div><div class="row" id="cspans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Card</th><th>Price</th><th>Weight</th><th>${tper} change</th></tr></thead><tbody>`+
-  d.list.map(o=>`<tr><td>${badge(o.rarity)} <button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button> <span class="m">${esc(cardNo(o))}</span>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,tper)))}</td></tr>`).join("")+"</tbody></table></div>";
- spanRow($("cspans"),tper,d.list.map(o=>o.ser),p=>{tper=p;singles()});
+ spanRow($("mspans"),mp,d.list.map(o=>o.ser),p=>{mper=p;singles()});
+ $("comp").innerHTML=`<h2>What's in it: ${d.list.length} cards</h2><div class="m">Every card worth about $3 or more. Weight is each card's share of the price of buying one of each. Cards are picked by today's prices, so past performance looks a bit better than it was.</div><div class="row" id="tspans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Card</th><th>Price</th><th>Weight</th><th>${tp} change</th></tr></thead><tbody>`+
+  d.list.map(o=>`<tr><td>${badge(o.rarity)} <button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button> <span class="m">${esc(cardNo(o))}</span>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,tp)))}</td></tr>`).join("")+"</tbody></table></div>";
+ spanRow($("tspans"),tp,d.list.map(o=>o.ser),p=>{tper=p;singles()});
  placeItem("cards");placeItem("movers");placeItem("comp");
 }
 for(const where of ["cards","movers"])$(where).onclick=e=>{const b=e.target.closest(".tile");if(b)toggleItem(where,cardCode(),b.dataset.k)};
@@ -817,10 +820,10 @@ function retail(name){
 const vsMsrp=(name,x)=>{const m=retail(name);return m?fp((x/m-1)*100):"—"};
 function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
- const e=ETF[c];
- el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means it varies by box.</div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>vs MSRP</th><th>Weight</th><th>${tper} change</th></tr></thead><tbody>`+
- e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,tper)))}</td></tr>`}).join("")+"</tbody></table></div>";
- spanRow($("espans"),tper,e.items.map(i=>i.s),p=>{tper=p;holdings()});
+ const e=ETF[c],ep=usable(e.items.map(i=>i.s),eper);
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means it varies by box.</div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>vs MSRP</th><th>Weight</th><th>${ep} change</th></tr></thead><tbody>`+
+ e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,ep)))}</td></tr>`}).join("")+"</tbody></table></div>";
+ spanRow($("espans"),ep,e.items.map(i=>i.s),p=>{eper=p;holdings()});
  placeItem("etf");
 }
 // ---- daily prices saved by the GitHub job ----
