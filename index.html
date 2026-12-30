@@ -9,11 +9,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Roboto,Arial,
 main{max-width:720px;margin:auto;padding:20px 16px 60px}.m{color:var(--mut);font-size:12px}
 button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:5px 12px}button{cursor:pointer}
 button[aria-pressed=true]{background:var(--hl);border-color:var(--hl);color:var(--ac)}
-h1{font-size:24px;font-weight:400;margin:14px 0 0}#price{font-size:36px}.up{color:var(--up)}.dn{color:var(--dn)}
+h1{font-size:24px;font-weight:400;margin:14px 0 0}#price,#sprice{font-size:36px}.up{color:var(--up)}.dn{color:var(--dn)}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-#spans{border-bottom:1px solid var(--line);gap:0}#spans button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none}
-#spans button[aria-pressed=true]{border-bottom-color:var(--ac)}#spans button:disabled{opacity:.35;cursor:default}
-#chart{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mut);font-size:11px}
+#spans,
+#sspans{border-bottom:1px solid var(--line);gap:0}#spans button,#sspans button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none}
+#spans button[aria-pressed=true],
+#sspans button[aria-pressed=true]{border-bottom-color:var(--ac)}#spans button:disabled,#sspans button:disabled{opacity:.35;cursor:default}
+#chart,
+#schart{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mut);font-size:11px}
 #tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;display:none;box-shadow:0 1px 6px #0003}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
@@ -33,20 +36,24 @@ nav button[aria-pressed=true]{background:none;color:#fff;border-bottom-color:#ff
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;margin-bottom:12px;min-width:0}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
-#qgrid,#qleft{min-width:0}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-flow:dense;gap:8px;margin-top:10px}#cards>p{grid-column:1/-1}#cards>#pop{grid-column:1/-1}
+.side{min-width:0}#cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense;gap:8px;margin-top:10px}#cards>#pop{grid-column:1/-1}
 .tile{display:flex;flex-direction:column;gap:3px;border-radius:8px;padding:5px;text-align:center;font-size:12px;min-width:0;background:var(--panel)}.tile[aria-expanded=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.tile img{width:100%;aspect-ratio:5/7;object-fit:contain;border-radius:5px;background:var(--hl)}.tile .cn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.6em;line-height:1.3;font-weight:700}.tile .cn small{color:var(--mut);font-weight:400}.tile .rar{line-height:1}.badge{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:3px 6px;border:1px solid #fff4}#rkey{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--mut)}.tile b{display:block}
 #movers h3{font-size:13px;margin:12px 0 6px}.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.strip .tile{flex:0 0 96px}#movers #pop,#cards #pop{border-top:1px solid var(--line);padding-top:10px}
-@media(min-width:1200px){main.wide{max-width:1440px}main.wide #qgrid{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:12px;align-items:start}}
-@media(max-width:1199px){#qgrid{display:flex;flex-direction:column}#qleft{display:contents}#cardsec{order:1}#etf{order:2}}
+@media(max-width:699px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}#cards>.tile:nth-of-type(25){display:none}}
+#slink .peek{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}#slink img{width:100%;aspect-ratio:5/7;object-fit:contain;border-radius:4px}#slink button{width:100%}
+.big{display:block;margin:4px auto 10px;padding:0;border:0;background:none;width:min(240px,70%)}.big img{display:block;width:100%;border-radius:10px}
+#zoom{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;padding:10px;max-width:94vw;max-height:94vh}#zoom::backdrop{background:#000c}#zoom img{display:block;max-width:100%;max-height:calc(94vh - 80px);margin:8px auto 0;border-radius:14px}
 .panel h2{font-size:15px;margin:0 0 8px;font-weight:700}#acct .warn{background:var(--hl);border-left:4px solid var(--ac);border-radius:4px;padding:10px 12px;margin-bottom:10px}#acct .warn .row{margin:8px 0 0}#acct summary{cursor:pointer;font-weight:700}#acct form{display:flex;flex-direction:column;gap:8px;max-width:320px}#acct input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#acct .link{border:0;background:none;color:var(--ac);padding:4px 0;text-align:left;align-self:flex-start}h1{margin:6px 0 0}
-#stats{display:block;border:0;padding:0;margin:0}
-#stats>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:7px 0}
+#stats,
+#sstats{display:block;border:0;padding:0;margin:0}
+#stats>div,
+#sstats>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:7px 0}
 #range{margin-top:12px}#range .t{height:6px;background:var(--line);border-radius:3px;position:relative;margin:8px 0 4px}
 #range .k{position:absolute;top:-4px;width:4px;height:14px;background:var(--ink);transform:translateX(-2px)}
 #range .l{display:flex;justify-content:space-between}
 th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:auto}
 [hidden]{display:none!important}main.loading>:not(#status){display:none!important}#status{margin:16px}
-@media(max-width:500px){#spans{flex-wrap:nowrap;gap:0}#spans button{flex:1;padding-left:0;padding-right:0;min-width:0}.panel{padding:10px}}
+@media(max-width:500px){#spans,#sspans{flex-wrap:nowrap;gap:0}#spans button,#sspans button{flex:1;padding-left:0;padding-right:0;min-width:0}.panel{padding:10px}}
 #sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
 #add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#add label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
 #add input,#add select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#find{position:relative;max-width:520px;margin-bottom:10px}#q{font:inherit;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}
@@ -84,19 +91,27 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
 <section id="v-quote">
  <div class="panel"><div class="row" style="margin:0"><select id="set" aria-label="Look up a set"></select><span id="prods" class="row" style="margin:0"></span></div>
  <div class="row" id="mode" role="group" aria-label="Growth measured against" style="margin-bottom:0"></div><div id="groups" hidden></div></div>
- <div id="qgrid"><div id="qleft">
  <div class="cols">
   <div class="panel"><h1 id="name"></h1><div class="m" id="sub"></div>
    <div><span id="price"></span> <span class="m" id="unit">USD</span></div><div id="delta"></div>
    <div class="row" id="spans"></div><div id="chart"></div><div id="note" class="m"></div></div>
-  <aside class="panel"><h2>Key statistics</h2><div id="stats"></div><div id="range"></div></aside>
+  <div class="side"><aside class="panel"><h2>Key statistics</h2><div id="stats"></div><div id="range"></div></aside>
+  <div class="panel" id="slink" hidden></div></div>
  </div>
- <div class="panel" id="movers" hidden></div>
  <div class="panel" id="etf" hidden></div>
- </div>
- <aside class="panel" id="cardsec" hidden><h2>Top 25 cards</h2><div class="m">Priciest singles by TCGplayer market price, with 1M change. Tap a card for its graph. Singles aren't part of the set index.</div><div id="rkey"></div><div id="cards"></div></aside>
+</section>
+<section id="v-singles" hidden>
+ <div class="panel"><div class="row" style="margin:0"><button type="button" id="sback">← Sealed</button><select id="sset" aria-label="Look up a set's singles"></select></div></div>
+ <p class="panel m" id="sempty"></p>
+ <div id="sbody">
+  <div class="cols"><div class="panel"><h1 id="sname"></h1><div class="m" id="ssub"></div><div><span id="sprice"></span> <span class="m">points</span></div><div id="sdelta"></div><div class="row" id="sspans"></div><div id="schart"></div></div>
+   <aside class="panel"><h2>Key statistics</h2><div id="sstats"></div></aside></div>
+  <div class="panel"><h2>Top cards</h2><div class="m">Priciest singles by TCGplayer market price, with 1M change. Tap a card for its graph and a larger picture.</div><div id="rkey"></div><div id="cards"></div></div>
+  <div class="panel" id="movers"></div>
+  <div class="panel" id="comp"></div>
  </div>
 </section>
+<dialog id="zoom" aria-label="Card picture"><form method="dialog"><button aria-label="Close">✕ Close</button></form><img id="zimg" alt=""></dialog>
 <section id="v-sets" class="panel" hidden><h2>All sets</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
 <section id="v-port" hidden>
  <div class="panel" id="acct" hidden></div>
@@ -199,7 +214,7 @@ function draw(){
  else $("delta").innerHTML=`<span class="m">Current price, ${asOf}</span>`;
  if(msrp){const now_=view?view.at(-1)[1]:toPct(cur,prod);$("delta").innerHTML=`${fp(now_)} <span class="m">${idx?"average box premium over MSRP":"vs MSRP of $"+PROD[prod][1]}</span>`+(a?` <span class="m">· ${(a.at(-1)[1]-a[0][1]>=0?"up ":"down ")+Math.abs(a.at(-1)[1]-a[0][1]).toFixed(1)} points ${span}</span>`:"")}
  $("spans").innerHTML="";SPANS.forEach(p=>btn($("spans"),p,p===span&&!!a,!cut(view,p),()=>{span=p;draw()}));
- cardLayout();chart(a,idx);holdings();cards();
+ chart(a,idx);holdings();if(view_==="quote")singlesLink();if(view_==="singles")singles();
  $("note").textContent=ser?(full?"TCGplayer market prices: month-ends, then daily from late Nov 2026.":"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+".")+" Greyed-out time spans don't have enough history yet."+(idx&&!SEALED?" Covers only the sets named above; later releases join once they are out.":""):"";
  $("stats").innerHTML=ser?["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${(idx?"":"$")+f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join(""):"";
  if(msrp&&view){const f_=v=>(v>=0?"+":"")+v.toFixed(1)+"%";$("stats").innerHTML=["1M","6M","YTD"].map(p=>{const c=cut(view,p);return`<div><div class="m">${p==="YTD"?"Start of year":p+" ago"}</div>${c?f_(c[0][1]):"—"}</div>`}).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n} vs MSRP</div>${f_(f(...view.map(p=>p[1])))}</div>`).join("")}
@@ -208,7 +223,7 @@ function draw(){
 }
 
 let view_="quote";
-function show(v,back){view_=v;for(const k of ["quote","port","cmp","sets","about"])$("v-"+k).hidden=k!==v;draw();
+function show(v,back){view_=v;if(v!=="singles"&&item&&["cards","movers","comp"].includes(item.where))closeItem();for(const k of ["quote","singles","port","cmp","sets","about"])$("v-"+k).hidden=k!==v;draw();
  // each tab or set is a step the phone's Back button can return to
  if(!back&&(history.state?.v!==v||history.state?.set!==set))history.pushState({v,set,prod},"")}
 history.replaceState({v:view_,set,prod},"");
@@ -217,7 +232,7 @@ function chrome(){
  $("nav").innerHTML="";[["Quote","quote"],["Portfolio","port"],["Compare","cmp"],["All Sets","sets"],["About","about"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>show(v)));
  $("tape").innerHTML="";for(const g of ["ALL","SV","ME"]){const m=msrp?S["M"+g].at(-1)[1]:null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
   $("tape").lastChild.innerHTML=`<span class="m">${g==="ALL"?"All Modern":g==="SV"?"SV Block":"Mega Block"}</span><strong>${msrp?(m>=0?"+":"")+m.toFixed(1)+"%":S[g].at(-1)[1].toFixed(2)}</strong><span class="m">${msrp?"vs MSRP":"1M "+fp(pct(cut(S[g],"1M")))}</span>`}
- $("tape").hidden=view_==="port"||view_==="cmp";if(view_==="cmp")compare();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
+ $("tape").hidden=view_==="port"||view_==="cmp"||view_==="singles";if(view_==="cmp")compare();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
 }
 function range(){
  const idx=!!GROUPS[set],ser=S[idx?set:set+":"+prod];if(!ser){$("range").innerHTML="";$("stats").innerHTML=`<div><span class="m">MSRP</span><span>$${PROD[prod][1]}</span></div><div><span class="m">vs retail</span><span>${(now[set][prod]/PROD[prod][1]).toFixed(2)}×</span></div>`;return}
@@ -374,7 +389,7 @@ import("./firebase.js").then(m=>{fb=m;const app=m.initializeApp(FB);auth=m.getAu
 // ---- price chart pop-up ----
 const BOX=document.getElementById("pop");
 let item=null,pspan="Max";
-const rowOf=(where,c,k)=>where==="cards"||where==="movers"?(set==="E:"+c?$(where).querySelector(`.tile[data-k="${k}"]`):null):where==="etf"?(set==="E:"+c?$("etf").querySelector(`.pname[data-k="${k}"]`):null):$("pos").querySelector(`[data-key="${c}:${k}"]`);
+const rowOf=(where,c,k)=>where==="cards"||where==="movers"?(set==="E:"+c?$(where).querySelector(`.tile[data-k="${k}"]`):null):where==="comp"?(set==="E:"+c?$("comp").querySelector(`.pname[data-k="${k}"]`):null):where==="etf"?(set==="E:"+c?$("etf").querySelector(`.pname[data-k="${k}"]`):null):$("pos").querySelector(`[data-key="${c}:${k}"]`);
 function toggleItem(where,c,k){const same=item&&item.where===where&&item.c===c&&String(item.k)===String(k);
  closeItem();if(!same){item={where,c,k};pspan="Max";placeItem(where)}}
 // the graph opens under the tapped card: across the grid, or below a sideways strip
@@ -390,10 +405,13 @@ function placeItem(where){
  BOX.style.width=row.closest(".scroll").clientWidth-20+"px";drawItem()}
 function drawItem(){
  const{c,k}=item,own=typeof k==="string",name=own?itemName(c,k):SETS.find(x=>x.c===c).n+" "+PROD[k][0],ser=S[c+":"+k],v=ser?ser.at(-1)[1]:now[c][k];
- const card=own&&k[0]==="s"?CARDS[c]?.by[k]:null,kind=card?-1:own?kindOf(name):k;
+ const card=own&&k[0]==="s"?CARDS[c]?.by[k]:null,msrpOf=card?null:own?retail(name):PROD[k][1];
  $("ptitle").textContent=card?cardName(card):name;$("plink").innerHTML=card?tcg(card.id,cardName(card)):own?tcg(k.slice(1),name):"";BOX.querySelector(".ph").hidden=!card;
- $("psub").textContent=SETS.find(x=>x.c===c).n+(card?[card.num,card.rarity].filter(Boolean).map(t=>" · "+t).join(""):"")+(stale(ser)?" · last priced "+day(ser.at(-1)[0]):"")+(kind>=0?" · "+(v/PROD[kind][1]).toFixed(2)+"× MSRP of $"+PROD[kind][1]:"");
+ $("psub").textContent=SETS.find(x=>x.c===c).n+(card?[card.num,card.rarity].filter(Boolean).map(t=>" · "+t).join(""):"")+(stale(ser)?" · last priced "+day(ser.at(-1)[0]):"")+(msrpOf?" · "+(v/msrpOf).toFixed(2)+"× MSRP of $"+msrpOf:"");
  $("pprice").textContent="$"+v.toFixed(2);
+ BOX.querySelector(".big")?.remove();
+ if(card){const z=document.createElement("button");z.type="button";z.className="big";z.setAttribute("aria-label","View "+cardName(card)+" larger");z.innerHTML=`<img src="${esc(bigger(card))}" alt="${esc(cardName(card))}"><span class="m">Tap to enlarge</span>`;
+  const img=z.querySelector("img");img.onerror=()=>{img.onerror=null;img.src=card.img};z.onclick=()=>{$("zimg").src=img.src;$("zimg").alt=img.alt;$("zoom").showModal()};$("psub").after(z)}
  const a=cut(ser,pspan)||cut(ser,"Max");
  $("pdelta").innerHTML=a?`${fp(pct(a))} <span class="m">${day(a[0][0])} – ${day(a.at(-1)[0])}</span>`:"";
  $("pspans").innerHTML="";SPANS.forEach(p=>btn($("pspans"),p,p===pspan&&!!a,!cut(ser,p),()=>{pspan=p;drawItem()}));
@@ -404,15 +422,19 @@ $("etf").onclick=e=>{const b=e.target.closest(".pname");if(b)toggleItem("etf",se
 const CARDS={},SPERIODS=["1D","1M","YTD"];
 let mper="1M",drawn="";
 const cardCode=()=>set.startsWith("E:")?set.slice(2):null;
-function cardLayout(){const on=!!cardCode();$("cardsec").hidden=$("movers").hidden=!on;document.querySelector("main").classList.toggle("wide",on&&view_==="quote")}
+// a set's singles index: every tracked card, weighted by price, built the same way as the sealed one
+function cardIndex(list){
+ const maps=list.map(o=>new Map(o.ser)),times=[...new Set(list.flatMap(o=>o.ser.map(p=>p[0])))].sort((a,b)=>a-b),last=[];let v=100;
+ const series=times.map(t=>{let was=0,is=0;maps.forEach((m,i)=>{const x=m.get(t)??last[i];if(x==null)return;if(last[i]!=null){was+=last[i];is+=x}last[i]=x});if(was)v*=is/was;return[t,v]});
+ const total=list.reduce((t,o)=>t+o.x,0);return{series,total}}
 function loadCards(c){if(CARDS[c])return;CARDS[c]={state:"loading"};
  get("singles/"+c+".json").then(d=>{if(!d){CARDS[c]={state:"none"}}else{
    const released=SETS.find(x=>x.c===c).d,list=[];
    for(const[id,[name,num,rarity,img,prices]]of Object.entries(d.cards)){
     const ser=d.dates.map((k,i)=>[Date.parse(k+"T20:00Z"),prices[i],k]).filter(x=>x[1]!=null&&x[2]>=released).map(x=>[x[0],x[1]]);
     if(!ser.length)continue;S[c+":s"+id]=ser;list.push({id,k:"s"+id,name,num,rarity,img,ser,x:ser.at(-1)[1]})}
-   CARDS[c]={state:list.length?"ok":"none",list:list.sort((a,b)=>b.x-a.x),by:Object.fromEntries(list.map(o=>[o.k,o]))}}
-  drawn="";if(cardCode()===c)cards()})}
+   CARDS[c]={state:list.length?"ok":"none",list:list.sort((a,b)=>b.x-a.x),by:Object.fromEntries(list.map(o=>[o.k,o])),...cardIndex(list)}}
+  drawn="";if(cardCode()===c)draw()})}
 const picture=o=>`<img src="${esc(o.img||"https://tcgplayer-cdn.tcgplayer.com/product/"+o.id+"_200w.jpg")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 // labelled like a set checklist: number and name on top, then rarity (TCGplayer names can repeat the number)
 // collectors' short names for rarities, each with its own colour
@@ -420,23 +442,50 @@ const RAR={"Special Illustration Rare":["SAR","#b45309"],"Illustration Rare":["I
 const badge=r=>{if(!r)return"";const[t,c]=RAR[r]||[r.split(/\s+/).map(w=>w[0]).join("").toUpperCase(),"#57534e"];return`<span class="badge" style="background:${c}" title="${esc(r)}">${esc(t)}</span>`};
 const cardName=o=>o.name.replace(/\s+-\s+[A-Z]*\d+\s*\/\s*[A-Z]*\d+/i,""),cardNo=o=>o.num.split("/")[0];
 const tile=(o,p)=>`<button class="tile" aria-expanded="false" data-k="${o.k}" title="${esc(cardName(o))} ${esc(o.num)}"><span class="cn">${cardNo(o)?`<small>${esc(cardNo(o))}</small> `:""}${esc(cardName(o))}</span><span class="rar">${badge(o.rarity)||"—"}</span>${picture(o)}<span><b>$${o.x.toFixed(2)}</b> ${fp(stale(o.ser)?null:pct(cut(o.ser,p)))}</span></button>`;
-function cards(){
- const c=cardCode();if(!c)return;loadCards(c);const d=CARDS[c],key=c+d.state+mper;
+const bigger=o=>(o.img||"https://tcgplayer-cdn.tcgplayer.com/product/"+o.id+"_200w.jpg").replace(/_200w(?=\.\w+$)/,"_in_1000x1000");
+let sspan="Max";
+const monthYear=t=>new Date(t).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"});
+// the small box under Key statistics that leads to the singles page
+function singlesLink(){
+ const c=cardCode(),el=$("slink");el.hidden=!c;if(!c)return;loadCards(c);const d=CARDS[c];
+ if(d.state!=="ok"){el.innerHTML=`<h2>Singles</h2><div class="m">${d.state==="loading"?"Loading cards…":"Card prices for this set aren't loaded yet."}</div>`;return}
+ el.innerHTML=`<h2>Singles</h2><div class="m">Singles index ${d.series.at(-1)[1].toFixed(2)} · 1M ${fp(pct(cut(d.series,"1M")))}</div><div class="peek">${d.list.slice(0,3).map(picture).join("")}</div><button type="button">View singles →</button>`;
+ el.querySelector("button").onclick=()=>{show("singles");scrollTo({top:0})};
+}
+function singles(){
+ const c=cardCode();if(!c)return;loadCards(c);const d=CARDS[c],set_=SETS.find(x=>x.c===c),ok=d.state==="ok";
+ $("sset").innerHTML=SETS.filter(x=>S["E:"+x.c]).map(x=>`<option value="${x.c}">${x.n}</option>`).join("");$("sset").value=c;
+ $("sbody").hidden=!ok;$("sempty").hidden=ok;$("sempty").textContent=d.state==="loading"?"Loading cards…":"Card prices for this set aren't loaded yet. Check back later.";
+ if(item&&["cards","movers","comp"].includes(item.where)&&item.c!==c)closeItem();
+ if(!ok){drawn="";return}
+ const ser=d.series,a=cut(ser,sspan)||cut(ser,"Max");
+ $("sname").textContent=set_.n+" Singles Index";$("ssub").textContent=d.list.length+" cards, weighted by price · 100 = "+monthYear(ser[0][0]);
+ $("sprice").textContent=ser.at(-1)[1].toFixed(2);
+ if(a){const g=a.at(-1)[1]-a[0][1];$("sdelta").innerHTML=`<span class="${g>=0?"up":"dn"}">${g>=0?"+":"−"}${Math.abs(g).toFixed(2)} (${Math.abs(pct(a)).toFixed(2)}%) ${g>=0?"↑":"↓"}</span> <span class="m">${day(a[0][0])} – ${day(a.at(-1)[0])}</span>`}else $("sdelta").innerHTML="";
+ $("sspans").innerHTML="";SPANS.forEach(p=>btn($("sspans"),p,p===sspan&&!!a,!cut(ser,p),()=>{sspan=p;singles()}));
+ chart(a,true,$("schart"),false);
+ $("sstats").innerHTML=["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join("")+`<div><div class="m">One of each</div>$${d.total.toFixed(2)}</div>`;
+ const key=c+mper;
  // leave the pictures and any open graph alone unless something changed
- if(key===drawn){return}drawn=key;
- if(item&&(item.where==="cards"||item.where==="movers"))BOX.remove();
- if(d.state!=="ok"){$("rkey").innerHTML="";$("movers").hidden=true;$("cards").innerHTML=`<p class="m">${d.state==="loading"?"Loading cards…":"Card prices for this set aren't loaded yet. Check back later."}</p>`;return}
- $("movers").hidden=false;$("cards").innerHTML=d.list.slice(0,25).map(o=>tile(o,"1M")).join("");
+ if(key===drawn)return;drawn=key;
+ if(item&&["cards","movers","comp"].includes(item.where))BOX.remove();
+ $("cards").innerHTML=d.list.slice(0,25).map(o=>tile(o,"1M")).join("");
  $("rkey").innerHTML=[...new Set(d.list.slice(0,25).map(o=>o.rarity).filter(Boolean))].map(r=>`<span>${badge(r)} ${esc(r)}</span>`).join("");
  // movers: cards worth $5 or more with a price at the start of the period
  const moved=d.list.filter(o=>o.x>=5&&!stale(o.ser)).map(o=>({o,g:pct(cut(o.ser,mper))})).filter(m=>m.g!=null).sort((a,b)=>b.g-a.g);
  const strip=(title,l)=>`<h3>${title}</h3><div class="strip">${l.length?l.map(m=>tile(m.o,mper)).join(""):'<span class="m">Not enough price history yet.</span>'}</div>`;
  const n=Math.min(10,Math.ceil(moved.length/2));
  $("movers").innerHTML=`<h2>Card movers</h2><div class="row" id="mspans"></div>`+strip("Top performers",moved.slice(0,n))+strip("Bottom performers",moved.slice(n).slice(-10).reverse());
- SPERIODS.forEach(p=>btn($("mspans"),p,p===mper,false,()=>{mper=p;cards()}));
- placeItem("cards");placeItem("movers");
+ SPERIODS.forEach(p=>btn($("mspans"),p,p===mper,false,()=>{mper=p;singles()}));
+ $("comp").innerHTML=`<h2>What's in it: ${d.list.length} cards</h2><div class="m">Every card worth about $3 or more. Weight is each card's share of the price of buying one of each. Cards are picked by today's prices, so past performance looks a bit better than it was.</div><div class="scroll"><table><thead><tr><th>Card</th><th>Price</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
+  d.list.map(o=>`<tr><td><button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button><div class="m">${esc(cardNo(o))} ${badge(o.rarity)}</div>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,"1M")))}</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,"YTD")))}</td></tr>`).join("")+"</tbody></table></div>";
+ placeItem("cards");placeItem("movers");placeItem("comp");
 }
 for(const where of ["cards","movers"])$(where).onclick=e=>{const b=e.target.closest(".tile");if(b)toggleItem(where,cardCode(),b.dataset.k)};
+$("comp").onclick=e=>{const b=e.target.closest(".pname");if(b)toggleItem("comp",cardCode(),b.dataset.k)};
+$("sset").onchange=e=>{set="E:"+e.target.value;show("singles")};
+$("sback").onclick=()=>show("quote");
+$("zoom").onclick=e=>{if(e.target.id!=="zimg")$("zoom").close()};
 // ---- compare with a stock or ETF ----
 const AV="alphavantage-key",STOCK="stock-cache:";
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -721,13 +770,23 @@ const esc=t=>t.replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 const itemName=(c,k)=>OWN[c]?.find(o=>o.k===k)?.n??"";
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M14 4h6v6M20 4l-9 9"/></svg>';
 const tcg=(id,n)=>`<a class="go" href="https://www.tcgplayer.com/product/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer" title="Open on TCGplayer" aria-label="Open ${esc(n)} on TCGplayer">${ARROW}</a>`;
-// which of the three MSRP products a name is, or -1
-const kindOf=name=>/case|pokemon center|enhanced|half|display|exclusive|bundle \+/i.test(name)?-1:PROD.findIndex(([n])=>new RegExp(n+"(\\s*\\[[^\\]]*\\]| \\((Retail|LGS)\\))?$","i").test(name));
-const vsMsrp=(name,x)=>{const k=kindOf(name);return k<0?"—":fp(toPct(x,k))};
+// usual US retail price by product type; null where it varies from box to box
+const RETAIL=[[/pokemon center elite trainer box$/,59.99],[/elite trainer box$/,49.99],[/half booster box$/,80.82],[/booster box$/,161.64],[/booster bundle$/,26.94],[/booster pack$/,4.49],
+ [/3[ -]pack blisters?$/,13.99],[/2[ -]pack blister$/,9.99],[/single (pack blister|blister pack)$/,5.99],[/mini tin$/,9.99],[/build & battle box$/,21.99],[/ultra-premium collection( set)?$/,119.99]];
+// prices announced for one particular product (as reported by PokeBeach)
+const EXACT=[[/30th celebration ultra-premium/,179.99],[/30th celebration binder collection/,31.99],[/30th celebration (poster|tech sticker) collection/,14.99],[/^151 poster collection/,14.99],[/^151 binder collection/,24.99],
+ [/(paldean fates|ascended heroes).*tech sticker collection/,15.99],[/premium poster collection.*mega (lucario|gardevoir)/,49.99]];
+function retail(name){
+ if(/\bcase\b|display|set of|enhanced|bundle \+/i.test(name))return null;
+ const exact=EXACT.find(([re])=>re.test(name.toLowerCase()));if(exact)return exact[1];
+ if(/tech sticker/i.test(name))return null;
+ const base=name.replace(/\s*[\[(].*$/,"").trim().toLowerCase();
+ return RETAIL.find(([re])=>re.test(base))?.[1]??null}
+const vsMsrp=(name,x)=>{const m=retail(name);return m?fp((x/m-1)*100):"—"};
 function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
  const e=ETF[c];
- el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares the main box, Elite Trainer Box and bundle with retail price.</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>vs MSRP</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means it varies by box.</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>vs MSRP</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
  e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,"1M")))}</td><td>${fp(stale(real)?null:pct(cut(i.s,"YTD")))}</td></tr>`}).join("")+"</tbody></table></div>";
  placeItem("etf");
 }
