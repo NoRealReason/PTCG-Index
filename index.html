@@ -458,7 +458,7 @@ const picture=o=>`<img src="${esc(o.img||"https://tcgplayer-cdn.tcgplayer.com/pr
 // collectors' short names for rarities, each with its own colour
 const RAR={"Special Illustration Rare":["SAR","#b45309","#fbbf24"],"Illustration Rare":["IR","#0f766e","#2dd4bf"],"Hyper Rare":["HR","#a16207","#facc15"],"Mega Hyper Rare":["MHR","#854d0e","#fde047"],"Ultra Rare":["UR","#1d4ed8","#8ab4f8"],"Double Rare":["RR","#475569","#cbd5e1"],"ACE SPEC Rare":["ACE","#be185d","#f472b6"],"Shiny Rare":["S","#0e7490","#22d3ee"],"Shiny Ultra Rare":["SSR","#6d28d9","#c4b5fd"],"Mega Attack Rare":["MA","#b91c1c","#f87171"],"Black White Rare":["BWR","#111827","#e5e7eb"],"Rare":["R","#57534e","#d6d3d1"],"Uncommon":["U","#57534e","#d6d3d1"],"Common":["C","#57534e","#d6d3d1"],"Promo":["PR","#374151","#cbd5e1"]};
 const badge=r=>{if(!r)return"";const[t,c,d]=RAR[r]||[r.split(/\s+/).map(w=>w[0]).join("").toUpperCase(),"#57534e","#d6d3d1"];return`<b class="badge" style="--l:${c};--d:${d}" title="${esc(r)}">${esc(t)}</b>`};
-const cardName=o=>o.name.replace(/\s+-\s+[A-Z]*\d+\s*\/\s*[A-Z]*\d+/i,""),cardNo=o=>o.num.split("/")[0];
+const cardName=o=>o.name.replace(/\s+-\s+[A-Z]*\d+\s*\/\s*[A-Z]*\d+/i,""),cardNo=o=>o.num?"#"+o.num.split("/")[0]:"";
 const tile=(o,p)=>`<button class="tile" aria-expanded="false" data-k="${o.k}" title="${esc(cardName(o))} ${esc(o.num)}"><span class="cn">${badge(o.rarity)} ${esc(cardName(o))}${cardNo(o)?` <small>${esc(cardNo(o))}</small>`:""}</span>${picture(o)}<span><b>$${o.x.toFixed(2)}</b> ${fp(stale(o.ser)?null:pct(cut(o.ser,p)))}</span></button>`;
 const bigger=o=>(o.img||"https://tcgplayer-cdn.tcgplayer.com/product/"+o.id+"_200w.jpg").replace(/_200w(?=\.\w+$)/,"_in_1000x1000");
 let sspan="Max";
