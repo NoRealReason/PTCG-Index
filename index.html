@@ -34,7 +34,7 @@ nav button[aria-pressed=true]{background:none;color:#fff;border-bottom-color:#ff
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
 #qgrid,#qleft{min-width:0}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-flow:dense;gap:8px;margin-top:10px}#cards>p{grid-column:1/-1}#cards>#pop{grid-column:1/-1}
-.tile{display:flex;flex-direction:column;gap:3px;border-radius:8px;padding:5px;text-align:center;font-size:12px;min-width:0;background:var(--panel)}.tile[aria-expanded=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.tile img{width:100%;aspect-ratio:5/7;object-fit:contain;border-radius:5px;background:var(--hl)}.tile .cn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.6em;line-height:1.3;font-weight:700}.tile .cn small{color:var(--mut);font-weight:400}.tile .rar{font-size:10px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile b{display:block}
+.tile{display:flex;flex-direction:column;gap:3px;border-radius:8px;padding:5px;text-align:center;font-size:12px;min-width:0;background:var(--panel)}.tile[aria-expanded=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.tile img{width:100%;aspect-ratio:5/7;object-fit:contain;border-radius:5px;background:var(--hl)}.tile .cn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.6em;line-height:1.3;font-weight:700}.tile .cn small{color:var(--mut);font-weight:400}.tile .rar{line-height:1}.badge{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:3px 6px;border:1px solid #fff4}#rkey{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--mut)}.tile b{display:block}
 #movers h3{font-size:13px;margin:12px 0 6px}.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.strip .tile{flex:0 0 96px}#movers #pop,#cards #pop{border-top:1px solid var(--line);padding-top:10px}
 @media(min-width:1200px){main.wide{max-width:1440px}main.wide #qgrid{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:12px;align-items:start}}
 @media(max-width:1199px){#qgrid{display:flex;flex-direction:column}#qleft{display:contents}#cardsec{order:1}#etf{order:2}}
@@ -94,7 +94,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <div class="panel" id="movers" hidden></div>
  <div class="panel" id="etf" hidden></div>
  </div>
- <aside class="panel" id="cardsec" hidden><h2>Top 25 cards</h2><div class="m">Priciest singles by TCGplayer market price, with 1M change. Tap a card for its graph. Singles aren't part of the set index.</div><div id="cards"></div></aside>
+ <aside class="panel" id="cardsec" hidden><h2>Top 25 cards</h2><div class="m">Priciest singles by TCGplayer market price, with 1M change. Tap a card for its graph. Singles aren't part of the set index.</div><div id="rkey"></div><div id="cards"></div></aside>
  </div>
 </section>
 <section id="v-sets" class="panel" hidden><h2>All sets</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
@@ -415,15 +415,19 @@ function loadCards(c){if(CARDS[c])return;CARDS[c]={state:"loading"};
   drawn="";if(cardCode()===c)cards()})}
 const picture=o=>`<img src="${esc(o.img||"https://tcgplayer-cdn.tcgplayer.com/product/"+o.id+"_200w.jpg")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 // labelled like a set checklist: number and name on top, then rarity (TCGplayer names can repeat the number)
+// collectors' short names for rarities, each with its own colour
+const RAR={"Special Illustration Rare":["SAR","#b45309"],"Illustration Rare":["IR","#0f766e"],"Hyper Rare":["HR","#a16207"],"Mega Hyper Rare":["MHR","#854d0e"],"Ultra Rare":["UR","#1d4ed8"],"Double Rare":["RR","#475569"],"ACE SPEC Rare":["ACE","#be185d"],"Shiny Rare":["S","#0e7490"],"Shiny Ultra Rare":["SSR","#6d28d9"],"Mega Attack Rare":["MA","#b91c1c"],"Black White Rare":["BWR","#111827"],"Rare":["R","#57534e"],"Uncommon":["U","#57534e"],"Common":["C","#57534e"],"Promo":["PR","#374151"]};
+const badge=r=>{if(!r)return"";const[t,c]=RAR[r]||[r.split(/\s+/).map(w=>w[0]).join("").toUpperCase(),"#57534e"];return`<span class="badge" style="background:${c}" title="${esc(r)}">${esc(t)}</span>`};
 const cardName=o=>o.name.replace(/\s+-\s+[A-Z]*\d+\s*\/\s*[A-Z]*\d+/i,""),cardNo=o=>o.num.split("/")[0];
-const tile=(o,p)=>`<button class="tile" aria-expanded="false" data-k="${o.k}" title="${esc(cardName(o))} ${esc(o.num)}"><span class="cn">${cardNo(o)?`<small>${esc(cardNo(o))}</small> `:""}${esc(cardName(o))}</span><span class="rar">${esc(o.rarity.replace(/ Rare$/,"")||"—")}</span>${picture(o)}<span><b>$${o.x.toFixed(2)}</b> ${fp(stale(o.ser)?null:pct(cut(o.ser,p)))}</span></button>`;
+const tile=(o,p)=>`<button class="tile" aria-expanded="false" data-k="${o.k}" title="${esc(cardName(o))} ${esc(o.num)}"><span class="cn">${cardNo(o)?`<small>${esc(cardNo(o))}</small> `:""}${esc(cardName(o))}</span><span class="rar">${badge(o.rarity)||"—"}</span>${picture(o)}<span><b>$${o.x.toFixed(2)}</b> ${fp(stale(o.ser)?null:pct(cut(o.ser,p)))}</span></button>`;
 function cards(){
  const c=cardCode();if(!c)return;loadCards(c);const d=CARDS[c],key=c+d.state+mper;
  // leave the pictures and any open graph alone unless something changed
  if(key===drawn){return}drawn=key;
  if(item&&(item.where==="cards"||item.where==="movers"))BOX.remove();
- if(d.state!=="ok"){$("movers").hidden=true;$("cards").innerHTML=`<p class="m">${d.state==="loading"?"Loading cards…":"Card prices for this set aren't loaded yet. Check back later."}</p>`;return}
+ if(d.state!=="ok"){$("rkey").innerHTML="";$("movers").hidden=true;$("cards").innerHTML=`<p class="m">${d.state==="loading"?"Loading cards…":"Card prices for this set aren't loaded yet. Check back later."}</p>`;return}
  $("movers").hidden=false;$("cards").innerHTML=d.list.slice(0,25).map(o=>tile(o,"1M")).join("");
+ $("rkey").innerHTML=[...new Set(d.list.slice(0,25).map(o=>o.rarity).filter(Boolean))].map(r=>`<span>${badge(r)} ${esc(r)}</span>`).join("");
  // movers: cards worth $5 or more with a price at the start of the period
  const moved=d.list.filter(o=>o.x>=5&&!stale(o.ser)).map(o=>({o,g:pct(cut(o.ser,mper))})).filter(m=>m.g!=null).sort((a,b)=>b.g-a.g);
  const strip=(title,l)=>`<h3>${title}</h3><div class="strip">${l.length?l.map(m=>tile(m.o,mper)).join(""):'<span class="m">Not enough price history yet.</span>'}</div>`;
