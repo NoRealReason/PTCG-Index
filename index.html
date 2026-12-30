@@ -54,7 +54,7 @@ nav button[aria-pressed=true]{background:none;color:#fff;border-bottom-color:#ff
 th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:auto}
 [hidden]{display:none!important}main.loading>:not(#status){display:none!important}#status{margin:16px}
 @media(max-width:500px){#spans,#sspans{flex-wrap:nowrap;gap:0}#spans button,#sspans button{flex:1;padding-left:0;padding-right:0;min-width:0}.panel{padding:10px}}
-#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
+#espans,#cspans,#mspans{flex-wrap:wrap;margin:8px 0}#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
 #add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#add label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
 #add input,#add select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#find{position:relative;max-width:520px;margin-bottom:10px}#q{font:inherit;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}
 #hits{position:absolute;z-index:5;left:0;right:0;margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
@@ -117,7 +117,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <div class="panel" id="acct" hidden></div>
  <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="sum"></div></div>
  <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div></div>
- <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products, e.g. prismatic etb" aria-label="Search products"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
+ <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products or cards, e.g. prismatic etb or umbreon" aria-label="Search products and cards"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
 <section id="v-cmp" class="panel" hidden><h2>Compare with a stock or ETF</h2>
  <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index"></select><span>vs</span><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol, name or sector"><ul id="ticks" role="listbox" hidden></ul></span><button>Compare</button></form>
@@ -223,7 +223,7 @@ function draw(){
 }
 
 let view_="quote";
-function show(v,back){view_=v;if(v!=="singles"&&item&&["cards","movers","comp"].includes(item.where))closeItem();for(const k of ["quote","singles","port","cmp","sets","about"])$("v-"+k).hidden=k!==v;draw();
+function show(v,back){view_=v;if(v!=="singles"&&item&&["cards","movers","comp"].includes(item.where))closeItem();if(v==="port")loadCards($("aset").value);for(const k of ["quote","singles","port","cmp","sets","about"])$("v-"+k).hidden=k!==v;draw();
  // each tab or set is a step the phone's Back button can return to
  if(!back&&(history.state?.v!==v||history.state?.set!==set))history.pushState({v,set,prod},"")}
 history.replaceState({v:view_,set,prod},"");
@@ -252,9 +252,16 @@ function scrub(el,{at,hover,range,clear}){
  el.onpointerleave=()=>{if(!pts.size&&!kept)clear()};
 }
 const growth=(a,b)=>((100+b)/(100+a)-1)*100;
+// beside a taller column of boxes, a main graph grows so the bottoms line up
+const MAIN=["chart","schart"];
+function chartHeight(el){if(!MAIN.includes(el.id))return 250;
+ const panel=el.closest(".panel"),side=el.closest(".cols").children[1];
+ if(!panel.offsetHeight||side.offsetTop!==panel.offsetTop)return 250;
+ return Math.max(250,side.offsetHeight-12-(panel.offsetHeight-el.offsetHeight))}
 function chart(a,idx,el=$("chart"),asPct=msrp){
+ el._args=a?[a,idx,el,asPct]:null;
  if(!a){el.onpointermove=el.onpointerdown=el.onpointerup=el.onpointercancel=el.onpointerleave=null;el.innerHTML=`<p class="m" style="padding:40px 0;text-align:center">Not enough price history for this product yet.</p>`;return}
- const W=Math.max(el.clientWidth,280),H=250,L=48,B=20;
+ const W=Math.max(el.clientWidth,280),H=el._h=chartHeight(el),L=48,B=20;
  let lo=Math.min(...a.map(p=>p[1])),hi=Math.max(...a.map(p=>p[1]));const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
  const x=t=>L+(t-a[0][0])/(a.at(-1)[0]-a[0][0])*(W-L-6),y=v=>8+(hi-v)/(hi-lo)*(H-B-8);
  const col=a.at(-1)[1]>=a[0][1]?"var(--up)":"var(--dn)",line=a.map((p,i)=>(i?"L":"M")+x(p[0])+" "+y(p[1])).join("");
@@ -295,7 +302,7 @@ const net=p=>feeOn?p*(1-feeRate/100):p;
 const KEY="sealed-holdings-v1",SHORT=["BOX","ETB","BNDL"];
 const valid=h=>h&&now[h.c]?.[h.p]!=null&&h.q>0&&h.cost>=0;
 // keep every well-formed holding, even before its price has loaded
-const shaped=h=>h&&typeof h.c==="string"&&h.q>0&&h.cost>=0&&(typeof h.p==="number"||/^i\d+$/.test(h.p));
+const shaped=h=>h&&typeof h.c==="string"&&h.q>0&&h.cost>=0&&(typeof h.p==="number"||/^[is]\d+$/.test(h.p));
 let mine=[],demo=false,canSave=true,user=null;
 const guest=()=>{try{return(JSON.parse(localStorage.getItem(KEY))||[]).filter(shaped)}catch(e){canSave=false;return mine}};
 // with a verified email the account holds the portfolio; otherwise this browser does
@@ -309,6 +316,9 @@ const gain=v=>v==null?"—":`<span class="${v>=0?"up":"dn"}">${v>=0?"+":""}${usd
 // today's gain needs a price from the day before; stays blank until the data has one
 function dayMove(c,p){if(typeof p==="string"){const s=S[c+":"+p];return s?.length>1&&s.at(-1)[0]-s.at(-2)[0]===864e5?s.at(-1)[1]-s.at(-2)[1]:null}const a=SNAPSHOTS.at(-2),b=SNAPSHOTS.at(-1);if(!a?.tcg||!b.tcg||Date.parse(b.date)-Date.parse(a.date)!==864e5||a.p[c]?.[p]==null)return null;return b.p[c][p]-a.p[c][p]}
 function port(){
+ // prices for held cards are fetched as needed
+ const cards=(demo?DEMO:mine).filter(h=>/^s/.test(h.p));cards.forEach(h=>loadCards(h.c));
+ const waiting=cards.filter(h=>!valid(h)),loading=waiting.some(h=>CARDS[h.c]?.state==="loading");
  const list=(demo?DEMO:mine).filter(valid);
  const rows=list.map((h,i)=>{const ser=S[h.c+":"+h.p],last=ser?ser.at(-1)[1]:now[h.c][h.p],val=net(last)*h.q,basis=h.cost*h.q,d=dayMove(h.c,h.p);
   return{...h,i,last,val,basis,g:val-basis,gp:basis?(val/basis-1)*100:null,day:d==null?null:(net(last)-net(last-d))*h.q,old:stale(ser),ser,m:stale(ser)?null:pct(cut(ser,"1M"))}});
@@ -316,9 +326,10 @@ function port(){
  const fresh=rows.filter(r=>!r.old),D=fresh.length&&fresh.every(r=>r.day!=null)?fresh.reduce((t,r)=>t+r.day,0):null;
  $("sum").innerHTML=[[feeOn?"Value after fees":"Total account value",usd(V),""],["Today's gain/loss",gain(D),D==null?"Needs daily prices":fp(D/(V-D)*100)],["Total gain/loss",rows.length?gain(G):"—",rows.length?fp(GP):""],["Total cost basis",usd(B),""]].map(([l,v,x])=>`<div><span class="m">${l}</span><strong>${v}</strong><span class="m">${x}</span></div>`).join("");
  $("pos").innerHTML=rows.length?`<thead><tr><th>Symbol</th><th>Last price</th><th>Today's gain</th><th>Total gain $</th><th>Total gain %</th><th>Current value</th><th>% of account</th><th>Qty</th><th>Cost per item</th><th>Cost basis</th><th>1M price change</th><th></th></tr></thead><tbody>`+
-  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td><button class="sym" aria-expanded="false" data-key="${r.c}:${r.p}" data-go="${r.i}">${typeof r.p==="string"?esc(itemName(r.c,r.p)):r.c+" "+SHORT[r.p]}</button>${typeof r.p==="string"?tcg(r.p.slice(1),itemName(r.c,r.p)):""}<div class="m">${SETS.find(x=>x.c===r.c).n}</div></td><td>${usd(r.last)}${oldNote(r.ser)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove holding">✕</button>`}</td></tr>`}).join("")+
+  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td><button class="sym" aria-expanded="false" data-key="${r.c}:${r.p}" data-go="${r.i}">${typeof r.p==="string"?esc(itemName(r.c,r.p)):r.c+" "+SHORT[r.p]}</button>${typeof r.p==="string"?tcg(r.p.slice(1),itemName(r.c,r.p)):""}<div class="m">${SETS.find(x=>x.c===r.c).n}${/^s/.test(r.p)?" "+badge(CARDS[r.c].by[r.p].rarity):""}</div></td><td>${usd(r.last)}${oldNote(r.ser)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove holding">✕</button>`}</td></tr>`}).join("")+
   `</tbody><tfoot><tr><td>Account total</td><td></td><td>${gain(D)}</td><td>${gain(G)}</td><td>${fp(GP)}</td><td>${usd(V)}</td><td>100.00%</td><td>${sum("q")}</td><td></td><td>${usd(B)}</td><td></td><td></td></tr></tfoot>`:"";
- $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length?"":'<span class="m">No holdings yet. Add one below.</span>';
+ $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length||waiting.length?"":'<span class="m">No holdings yet. Add one below.</span>';
+ if(waiting.length)$("example").innerHTML=`<span class="m">${loading?"Loading card prices…":"Couldn't price "+waiting.length+" card holding"+(waiting.length>1?"s":"")+", so the totals leave "+(waiting.length>1?"them":"it")+" out. Refresh to try again."}</span>`;
  if(demo||!mine.length)btn($("example"),demo?"Close example":"Show an example",false,false,()=>{demo=!demo;port()});
  $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", "+(feeOn?"after a selling fee of "+feeRate+"%, before shipping.":"before selling fees and shipping.")+(rows.some(r=>r.old)?" Items with old prices are left out of today's gain.":""):"";
  $("saved").textContent=synced()?"Holdings are saved to your account.":canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
@@ -419,22 +430,29 @@ function drawItem(){
 }
 $("etf").onclick=e=>{const b=e.target.closest(".pname");if(b)toggleItem("etf",set.slice(2),b.dataset.k)};
 // ---- single cards: each set's priciest cards and biggest movers ----
-const CARDS={},SPERIODS=["1D","1M","YTD"];
-let mper="1M",drawn="";
+const CARDS={};
+// card prices are added once the sealed prices are in place
+let dataDone;const whenData=new Promise(done=>dataDone=done);
+// cards offered in the portfolio: illustration rare and up, plus any cheaper rarity worth $5 or more
+const addable=o=>o.x>=5||!!o.rarity&&!/^(Common|Uncommon|Rare|Double Rare)$/.test(o.rarity);
+let mper="1M",tper="1M",drawn="";
+// the date range buttons above a table or the movers; ranges with no history are greyed out
+const spanRow=(el,on,series,fn)=>SPANS.forEach(p=>btn(el,p,p===on,!series.some(s=>cut(s,p)),()=>fn(p)));
 const cardCode=()=>set.startsWith("E:")?set.slice(2):null;
 // a set's singles index: every tracked card, weighted by price, built the same way as the sealed one
 function cardIndex(list){
  const maps=list.map(o=>new Map(o.ser)),times=[...new Set(list.flatMap(o=>o.ser.map(p=>p[0])))].sort((a,b)=>a-b),last=[];let v=100;
  const series=times.map(t=>{let was=0,is=0;maps.forEach((m,i)=>{const x=m.get(t)??last[i];if(x==null)return;if(last[i]!=null){was+=last[i];is+=x}last[i]=x});if(was)v*=is/was;return[t,v]});
  const total=list.reduce((t,o)=>t+o.x,0);return{series,total}}
-function loadCards(c){if(CARDS[c])return;CARDS[c]={state:"loading"};
- get("singles/"+c+".json").then(d=>{if(!d){CARDS[c]={state:"none"}}else{
+function loadCards(c){if(CARDS[c])return CARDS[c].wait;CARDS[c]={state:"loading"};
+ const wait=whenData.then(()=>get("singles/"+c+".json")).then(d=>{if(!d){CARDS[c]={state:"none"}}else{
    const released=SETS.find(x=>x.c===c).d,list=[];
    for(const[id,[name,num,rarity,img,prices]]of Object.entries(d.cards)){
     const ser=d.dates.map((k,i)=>[Date.parse(k+"T20:00Z"),prices[i],k]).filter(x=>x[1]!=null&&x[2]>=released).map(x=>[x[0],x[1]]);
-    if(!ser.length)continue;S[c+":s"+id]=ser;list.push({id,k:"s"+id,name,num,rarity,img,ser,x:ser.at(-1)[1]})}
+    if(!ser.length)continue;S[c+":s"+id]=ser;now[c]["s"+id]=ser.at(-1)[1];list.push({id,k:"s"+id,name,num,rarity,img,ser,x:ser.at(-1)[1]})}
    CARDS[c]={state:list.length?"ok":"none",list:list.sort((a,b)=>b.x-a.x),by:Object.fromEntries(list.map(o=>[o.k,o])),...cardIndex(list)}}
-  drawn="";if(cardCode()===c)draw()})}
+  drawn="";if(cardCode()===c)draw();cardsArrived(c)});
+ return CARDS[c].wait=wait}
 const picture=o=>`<img src="${esc(o.img||"https://tcgplayer-cdn.tcgplayer.com/product/"+o.id+"_200w.jpg")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 // labelled like a set checklist: number and name on top, then rarity (TCGplayer names can repeat the number)
 // collectors' short names for rarities, each with its own colour
@@ -465,7 +483,7 @@ function singles(){
  $("sspans").innerHTML="";SPANS.forEach(p=>btn($("sspans"),p,p===sspan&&!!a,!cut(ser,p),()=>{sspan=p;singles()}));
  chart(a,true,$("schart"),false);
  $("sstats").innerHTML=["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join("")+`<div><div class="m">One of each</div>$${d.total.toFixed(2)}</div>`;
- const key=c+mper;
+ const key=c+mper+tper;
  // leave the pictures and any open graph alone unless something changed
  if(key===drawn)return;drawn=key;
  if(item&&["cards","movers","comp"].includes(item.where))BOX.remove();
@@ -476,9 +494,10 @@ function singles(){
  const strip=(title,l)=>`<h3>${title}</h3><div class="strip">${l.length?l.map(m=>tile(m.o,mper)).join(""):'<span class="m">Not enough price history yet.</span>'}</div>`;
  const n=Math.min(10,Math.ceil(moved.length/2));
  $("movers").innerHTML=`<h2>Card movers</h2><div class="row" id="mspans"></div>`+strip("Top performers",moved.slice(0,n))+strip("Bottom performers",moved.slice(n).slice(-10).reverse());
- SPERIODS.forEach(p=>btn($("mspans"),p,p===mper,false,()=>{mper=p;singles()}));
- $("comp").innerHTML=`<h2>What's in it: ${d.list.length} cards</h2><div class="m">Every card worth about $3 or more. Weight is each card's share of the price of buying one of each. Cards are picked by today's prices, so past performance looks a bit better than it was.</div><div class="scroll"><table><thead><tr><th>Card</th><th>Price</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
-  d.list.map(o=>`<tr><td><button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button><div class="m">${esc(cardNo(o))} ${badge(o.rarity)}</div>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,"1M")))}</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,"YTD")))}</td></tr>`).join("")+"</tbody></table></div>";
+ spanRow($("mspans"),mper,d.list.map(o=>o.ser),p=>{mper=p;singles()});
+ $("comp").innerHTML=`<h2>What's in it: ${d.list.length} cards</h2><div class="m">Every card worth about $3 or more. Weight is each card's share of the price of buying one of each. Cards are picked by today's prices, so past performance looks a bit better than it was.</div><div class="row" id="cspans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Card</th><th>Price</th><th>Weight</th><th>${tper} change</th></tr></thead><tbody>`+
+  d.list.map(o=>`<tr><td><button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button><div class="m">${esc(cardNo(o))} ${badge(o.rarity)}</div>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,tper)))}</td></tr>`).join("")+"</tbody></table></div>";
+ spanRow($("cspans"),tper,d.list.map(o=>o.ser),p=>{tper=p;singles()});
  placeItem("cards");placeItem("movers");placeItem("comp");
 }
 for(const where of ["cards","movers"])$(where).onclick=e=>{const b=e.target.closest(".tile");if(b)toggleItem(where,cardCode(),b.dataset.k)};
@@ -679,7 +698,7 @@ $("csym").onblur=()=>showTicks(false);
 $("ticks").onpointerdown=e=>e.preventDefault();
 $("ticks").onclick=e=>{const li=e.target.closest("li");if(li)pickTick(ticks[li.dataset.i])};
 // ---- product search ----
-const SAY={etb:"elite trainer box",bb:"booster box",upc:"ultra premium collection",spc:"super premium collection",pc:"pokemon center",pkc:"pokemon center"};
+const SAY={sir:"sar",etb:"elite trainer box",bb:"booster box",upc:"ultra premium collection",spc:"super premium collection",pc:"pokemon center",pkc:"pokemon center"};
 const words=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 // number of single-letter edits between two words, a swap of neighbours counting as one
 function edits(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
@@ -690,30 +709,43 @@ function fit(t,w){if(t===w)return 1;if(w.startsWith(t))return .9;if(t.length>2&&
  if(t.length<4||/\d/.test(t))return 0;const max=t.length>6?2:1;return Math.min(edits(t,w),edits(t,w.slice(0,t.length)))<=max?.5:0}
 function search(q){
  const want=words(q).flatMap(t=>(SAY[t]||t).split(" "));if(!want.length)return[];
- const out=[];
+ const sealed=[],singles=[];
  for(const s of SETS){const items=OWN[s.c]?.length?OWN[s.c]:PROD.map(([n],i)=>({k:i,n:s.n+" "+n})).filter(o=>now[s.c][o.k]!=null);
-  for(const o of items){const name=words(o.n),all=[...new Set([...name,...words(s.n),s.c.toLowerCase()])];
+  const cards=(CARDS[s.c]?.list||[]).filter(addable).map(o=>({k:o.k,n:cardName(o)+(cardNo(o)?" "+cardNo(o):""),r:o.rarity,more:o.rarity+" "+(RAR[o.rarity]?.[0]??"")}));
+  for(const o of [...items,...cards]){const name=words(o.n),all=[...new Set([...name,...words(s.n),s.c.toLowerCase(),...words(o.more??"")])];
    const got=want.map(t=>Math.max(...all.map(w=>fit(t,w)))),n=got.filter(x=>x).length;
    if(n<Math.ceil(want.length*.6))continue;
-   out.push({c:s.c,k:o.k,n:o.n,set:s.n,score:got.reduce((a,b)=>a+b,0)/want.length-name.length*.005})}}
- return out.sort((a,b)=>b.score-a.score||a.n.localeCompare(b.n)).slice(0,8)}
+   (o.more==null?sealed:singles).push({c:s.c,k:o.k,n:o.n,r:o.r,set:s.n,score:got.reduce((a,b)=>a+b,0)/want.length-name.length*.005})}}
+ // room for both kinds; among equal matches the pricier card comes first
+ const best=(l,n)=>l.sort((a,b)=>b.score-a.score||(a.r!=null?now[b.c][b.k]-now[a.c][a.k]:a.n.localeCompare(b.n))).slice(0,n);
+ const some=best(singles,6),boxes=best(sealed,12-some.length);
+ return[...boxes,...some,...singles.slice(some.length,12-boxes.length)].sort((a,b)=>b.score-a.score)}
 let hits=[],at=0;
 function showHits(){const open=!!$("q").value.trim();$("hits").hidden=!open;$("q").setAttribute("aria-expanded",open);
- $("hits").innerHTML=hits.map((h,i)=>`<li role="option" id="hit${i}" aria-selected="${i===at}" data-i="${i}">${esc(h.n)}<div class="m">${esc(h.set)} · $${now[h.c][h.k].toFixed(2)}</div></li>`).join("")||'<li class="m">No matching product</li>';
+ $("hits").innerHTML=hits.map((h,i)=>`<li role="option" id="hit${i}" aria-selected="${i===at}" data-i="${i}">${esc(h.n)}<div class="m">${esc(h.set)}${h.r!=null?" · "+esc(h.r||"Card"):""} · $${now[h.c][h.k].toFixed(2)}</div></li>`).join("")||`<li class="m">${SETS.some(s=>CARDS[s.c]?.state==="loading")?"Loading cards…":"No matching product or card"}</li>`;
  $("q").setAttribute("aria-activedescendant",hits.length&&open?"hit"+at:"");$("hit"+at)?.scrollIntoView({block:"nearest"})}
 function pick(h){if(!h)return;$("aset").value=h.c;prods();$("aprod").value=h.k;msrpFill();$("q").value=h.n;$("hits").hidden=true;$("q").setAttribute("aria-expanded",false);$("acost").focus();$("acost").select()}
-$("q").oninput=()=>{hits=search($("q").value);at=0;showHits()};
+const allCards=()=>SETS.forEach(s=>loadCards(s.c));
+$("q").onfocus=allCards;
+$("q").oninput=()=>{allCards();hits=search($("q").value);at=0;showHits()};
+// card files arrive one by one: refresh whatever is waiting on them
+let arrived=0;
+function cardsArrived(c){clearTimeout(arrived);arrived=setTimeout(()=>{if(document.activeElement===$("q")&&$("q").value.trim()){hits=search($("q").value);at=0;showHits()}port()},60);
+ if($("aset").value===c)options()}
 $("q").onkeydown=e=>{if(e.key==="Escape"){$("hits").hidden=true;return}if(e.key==="Enter"){e.preventDefault();if(!$("hits").hidden)pick(hits[at]);return}
  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&hits.length){e.preventDefault();at=(at+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;showHits()}};
 $("q").onblur=()=>setTimeout(()=>$("hits").hidden=true,150);
 $("hits").onpointerdown=e=>e.preventDefault();
 $("hits").onclick=e=>{const li=e.target.closest("li[data-i]");if(li)pick(hits[li.dataset.i])};
 $("aset").innerHTML=SETS.map(s=>`<option value="${s.c}">${s.n}</option>`).join("");
-function prods(){const c=$("aset").value,main=PROD.map(([n],i)=>now[c][i]!=null?`<option value="${i}">${n}</option>`:"").join(""),all=(OWN[c]||[]).map(o=>`<option value="${o.k}">${esc(o.n)}</option>`).join("");
- $("aprod").innerHTML=all?`<optgroup label="Main products">${main}</optgroup><optgroup label="Every product, including cases and displays">${all}</optgroup>`:main;msrpFill()}
+function options(){const c=$("aset").value,kept=$("aprod").value,main=PROD.map(([n],i)=>now[c][i]!=null?`<option value="${i}">${n}</option>`:"").join(""),all=(OWN[c]||[]).map(o=>`<option value="${o.k}">${esc(o.n)}</option>`).join("");
+ cards=(CARDS[c]?.list||[]).filter(addable).map(o=>`<option value="${o.k}">${esc(cardName(o)+(cardNo(o)?" "+cardNo(o):""))} · $${o.x.toFixed(2)}</option>`).join("");
+ $("aprod").innerHTML=(all?`<optgroup label="Main products">${main}</optgroup><optgroup label="Every product, including cases and displays">${all}</optgroup>`:main)+(cards?`<optgroup label="Single cards">${cards}</optgroup>`:"");
+ if([...$("aprod").options].some(o=>o.value===kept))$("aprod").value=kept}
+function prods(){$("aprod").value="";options();msrpFill()}
 function msrpFill(){$("acost").value=PROD[$("aprod").value]?.[1]??""}
-$("aset").onchange=prods;$("aprod").onchange=msrpFill;prods();
-$("add").onsubmit=e=>{e.preventDefault();const h={c:$("aset").value,p:/^i/.test($("aprod").value)?$("aprod").value:+$("aprod").value,q:Math.floor(+$("aqty").value),cost:+$("acost").value};if(!valid(h))return;
+$("aset").onchange=()=>{prods();loadCards($("aset").value)};$("aprod").onchange=msrpFill;prods();
+$("add").onsubmit=e=>{e.preventDefault();const h={c:$("aset").value,p:/^[is]/.test($("aprod").value)?$("aprod").value:+$("aprod").value,q:Math.floor(+$("aqty").value),cost:+$("acost").value};if(!valid(h))return;
  demo=false;edit(l=>addTo(l,h));$("aqty").value=1;$("q").value=""};
 port();
 // ---- full TCGplayer history, when the file is there ----
@@ -767,7 +799,7 @@ function addOwnable(data){
   OWN[s.c].sort((a,b)=>a.n.localeCompare(b.n))}
 }
 const esc=t=>t.replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[x]);
-const itemName=(c,k)=>OWN[c]?.find(o=>o.k===k)?.n??"";
+const itemName=(c,k)=>{if(k[0]!=="s")return OWN[c]?.find(o=>o.k===k)?.n??"";const o=CARDS[c]?.by?.[k];return o?cardName(o)+(cardNo(o)?" "+cardNo(o):""):""};
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M14 4h6v6M20 4l-9 9"/></svg>';
 const tcg=(id,n)=>`<a class="go" href="https://www.tcgplayer.com/product/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer" title="Open on TCGplayer" aria-label="Open ${esc(n)} on TCGplayer">${ARROW}</a>`;
 // usual US retail price by product type; null where it varies from box to box
@@ -786,8 +818,9 @@ const vsMsrp=(name,x)=>{const m=retail(name);return m?fp((x/m-1)*100):"—"};
 function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
  const e=ETF[c];
- el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means it varies by box.</div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>vs MSRP</th><th>Weight</th><th>1M</th><th>YTD</th></tr></thead><tbody>`+
- e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,"1M")))}</td><td>${fp(stale(real)?null:pct(cut(i.s,"YTD")))}</td></tr>`}).join("")+"</tbody></table></div>";
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means it varies by box.</div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>vs MSRP</th><th>Weight</th><th>${tper} change</th></tr></thead><tbody>`+
+ e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,tper)))}</td></tr>`}).join("")+"</tbody></table></div>";
+ spanRow($("espans"),tper,e.items.map(i=>i.s),p=>{tper=p;holdings()});
  placeItem("etf");
 }
 // ---- daily prices saved by the GitHub job ----
@@ -806,6 +839,16 @@ function apply(snaps){
   prev=sn.p}
 }
 let drawnW=innerWidth;addEventListener("resize",()=>{if(innerWidth!==drawnW){drawnW=innerWidth;draw()}});draw();
+// and where the graph is the taller side, the last box beside it stretches to match
+function evenUp(){for(const id of MAIN){const el=$(id),panel=el.closest(".panel"),side=el.closest(".cols").children[1],
+  boxes=side.matches(".panel")?[side]:[...side.children],box=boxes.filter(x=>!x.hidden).at(-1);
+ boxes.forEach(x=>x.style.minHeight="");
+ if(!panel.offsetHeight)continue;
+ if(el._args&&Math.abs(chartHeight(el)-el._h)>1)chart(...el._args);
+ const short=panel.offsetHeight+(box===side?0:12)-side.offsetHeight;
+ if(side.offsetTop===panel.offsetTop&&short>0){box.style.boxSizing="border-box";box.style.minHeight=box.offsetHeight+short+"px"}}}
+if(window.ResizeObserver){const watch=new ResizeObserver(evenUp);
+ for(const id of MAIN){const cols=$(id).closest(".cols");watch.observe($(id).closest(".panel"));watch.observe(cols.children[1])}}
 const get=f=>fetch("data/"+f,{cache:"no-store",signal:AbortSignal.timeout?.(20000)}).then(r=>r.ok?r.json():null).catch(()=>null);
 const read=f=>get(f).then(d=>d?.snapshots);
 function ready(ok){document.querySelector("main").classList.remove("loading");
@@ -814,5 +857,5 @@ Promise.all([read("history.json"),read("prices.json"),get("sealed.json")]).then(
  if(old){const by={};for(const sn of [...old,...(daily||[])])by[sn.date]=sn;rebuild(Object.values(by).sort((a,b)=>a.date<b.date?-1:1))}
  else if(daily)apply(daily);
  if(all&&(old||daily))buildEtf(all);
- mine=load();prods();port();ready(!!(old&&all))}).catch(e=>{console.error(e);ready(false)});
+ mine=load();prods();dataDone();port();ready(!!(old&&all))}).catch(e=>{console.error(e);dataDone();ready(false)});
 </script></body></html>
