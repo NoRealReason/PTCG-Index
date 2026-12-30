@@ -27,6 +27,11 @@ jobs:
         run: python3 scripts/update.py
         continue-on-error: true
         id: fetch
+      - name: Card prices (also loads card history not saved yet)
+        run: python3 -B scripts/singles.py
+        continue-on-error: true
+        id: cards
+        timeout-minutes: 90
       - name: Save prices
         id: save
         continue-on-error: true
@@ -51,5 +56,5 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v4
       - name: Report a failed price fetch or save
-        if: steps.fetch.outcome == 'failure' || steps.save.outcome == 'failure'
+        if: steps.fetch.outcome == 'failure' || steps.cards.outcome == 'failure' || steps.save.outcome == 'failure'
         run: exit 1
