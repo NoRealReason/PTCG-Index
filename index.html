@@ -806,13 +806,15 @@ const itemName=(c,k)=>{if(k[0]!=="s")return OWN[c]?.find(o=>o.k===k)?.n??"";cons
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M14 4h6v6M20 4l-9 9"/></svg>';
 const tcg=(id,n)=>`<a class="go" href="https://www.tcgplayer.com/product/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer" title="Open on TCGplayer" aria-label="Open ${esc(n)} on TCGplayer">${ARROW}</a>`;
 // usual US retail price by product type; null where it varies from box to box
-const RETAIL=[[/pokemon center elite trainer box$/,59.99],[/elite trainer box$/,49.99],[/half booster box$/,80.82],[/booster box$/,161.64],[/booster bundle$/,26.94],[/booster pack$/,4.49],
- [/3[ -]pack blisters?$/,13.99],[/2[ -]pack blister$/,9.99],[/single (pack blister|blister pack)$/,5.99],[/mini tin$/,9.99],[/build & battle box$/,21.99],[/ultra-premium collection( set)?$/,119.99]];
-// prices announced for one particular product (as reported by PokeBeach)
-const EXACT=[[/30th celebration ultra-premium/,179.99],[/30th celebration binder collection/,31.99],[/30th celebration (poster|tech sticker) collection/,14.99],[/^151 poster collection/,14.99],[/^151 binder collection/,24.99],
+const RETAIL=[[/pokemon center elite trainer box$/,59.99],[/elite trainer box$/,49.99],[/half booster box$/,80.82],[/(enhanced )?booster box$/,161.64],[/booster bundle$/,26.94],[/booster pack$/,4.49],
+ [/3[ -]pack blisters?$/,13.99],[/2[ -]pack blister$/,9.99],[/single (pack blister|blister pack)$/,5.99],[/premium checklane blister$/,5.99],[/mini tin$/,9.99],[/build & battle box$/,21.99],[/ultra-premium collection( set)?$/,119.99]];
+// prices announced for one particular product (as reported by retailers and news sites)
+const EXACT=[[/30th celebration ex tin|30th celebration (sylveon|greninja) ex box/,21.99],[/30th celebration figure collection/,29.99],[/30th celebration ditto premium/,39.99],
+ [/30th celebration knock out/,9.99],[/30th celebration battle deck \[/,19.99],[/prismatic evolutions surprise box/,22.99],[/prismatic evolutions super-premium/,89.99],
+ [/^151: (alakazam|zapdos) ex collection/,21.99],[/^paldean fates tin \[/,28.99],[/^paldean fates premium collection \[/,49.99],[/^ascended heroes tin \[/,21.99],[/30th celebration ultra-premium/,179.99],[/30th celebration binder collection/,31.99],[/30th celebration (poster|tech sticker) collection/,14.99],[/^151 poster collection/,14.99],[/^151 binder collection/,24.99],
  [/(paldean fates|ascended heroes).*tech sticker collection/,15.99],[/premium poster collection.*mega (lucario|gardevoir)/,49.99]];
 function retail(name){
- if(/\bcase\b|display|set of|enhanced|bundle \+/i.test(name))return null;
+ if(/\bcase\b|display|set of|bundle \+/i.test(name))return null;
  const exact=EXACT.find(([re])=>re.test(name.toLowerCase()));if(exact)return exact[1];
  if(/tech sticker/i.test(name))return null;
  const base=name.replace(/\s*[\[(].*$/,"").trim().toLowerCase();
@@ -821,8 +823,8 @@ const vsMsrp=(name,x)=>{const m=retail(name);return m?fp((x/m-1)*100):"—"};
 function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
  const e=ETF[c],ep=usable(e.items.map(i=>i.s),eper);
- el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means it varies by box.</div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>vs MSRP</th><th>Weight</th><th>${ep} change</th></tr></thead><tbody>`+
- e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,ep)))}</td></tr>`}).join("")+"</tbody></table></div>";
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means no single retail price is on file.</div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>MSRP</th><th>vs MSRP</th><th>Weight</th><th>${ep} change</th></tr></thead><tbody>`+
+ e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${retail(i.n)?"$"+retail(i.n).toFixed(2):"—"}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,ep)))}</td></tr>`}).join("")+"</tbody></table></div>";
  spanRow($("espans"),ep,e.items.map(i=>i.s),p=>{eper=p;holdings()});
  placeItem("etf");
 }
