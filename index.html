@@ -326,7 +326,7 @@ function port(){
  const fresh=rows.filter(r=>!r.old),D=fresh.length&&fresh.every(r=>r.day!=null)?fresh.reduce((t,r)=>t+r.day,0):null;
  $("sum").innerHTML=[[feeOn?"Value after fees":"Total account value",usd(V),""],["Today's gain/loss",gain(D),D==null?"Needs daily prices":fp(D/(V-D)*100)],["Total gain/loss",rows.length?gain(G):"—",rows.length?fp(GP):""],["Total cost basis",usd(B),""]].map(([l,v,x])=>`<div><span class="m">${l}</span><strong>${v}</strong><span class="m">${x}</span></div>`).join("");
  $("pos").innerHTML=rows.length?`<thead><tr><th>Symbol</th><th>Last price</th><th>Today's gain</th><th>Total gain $</th><th>Total gain %</th><th>Current value</th><th>% of account</th><th>Qty</th><th>Cost per item</th><th>Cost basis</th><th>1M price change</th><th></th></tr></thead><tbody>`+
-  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td><button class="sym" aria-expanded="false" data-key="${r.c}:${r.p}" data-go="${r.i}">${typeof r.p==="string"?esc(itemName(r.c,r.p)):r.c+" "+SHORT[r.p]}</button>${/^s/.test(r.p)?" "+badge(CARDS[r.c].by[r.p].rarity):""}${typeof r.p==="string"?tcg(r.p.slice(1),itemName(r.c,r.p)):""}<div class="m">${SETS.find(x=>x.c===r.c).n}</div></td><td>${usd(r.last)}${oldNote(r.ser)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove holding">✕</button>`}</td></tr>`}).join("")+
+  rows.map(r=>{const share=V?r.val/V*100:0;return`<tr><td>${/^s/.test(r.p)?badge(CARDS[r.c].by[r.p].rarity)+" ":""}<button class="sym" aria-expanded="false" data-key="${r.c}:${r.p}" data-go="${r.i}">${typeof r.p==="string"?esc(itemName(r.c,r.p)):r.c+" "+SHORT[r.p]}</button>${typeof r.p==="string"?tcg(r.p.slice(1),itemName(r.c,r.p)):""}<div class="m">${SETS.find(x=>x.c===r.c).n}</div></td><td>${usd(r.last)}${oldNote(r.ser)}</td><td>${gain(r.day)}</td><td>${gain(r.g)}</td><td>${fp(r.gp)}</td><td>${usd(r.val)}</td><td>${share.toFixed(2)}%<div class="bar" style="width:${share*.6}px"></div></td><td>${r.q}</td><td>${usd(r.cost)}</td><td>${usd(r.basis)}</td><td>${fp(r.m)}</td><td>${demo?"":`<button data-del="${r.i}" aria-label="Remove holding">✕</button>`}</td></tr>`}).join("")+
   `</tbody><tfoot><tr><td>Account total</td><td></td><td>${gain(D)}</td><td>${gain(G)}</td><td>${fp(GP)}</td><td>${usd(V)}</td><td>100.00%</td><td>${sum("q")}</td><td></td><td>${usd(B)}</td><td></td><td></td></tr></tfoot>`:"";
  $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length||waiting.length?"":'<span class="m">No holdings yet. Add one below.</span>';
  if(waiting.length)$("example").innerHTML=`<span class="m">${loading?"Loading card prices…":"Couldn't price "+waiting.length+" card holding"+(waiting.length>1?"s":"")+", so the totals leave "+(waiting.length>1?"them":"it")+" out. Refresh to try again."}</span>`;
@@ -417,7 +417,7 @@ function placeItem(where){
 function drawItem(){
  const{c,k}=item,own=typeof k==="string",name=own?itemName(c,k):SETS.find(x=>x.c===c).n+" "+PROD[k][0],ser=S[c+":"+k],v=ser?ser.at(-1)[1]:now[c][k];
  const card=own&&k[0]==="s"?CARDS[c]?.by[k]:null,msrpOf=card?null:own?retail(name):PROD[k][1];
- $("ptitle").innerHTML=card?esc(cardName(card))+" "+badge(card.rarity):esc(name);$("plink").innerHTML=card?tcg(card.id,cardName(card)):own?tcg(k.slice(1),name):"";BOX.querySelector(".ph").hidden=!card;
+ $("ptitle").innerHTML=card?badge(card.rarity)+" "+esc(cardName(card)+" "+cardNo(card)):esc(name);$("plink").innerHTML=card?tcg(card.id,cardName(card)):own?tcg(k.slice(1),name):"";BOX.querySelector(".ph").hidden=!card;
  $("psub").textContent=SETS.find(x=>x.c===c).n+(card?[card.num,card.rarity].filter(Boolean).map(t=>" · "+t).join(""):"")+(stale(ser)?" · last priced "+day(ser.at(-1)[0]):"")+(msrpOf?" · "+(v/msrpOf).toFixed(2)+"× MSRP of $"+msrpOf:"");
  $("pprice").textContent="$"+v.toFixed(2);
  BOX.querySelector(".big")?.remove();
@@ -459,7 +459,7 @@ const picture=o=>`<img src="${esc(o.img||"https://tcgplayer-cdn.tcgplayer.com/pr
 const RAR={"Special Illustration Rare":["SAR","#b45309","#fbbf24"],"Illustration Rare":["IR","#0f766e","#2dd4bf"],"Hyper Rare":["HR","#a16207","#facc15"],"Mega Hyper Rare":["MHR","#854d0e","#fde047"],"Ultra Rare":["UR","#1d4ed8","#8ab4f8"],"Double Rare":["RR","#475569","#cbd5e1"],"ACE SPEC Rare":["ACE","#be185d","#f472b6"],"Shiny Rare":["S","#0e7490","#22d3ee"],"Shiny Ultra Rare":["SSR","#6d28d9","#c4b5fd"],"Mega Attack Rare":["MA","#b91c1c","#f87171"],"Black White Rare":["BWR","#111827","#e5e7eb"],"Rare":["R","#57534e","#d6d3d1"],"Uncommon":["U","#57534e","#d6d3d1"],"Common":["C","#57534e","#d6d3d1"],"Promo":["PR","#374151","#cbd5e1"]};
 const badge=r=>{if(!r)return"";const[t,c,d]=RAR[r]||[r.split(/\s+/).map(w=>w[0]).join("").toUpperCase(),"#57534e","#d6d3d1"];return`<b class="badge" style="--l:${c};--d:${d}" title="${esc(r)}">${esc(t)}</b>`};
 const cardName=o=>o.name.replace(/\s+-\s+[A-Z]*\d+\s*\/\s*[A-Z]*\d+/i,""),cardNo=o=>o.num.split("/")[0];
-const tile=(o,p)=>`<button class="tile" aria-expanded="false" data-k="${o.k}" title="${esc(cardName(o))} ${esc(o.num)}"><span class="cn">${cardNo(o)?`<small>${esc(cardNo(o))}</small> `:""}${esc(cardName(o))} ${badge(o.rarity)}</span>${picture(o)}<span><b>$${o.x.toFixed(2)}</b> ${fp(stale(o.ser)?null:pct(cut(o.ser,p)))}</span></button>`;
+const tile=(o,p)=>`<button class="tile" aria-expanded="false" data-k="${o.k}" title="${esc(cardName(o))} ${esc(o.num)}"><span class="cn">${badge(o.rarity)} ${esc(cardName(o))}${cardNo(o)?` <small>${esc(cardNo(o))}</small>`:""}</span>${picture(o)}<span><b>$${o.x.toFixed(2)}</b> ${fp(stale(o.ser)?null:pct(cut(o.ser,p)))}</span></button>`;
 const bigger=o=>(o.img||"https://tcgplayer-cdn.tcgplayer.com/product/"+o.id+"_200w.jpg").replace(/_200w(?=\.\w+$)/,"_in_1000x1000");
 let sspan="Max";
 const monthYear=t=>new Date(t).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"});
@@ -496,7 +496,7 @@ function singles(){
  $("movers").innerHTML=`<h2>Card movers</h2><div class="row" id="mspans"></div>`+strip("Top performers",moved.slice(0,n))+strip("Bottom performers",moved.slice(n).slice(-10).reverse());
  spanRow($("mspans"),mper,d.list.map(o=>o.ser),p=>{mper=p;singles()});
  $("comp").innerHTML=`<h2>What's in it: ${d.list.length} cards</h2><div class="m">Every card worth about $3 or more. Weight is each card's share of the price of buying one of each. Cards are picked by today's prices, so past performance looks a bit better than it was.</div><div class="row" id="cspans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Card</th><th>Price</th><th>Weight</th><th>${tper} change</th></tr></thead><tbody>`+
-  d.list.map(o=>`<tr><td><button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button> ${badge(o.rarity)}<div class="m">${esc(cardNo(o))}</div>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,tper)))}</td></tr>`).join("")+"</tbody></table></div>";
+  d.list.map(o=>`<tr><td>${badge(o.rarity)} <button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button> <span class="m">${esc(cardNo(o))}</span>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,tper)))}</td></tr>`).join("")+"</tbody></table></div>";
  spanRow($("cspans"),tper,d.list.map(o=>o.ser),p=>{tper=p;singles()});
  placeItem("cards");placeItem("movers");placeItem("comp");
 }
@@ -722,7 +722,7 @@ function search(q){
  return[...boxes,...some,...singles.slice(some.length,12-boxes.length)].sort((a,b)=>b.score-a.score)}
 let hits=[],at=0;
 function showHits(){const open=!!$("q").value.trim();$("hits").hidden=!open;$("q").setAttribute("aria-expanded",open);
- $("hits").innerHTML=hits.map((h,i)=>`<li role="option" id="hit${i}" aria-selected="${i===at}" data-i="${i}">${esc(h.n)} ${badge(h.r)}<div class="m">${esc(h.set)} · $${now[h.c][h.k].toFixed(2)}</div></li>`).join("")||`<li class="m">${SETS.some(s=>CARDS[s.c]?.state==="loading")?"Loading cards…":"No matching product or card"}</li>`;
+ $("hits").innerHTML=hits.map((h,i)=>`<li role="option" id="hit${i}" aria-selected="${i===at}" data-i="${i}">${h.r?badge(h.r)+" ":""}${esc(h.n)}<div class="m">${esc(h.set)} · $${now[h.c][h.k].toFixed(2)}</div></li>`).join("")||`<li class="m">${SETS.some(s=>CARDS[s.c]?.state==="loading")?"Loading cards…":"No matching product or card"}</li>`;
  $("q").setAttribute("aria-activedescendant",hits.length&&open?"hit"+at:"");$("hit"+at)?.scrollIntoView({block:"nearest"})}
 function pick(h){if(!h)return;$("aset").value=h.c;prods();$("aprod").value=h.k;msrpFill();$("q").value=h.n;$("hits").hidden=true;$("q").setAttribute("aria-expanded",false);$("acost").focus();$("acost").select()}
 const allCards=()=>SETS.forEach(s=>loadCards(s.c));
@@ -739,7 +739,7 @@ $("hits").onpointerdown=e=>e.preventDefault();
 $("hits").onclick=e=>{const li=e.target.closest("li[data-i]");if(li)pick(hits[li.dataset.i])};
 $("aset").innerHTML=SETS.map(s=>`<option value="${s.c}">${s.n}</option>`).join("");
 function options(){const c=$("aset").value,kept=$("aprod").value,main=PROD.map(([n],i)=>now[c][i]!=null?`<option value="${i}">${n}</option>`:"").join(""),all=(OWN[c]||[]).map(o=>`<option value="${o.k}">${esc(o.n)}</option>`).join("");
- cards=(CARDS[c]?.list||[]).filter(addable).map(o=>`<option value="${o.k}">${esc(cardName(o)+(cardNo(o)?" "+cardNo(o):""))} · $${o.x.toFixed(2)}</option>`).join("");
+ cards=(CARDS[c]?.list||[]).filter(addable).map(o=>`<option value="${o.k}">${esc((RAR[o.rarity]?.[0]??"")+" "+cardName(o)+(cardNo(o)?" "+cardNo(o):""))} · $${o.x.toFixed(2)}</option>`).join("");
  $("aprod").innerHTML=(all?`<optgroup label="Main products">${main}</optgroup><optgroup label="Every product, including cases and displays">${all}</optgroup>`:main)+(cards?`<optgroup label="Single cards">${cards}</optgroup>`:"");
  if([...$("aprod").options].some(o=>o.value===kept))$("aprod").value=kept}
 function prods(){$("aprod").value="";options();msrpFill()}
