@@ -73,7 +73,7 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
 [aria-expanded=false]+.go{display:none}
 #pchart{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
-#csym,#ckey{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.row.fees{flex-direction:column;align-items:flex-start;gap:8px}.fees label{display:flex;gap:6px;align-items:center;cursor:pointer}.feerate{font:inherit;width:70px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.feerate:disabled{opacity:.5}
+#csym,#ckey{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.row.fees,.row.tax{flex-direction:column;align-items:flex-start;gap:8px}.fees label,.tax label{display:flex;gap:6px;align-items:center;cursor:pointer}.tax .pick{display:flex;flex-wrap:wrap;gap:8px}.feerate,.taxrate{font:inherit;width:80px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}.feerate:disabled{opacity:.5}
 #csym{width:170px;box-sizing:border-box}#symbox{position:relative}
 #ticks{position:absolute;z-index:5;left:0;width:min(300px,calc(100vw - 50px));margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
 #ticks li{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line)}#ticks li[aria-selected=true],#ticks li:hover{background:var(--page)}#cform,#kform{align-items:center}#cpk{max-width:100%}
@@ -115,7 +115,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
 <section id="v-sets" class="panel" hidden><h2>All sets</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
 <section id="v-port" hidden>
  <div class="panel" id="acct" hidden></div>
- <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="sum"></div></div>
+ <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div class="row tax" id="ptax"></div><div id="sum"></div></div>
  <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div></div>
  <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products or cards, e.g. prismatic etb or umbreon" aria-label="Search products and cards"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="m" id="saved"></div></div>
 </section>
@@ -299,6 +299,22 @@ let feeOn=false,feeRate=13;
 const rateOf=v=>v!==""&&v!=null&&v>=0&&v<=50?+v:13;
 try{feeOn=localStorage.getItem("fees-on")==="1";feeRate=rateOf(localStorage.getItem("fees-rate"))}catch(e){}
 const net=p=>feeOn?p*(1-feeRate/100):p;
+// sales tax on buying: average combined state and local rate, Tax Foundation, July 1 2026; the user can change it
+const TAX="Alabama 9.46,Alaska 1.82,Arizona 8.54,Arkansas 9.48,California 9.03,Colorado 7.89,Connecticut 6.35,Delaware 0,District of Columbia 6,Florida 6.98,Georgia 7.56,Hawaii 4.5,Idaho 6.03,Illinois 8.98,Indiana 7,Iowa 6.94,Kansas 8.71,Kentucky 6,Louisiana 10.13,Maine 5.5,Maryland 6,Massachusetts 6.25,Michigan 6,Minnesota 8.14,Mississippi 7.06,Missouri 8.44,Montana 0,Nebraska 6.98,Nevada 8.24,New Hampshire 0,New Jersey 6.6,New Mexico 7.68,New York 8.54,North Carolina 7.1,North Dakota 7.09,Ohio 7.29,Oklahoma 9.06,Oregon 0,Pennsylvania 6.34,Rhode Island 7,South Carolina 7.49,South Dakota 6.11,Tennessee 9.61,Texas 8.2,Utah 7.42,Vermont 6.43,Virginia 5.77,Washington 9.57,West Virginia 6.6,Wisconsin 5.72,Wyoming 5.39".split(",").map(x=>[x.slice(0,x.lastIndexOf(" ")),+x.slice(x.lastIndexOf(" ")+1)]);
+let taxOn=false,taxState="",taxRate=0;
+const taxOf=v=>v>=0&&v<=20?+v:0;
+try{taxOn=localStorage.getItem("tax-on")==="1";taxState=localStorage.getItem("tax-state")||"";taxRate=taxOf(localStorage.getItem("tax-rate"))}catch(e){}
+const taxed=p=>taxOn?p*(1+taxRate/100):p;
+// the checkbox, state list and rate; redraw() runs after any change
+function taxRow(el,redraw){
+ el.innerHTML=`<label><input type="checkbox" class="taxon"> Include sales tax</label><div class="pick"><label>State <select class="taxstate"><option value="">Choose</option>${TAX.map(([n])=>`<option>${n}</option>`).join("")}</select></label><label>Rate <input type="number" class="taxrate" min="0" max="20" step="0.01" inputmode="decimal" aria-label="Sales tax percent">%</label></div><div class="m">The state's average rate. Your city may differ, so type your own if you know it.</div>`;
+ const box=el.querySelector(".taxon"),pick=el.querySelector(".taxstate"),rate=el.querySelector(".taxrate");
+ box.checked=taxOn;pick.value=taxState;rate.value=taxState||taxRate?taxRate:"";
+ el.querySelector(".pick").hidden=el.querySelector(".m").hidden=!taxOn;
+ const save=()=>{try{localStorage.setItem("tax-on",taxOn?"1":"0");localStorage.setItem("tax-state",taxState);localStorage.setItem("tax-rate",taxRate)}catch(e){}redraw()};
+ box.onchange=()=>{taxOn=box.checked;save()};
+ pick.onchange=()=>{taxState=pick.value;taxRate=TAX.find(t=>t[0]===taxState)?.[1]??0;save()};
+ rate.onchange=()=>{taxRate=taxOf(rate.value);save()}}
 const KEY="sealed-holdings-v1",SHORT=["BOX","ETB","BNDL"];
 const valid=h=>h&&now[h.c]?.[h.p]!=null&&h.q>0&&h.cost>=0;
 // keep every well-formed holding, even before its price has loaded
@@ -319,8 +335,9 @@ function port(){
  // prices for held cards are fetched as needed
  const cards=(demo?DEMO:mine).filter(h=>/^s/.test(h.p));cards.forEach(h=>loadCards(h.c));
  const waiting=cards.filter(h=>!valid(h)),loading=waiting.some(h=>CARDS[h.c]?.state==="loading");
+ taxRow($("ptax"),port);
  const list=(demo?DEMO:mine).filter(valid);
- const rows=list.map((h,i)=>{const ser=S[h.c+":"+h.p],last=ser?ser.at(-1)[1]:now[h.c][h.p],val=net(last)*h.q,basis=h.cost*h.q,d=dayMove(h.c,h.p);
+ const rows=list.map((h,i)=>{const ser=S[h.c+":"+h.p],last=ser?ser.at(-1)[1]:now[h.c][h.p],val=net(last)*h.q,basis=taxed(h.cost)*h.q,d=dayMove(h.c,h.p);
   return{...h,i,last,val,basis,g:val-basis,gp:basis?(val/basis-1)*100:null,day:d==null?null:(net(last)-net(last-d))*h.q,old:stale(ser),ser,m:stale(ser)?null:pct(cut(ser,"1M"))}});
  const sum=k=>rows.reduce((t,r)=>t+r[k],0),V=sum("val"),B=sum("basis"),G=V-B,GP=B?G/B*100:null;
  const fresh=rows.filter(r=>!r.old),D=fresh.length&&fresh.every(r=>r.day!=null)?fresh.reduce((t,r)=>t+r.day,0):null;
@@ -331,7 +348,7 @@ function port(){
  $("example").innerHTML=demo?"<b>Example holdings, not yours.</b>":rows.length||waiting.length?"":'<span class="m">No holdings yet. Add one below.</span>';
  if(waiting.length)$("example").innerHTML=`<span class="m">${loading?"Loading card prices…":"Couldn't price "+waiting.length+" card holding"+(waiting.length>1?"s":"")+", so the totals leave "+(waiting.length>1?"them":"it")+" out. Refresh to try again."}</span>`;
  if(demo||!mine.length)btn($("example"),demo?"Close example":"Show an example",false,false,()=>{demo=!demo;port()});
- $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", "+(feeOn?"after a selling fee of "+feeRate+"%, before shipping.":"before selling fees and shipping.")+(rows.some(r=>r.old)?" Items with old prices are left out of today's gain.":""):"";
+ $("pnote").textContent=rows.length?"Scroll sideways for more columns. Values are market prices as of "+asOf+", "+(feeOn?"after a selling fee of "+feeRate+"%, before shipping.":"before selling fees and shipping.")+(taxOn&&taxRate?" Cost basis includes "+taxRate+"% sales tax on what you paid.":"")+(rows.some(r=>r.old)?" Items with old prices are left out of today's gain.":""):"";
  $("saved").textContent=synced()?"Holdings are saved to your account.":canSave?"Holdings are saved only in this browser, so they won't appear on your other devices.":"This browser is blocking storage, so holdings will be lost when you close the page.";
  $("pos").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const r=list[b.dataset.go];toggleItem("pos",r.c,r.p)});
  placeItem("pos");
@@ -418,7 +435,7 @@ function drawItem(){
  const{c,k}=item,own=typeof k==="string",name=own?itemName(c,k):SETS.find(x=>x.c===c).n+" "+PROD[k][0],ser=S[c+":"+k],v=ser?ser.at(-1)[1]:now[c][k];
  const card=own&&k[0]==="s"?CARDS[c]?.by[k]:null,msrpOf=card?null:own?retail(name):PROD[k][1];
  $("ptitle").innerHTML=card?badge(card.rarity)+" "+esc(cardName(card)+" "+cardNo(card)):esc(name);$("plink").innerHTML=card?tcg(card.id,cardName(card)):own?tcg(k.slice(1),name):"";BOX.querySelector(".ph").hidden=!card;
- $("psub").textContent=SETS.find(x=>x.c===c).n+(card?[card.num,card.rarity].filter(Boolean).map(t=>" · "+t).join(""):"")+(stale(ser)?" · last priced "+day(ser.at(-1)[0]):"")+(msrpOf?" · "+(v/msrpOf).toFixed(2)+"× MSRP of $"+msrpOf:"");
+ $("psub").textContent=SETS.find(x=>x.c===c).n+(card?[card.num,card.rarity].filter(Boolean).map(t=>" · "+t).join(""):"")+(stale(ser)?" · last priced "+day(ser.at(-1)[0]):"")+(msrpOf?" · "+(v/msrpOf).toFixed(2)+"× MSRP of $"+msrpOf:"")+(taxOn&&taxRate?" · $"+taxed(v).toFixed(2)+" with tax":"");
  $("pprice").textContent="$"+v.toFixed(2);
  BOX.querySelector(".big")?.remove();
  if(card){const z=document.createElement("button");z.type="button";z.className="big";z.setAttribute("aria-label","View "+cardName(card)+" larger");z.innerHTML=`<img src="${esc(bigger(card))}" alt="${esc(cardName(card))}"><span class="m">Tap to enlarge</span>`;
@@ -828,8 +845,9 @@ const vsMsrp=(name,x)=>{const m=retail(name);return m?fp((x/m-1)*100):"—"};
 function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
  const e=ETF[c],ep=usable(e.items.map(i=>i.s),eper);
- el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means no single retail price is on file.</div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>MSRP</th><th>vs MSRP</th><th>Weight</th><th>${ep} change</th></tr></thead><tbody>`+
- e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${retail(i.n)?"$"+retail(i.n).toFixed(2):"—"}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,ep)))}</td></tr>`}).join("")+"</tbody></table></div>";
+ el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means no single retail price is on file.${taxOn&&taxRate?" Price and MSRP include "+taxRate+"% sales tax.":""}</div><div class="row tax" id="etax"></div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>MSRP</th><th>vs MSRP</th><th>Weight</th><th>${ep} change</th></tr></thead><tbody>`+
+ e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${taxed(i.x).toFixed(2)}</td><td>${retail(i.n)?"$"+taxed(retail(i.n)).toFixed(2):"—"}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,ep)))}</td></tr>`}).join("")+"</tbody></table></div>";
+ taxRow($("etax"),holdings);
  spanRow($("espans"),ep,e.items.map(i=>i.s),p=>{eper=p;holdings()});
  placeItem("etf");
 }
