@@ -54,7 +54,7 @@ nav button[aria-pressed=true]{background:none;color:#fff;border-bottom-color:#ff
 th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:auto}
 [hidden]{display:none!important}main.loading>:not(#status){display:none!important}#status{margin:16px}
 @media(max-width:500px){#spans,#sspans{flex-wrap:nowrap;gap:0}#spans button,#sspans button{flex:1;padding-left:0;padding-right:0;min-width:0}.panel{padding:10px}}
-#espans,#tspans,#mspans,#rspans{flex-wrap:wrap;margin:8px 0}#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
+#espans,#tspans,#mspans{flex-wrap:wrap;margin:8px 0}#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
 #add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#add label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
 #add input,#add select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#find{position:relative;max-width:520px;margin-bottom:10px}#q{font:inherit;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}
 #hits{position:absolute;z-index:5;left:0;right:0;margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
@@ -85,6 +85,10 @@ tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
 #pspans button[aria-pressed=true]{border-bottom-color:var(--ac)}#pspans button:disabled{opacity:.35;cursor:default}
 nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{padding:8px 7px!important}}
 @media(max-width:400px){nav{flex-wrap:wrap}nav button{padding:8px 4px!important;font-size:13px}}
+#tslide{width:100%;margin:6px 0;accent-color:var(--ac);height:28px}
+#v-sets td,#v-sets th{white-space:nowrap;padding-left:10px}
+#v-sets td:first-child,#v-sets th:first-child{position:sticky;left:0;z-index:1;background:var(--panel);white-space:normal;min-width:104px;padding-left:4px}
+#v-sets th:first-child{background:var(--page)}
 @media(max-width:480px){nav{display:grid;grid-template-columns:repeat(3,1fr)}}</style></head><body><div id="pop" hidden><div class="ph" hidden><h2 id="ptitle"></h2><span id="plink"></span></div><div class="m" id="psub"></div><div id="pprice"></div><div id="pdelta"></div><div class="row" id="pspans"></div><div id="pchart"></div></div><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
 <main class="loading">
 <p id="status" class="m" role="status">Loading prices…</p>
@@ -113,7 +117,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  </div>
 </section>
 <dialog id="zoom" aria-label="Card picture"><form method="dialog"><button aria-label="Close">✕ Close</button></form><img id="zimg" alt=""></dialog>
-<section id="v-sets" class="panel"><h2>Research</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="row tax" id="stax" hidden></div><div class="row" id="rspans" role="group" aria-label="Time range"></div><input id="sq" type="search" autocomplete="off" placeholder="Search sets, e.g. prismatic or mega" aria-label="Search sets"><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section id="v-sets" class="panel"><h2>Research</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="row tax" id="stax" hidden></div><input id="sq" type="search" autocomplete="off" placeholder="Search sets, e.g. prismatic or mega" aria-label="Search sets"><input type="range" id="tslide" min="0" value="0" aria-label="Slide to see more columns" hidden><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
 <section id="v-port" hidden>
  <div class="panel" id="acct" hidden></div>
  <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="sum"></div></div>
@@ -295,13 +299,12 @@ const oldNote=s=>stale(s)?`<div class="m">last priced ${day(s.at(-1)[0])}</div>`
 const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);return`<svg style="width:90px;height:28px;display:inline-block" viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--${v.at(-1)>=v[0]?"up":"dn"})" stroke-width="2" points="${v.map((y,i)=>(a[i][0]-a[0][0])*86/(a.at(-1)[0]-a[0][0]||1)+2+","+(25-(y-lo)/(hi-lo||1)*22)).join(" ")}"/></svg>`};
 const draw0=draw;draw=function(){draw0();range()};
 const setSeries=c=>S["E:"+c]||S[c+":0"]||S[c+":1"];
-let rper="1M";
 function table(){
- const all=SETS.map(x=>setSeries(x.c)).filter(Boolean),rp=usable(all,rper);
- $("th").innerHTML=msrp?"<th>Set</th><th>Box</th><th>ETB</th><th>Bundle</th>":`<th>Set</th><th>Trend</th><th>${rp} change</th>`;
- $("tnote").textContent=msrp?"Latest price compared with MSRP"+(taxOn&&taxRate?" plus "+taxRate+"% sales tax":"")+", as of "+asOf+". +100% means double what you'd pay at retail.":"Tap a set for its products. Trend and growth cover the time range you pick and follow "+(SEALED?"all of its sealed products.":"the booster box, or the Elite Trainer Box for sets without one.");
- $("stax").hidden=!msrp;$("rspans").hidden=msrp;$("rspans").innerHTML="";spanRow($("rspans"),rp,all,p=>{rper=p;table()});
- $("tb").innerHTML=[...SETS].sort((a,b)=>has(b.c)-has(a.c)).map(s=>{if(msrp)return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td>`+now[s.c].slice(0,3).map((v,i)=>`<td>${v==null?"—":fp(adj(toPct(v,i)))}</td>`).join("")+"</tr>";const k=cut(setSeries(s.c),rp);return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td><td>${k?spark(k):'<span class="m">—</span>'}</td><td>${fp(pct(k))}</td></tr>`}).join("");
+ const all=SETS.map(x=>setSeries(x.c)).filter(Boolean),spans=SPANS.filter(p=>all.some(k=>cut(k,p)));
+ $("th").innerHTML=msrp?"<th>Set</th><th>Box</th><th>ETB</th><th>Bundle</th>":"<th>Set</th><th>Trend</th>"+spans.map(p=>`<th>${p}</th>`).join("");
+ $("tnote").textContent=msrp?"Latest price compared with MSRP"+(taxOn&&taxRate?" plus "+taxRate+"% sales tax":"")+", as of "+asOf+". +100% means double what you'd pay at retail.":"Tap a set for its products. The trend line covers each set's full history. It and the growth columns follow "+(SEALED?"all of its sealed products.":"the booster box, or the Elite Trainer Box for sets without one.");
+ $("stax").hidden=!msrp;
+ $("tb").innerHTML=[...SETS].sort((a,b)=>has(b.c)-has(a.c)).map(s=>{if(msrp)return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td>`+now[s.c].slice(0,3).map((v,i)=>`<td>${v==null?"—":fp(adj(toPct(v,i)))}</td>`).join("")+"</tr>";const k=setSeries(s.c);return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td><td>${k?spark(k):'<span class="m">—</span>'}</td>${spans.map(p=>`<td>${fp(pct(cut(k,p)))}</td>`).join("")}</tr>`}).join("");
  filterSets();
  $("tb").querySelectorAll("tr[data-c]").forEach(t=>t.onclick=t.onkeydown=e=>{if(e.key&&e.key!=="Enter")return;open_(t.dataset.c)});
 }
@@ -310,7 +313,7 @@ function filterSets(){const want=$("sq").value.toLowerCase().split(/[^a-z0-9]+/)
  $("tb").querySelectorAll("tr[data-c]").forEach(tr=>{const s=SETS.find(x=>x.c===tr.dataset.c),have=(s.n+" "+s.c+" "+(s.era==="SV"?"SV Scarlet Violet":"ME Mega Evolution")).toLowerCase().split(/[^a-z0-9]+/);
   tr.hidden=!want.every(t=>have.some(w=>w.startsWith(t)));if(!tr.hidden)shown++});
  $("tb").querySelector(".none")?.remove();
- if(!shown)$("tb").insertAdjacentHTML("beforeend",'<tr class="none"><td colspan="4" class="m">No matching set</td></tr>')}
+ if(!shown)$("tb").insertAdjacentHTML("beforeend",`<tr class="none"><td colspan="${$("th").children.length}" class="m">No matching set</td></tr>`)}
 // ---- portfolio ----
 const OWN={};
 // one flat selling fee, about what TCGplayer and eBay take; the user can change it
@@ -358,6 +361,11 @@ function taxRow(el){
  list.onclick=e=>{const li=e.target.closest("li[data-i]");if(li)choose(hits[li.dataset.i])};
  rate.onchange=()=>{taxRate=taxOf(rate.value);save()}}
 $("sq").oninput=filterSets;
+const tbox=$("tb").closest(".scroll"),slide=$("tslide");
+function fitSlide(){const more=tbox.scrollWidth-tbox.clientWidth;slide.hidden=more<2;slide.max=Math.max(more,0);slide.value=tbox.scrollLeft}
+slide.oninput=()=>{tbox.scrollLeft=+slide.value};
+tbox.onscroll=()=>{slide.value=tbox.scrollLeft};
+const slideWatch=new ResizeObserver(fitSlide);slideWatch.observe(tbox);slideWatch.observe(tbox.querySelector("table"));
 function taxChanged(){taxRow($("ptax"));taxRow($("stax"));msrpFill();draw();fillSets()}
 const KEY="sealed-holdings-v1",SHORT=["BOX","ETB","BNDL"];
 const valid=h=>h&&now[h.c]?.[h.p]!=null&&h.q>0&&h.cost>=0;
