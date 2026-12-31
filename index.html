@@ -806,7 +806,7 @@ const itemName=(c,k)=>{if(k[0]!=="s")return OWN[c]?.find(o=>o.k===k)?.n??"";cons
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M14 4h6v6M20 4l-9 9"/></svg>';
 const tcg=(id,n)=>`<a class="go" href="https://www.tcgplayer.com/product/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer" title="Open on TCGplayer" aria-label="Open ${esc(n)} on TCGplayer">${ARROW}</a>`;
 // usual US retail price by product type; null where it varies from box to box
-const RETAIL=[[/pokemon center elite trainer box$/,59.99],[/elite trainer box$/,49.99],[/half booster box$/,80.82],[/(enhanced )?booster box$/,161.64],[/booster bundle$/,26.94],[/booster pack$/,4.49],
+const RETAIL=[[/pokemon center elite trainer box$/,59.99],[/elite trainer box$/,49.99],[/(enhanced )?booster box$/,161.64],[/booster bundle$/,26.94],[/booster pack$/,4.49],
  [/3[ -]pack blisters?$/,13.99],[/2[ -]pack blister$/,9.99],[/(single (pack blister|blister pack)|checklane blister)$/,5.49],[/mini tin$/,9.99],[/build & battle box$/,21.99],[/build & battle stadium$/,59.99],[/ultra-premium collection( set)?$/,119.99]];
 // prices announced for one particular product (as reported by retailers and news sites)
 const EXACT=[[/30th celebration ex tin|30th celebration (sylveon|greninja) ex box/,21.99],[/30th celebration figure collection/,29.99],[/30th celebration ditto premium/,39.99],
@@ -863,8 +863,8 @@ function ready(ok){document.querySelector("main").classList.remove("loading");
 Promise.all([read("history.json"),read("prices.json"),get("sealed.json")]).then(([old,daily,all])=>{
  if(old){const by={};for(const sn of [...old,...(daily||[])])by[sn.date]=sn;rebuild(Object.values(by).sort((a,b)=>a.date<b.date?-1:1))}
  else if(daily)apply(daily);
- // international versions are left out everywhere; with them gone, "Retail Version" says nothing
- if(all)for(const[id,p]of Object.entries(all.products)){if(/international/i.test(p[1]))delete all.products[id];else p[1]=p[1].replace(/ \(Retail Version\)/i,"")}
+ // international versions and half boxes are left out everywhere; with them gone, "Retail Version" says nothing
+ if(all)for(const[id,p]of Object.entries(all.products)){if(/international|half booster box/i.test(p[1]))delete all.products[id];else p[1]=p[1].replace(/ \(Retail Version\)/i,"")}
  if(all&&(old||daily))buildEtf(all);
  mine=load();prods();dataDone();port();ready(!!(old&&all))}).catch(e=>{console.error(e);dataDone();ready(false)});
 </script></body></html>
