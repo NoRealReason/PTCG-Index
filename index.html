@@ -85,7 +85,7 @@ tr.xrow,tbody tr.xrow:hover{background:var(--panel);cursor:default}
 #pspans button[aria-pressed=true]{border-bottom-color:var(--ac)}#pspans button:disabled{opacity:.35;cursor:default}
 nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{padding:8px 7px!important}}
 @media(max-width:400px){nav{flex-wrap:wrap}nav button{padding:8px 4px!important;font-size:13px}}
-#tslide{width:100%;margin:6px 0;accent-color:var(--ac);height:28px}
+#dbar{position:sticky;top:0;z-index:3;overflow:hidden}#dbar table{table-layout:fixed}#dbar th{box-sizing:border-box}
 #v-sets td,#v-sets th{white-space:nowrap;padding-left:10px}
 #v-sets td:first-child,#v-sets th:first-child{position:sticky;left:0;z-index:1;background:var(--panel);white-space:normal;min-width:104px;padding-left:4px}
 #v-sets th:first-child{background:var(--page)}
@@ -117,7 +117,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  </div>
 </section>
 <dialog id="zoom" aria-label="Card picture"><form method="dialog"><button aria-label="Close">✕ Close</button></form><img id="zimg" alt=""></dialog>
-<section id="v-sets" class="panel"><h2>Research</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="row tax" id="stax" hidden></div><input id="sq" type="search" autocomplete="off" placeholder="Search sets, e.g. prismatic or mega" aria-label="Search sets"><input type="range" id="tslide" min="0" value="0" aria-label="Slide to see more columns" hidden><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section id="v-sets" class="panel"><h2>Research</h2><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="row tax" id="stax" hidden></div><input id="sq" type="search" autocomplete="off" placeholder="Search sets, e.g. prismatic or mega" aria-label="Search sets"><div id="dbar" aria-hidden="true"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
 <section id="v-port" hidden>
  <div class="panel" id="acct" hidden></div>
  <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="sum"></div></div>
@@ -305,7 +305,7 @@ function table(){
  $("tnote").textContent=msrp?"Latest price compared with MSRP"+(taxOn&&taxRate?" plus "+taxRate+"% sales tax":"")+", as of "+asOf+". +100% means double what you'd pay at retail.":"Tap a set for its products. The trend line covers each set's full history. It and the growth columns follow "+(SEALED?"all of its sealed products.":"the booster box, or the Elite Trainer Box for sets without one.");
  $("stax").hidden=!msrp;
  $("tb").innerHTML=[...SETS].sort((a,b)=>has(b.c)-has(a.c)).map(s=>{if(msrp)return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td>`+now[s.c].slice(0,3).map((v,i)=>`<td>${v==null?"—":fp(adj(toPct(v,i)))}</td>`).join("")+"</tr>";const k=setSeries(s.c);return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td><td>${k?spark(k):'<span class="m">—</span>'}</td>${spans.map(p=>`<td>${fp(pct(cut(k,p)))}</td>`).join("")}</tr>`}).join("");
- filterSets();
+ filterSets();fitBar();
  $("tb").querySelectorAll("tr[data-c]").forEach(t=>t.onclick=t.onkeydown=e=>{if(e.key&&e.key!=="Enter")return;open_(t.dataset.c)});
 }
 // narrow the table to sets whose name, short code or era match what is typed
@@ -361,11 +361,14 @@ function taxRow(el){
  list.onclick=e=>{const li=e.target.closest("li[data-i]");if(li)choose(hits[li.dataset.i])};
  rate.onchange=()=>{taxRate=taxOf(rate.value);save()}}
 $("sq").oninput=filterSets;
-const tbox=$("tb").closest(".scroll"),slide=$("tslide");
-function fitSlide(){const more=tbox.scrollWidth-tbox.clientWidth;slide.hidden=more<2;slide.max=Math.max(more,0);slide.value=tbox.scrollLeft}
-slide.oninput=()=>{tbox.scrollLeft=+slide.value};
-tbox.onscroll=()=>{slide.value=tbox.scrollLeft};
-const slideWatch=new ResizeObserver(fitSlide);slideWatch.observe(tbox);slideWatch.observe(tbox.querySelector("table"));
+// a copy of the column headings that stays at the top of the screen while the rows scroll under it.
+// (The real headings can't: their box scrolls sideways, which stops them sticking to the page.)
+const tbox=$("tb").closest(".scroll"),dbar=$("dbar");
+function fitBar(){const real=$("th"),w=real.offsetWidth;if(!w)return;
+ dbar.innerHTML=`<table style="width:${w}px"><thead><tr>${[...real.children].map(c=>`<th style="width:${c.getBoundingClientRect().width}px">${c.textContent}</th>`).join("")}</tr></thead></table>`;
+ dbar.style.height=real.offsetHeight+"px";dbar.style.marginBottom=-real.offsetHeight+"px";dbar.scrollLeft=tbox.scrollLeft}
+tbox.onscroll=()=>{dbar.scrollLeft=tbox.scrollLeft};
+const barWatch=new ResizeObserver(fitBar);[tbox,tbox.querySelector("table"),$("th")].forEach(x=>barWatch.observe(x));
 function taxChanged(){taxRow($("ptax"));taxRow($("stax"));msrpFill();draw();fillSets()}
 const KEY="sealed-holdings-v1",SHORT=["BOX","ETB","BNDL"];
 const valid=h=>h&&now[h.c]?.[h.p]!=null&&h.q>0&&h.cost>=0;
