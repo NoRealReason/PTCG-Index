@@ -248,7 +248,11 @@ function show(v,back){
  // each tab or set is a step the phone's Back button can return to
  if(!back&&(history.state?.v!==v||history.state?.set!==set))history.pushState({v,set,prod},"",address())}
 // open the tab and set named in a shared or reloaded link
-function route(){let name="",arg="";try{[name,arg=""]=decodeURIComponent(location.hash.slice(1)).split("/")}catch(e){}
+function route(){
+ // a scanned list arriving from the helper page: shown for checking, nothing is added until the user says so
+ if(location.hash.startsWith("#import/")){let t="";try{t=decodeURIComponent(location.hash.slice(8))}catch(e){}
+  show("port",true);history.replaceState({v:"port",set,prod},"",address());$("lbox").value=t.slice(0,20000);checkList().then(()=>$("lbox").closest(".panel").scrollIntoView());return}
+ let name="",arg="";try{[name,arg=""]=decodeURIComponent(location.hash.slice(1)).split("/")}catch(e){}
  const v=Object.keys(PAGES).find(k=>PAGES[k]===name)||"sets",known=c=>SETS.some(x=>x.c===c);
  if(v==="quote"){const[c,i]=arg.split(".");if(GROUPS[arg]||arg.startsWith("E:")&&ETF[arg.slice(2)])set=arg;else if(known(c)&&S[c+":"+i]){set=c;prod=+i}}
  if(v==="singles"){if(known(arg))set="E:"+arg;else return goTab(v)}
