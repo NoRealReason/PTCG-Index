@@ -88,6 +88,9 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
 #dbar{position:sticky;top:0;z-index:3;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#dbar::-webkit-scrollbar{display:none}
 #th button,#dbar th button{all:unset;cursor:pointer}#th button:focus-visible{outline:2px solid var(--ac)}#v-sets:has(#th button:focus-visible) #dbar{visibility:hidden}
 .helper{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}.helper a{border:1px solid var(--ac);color:var(--ac);border-radius:18px;padding:7px 14px;text-decoration:none;white-space:nowrap}.helper span{flex:1 1 200px}
+#blocks{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}#blocks button{white-space:nowrap;flex:none}@media(min-width:700px){#blocks{flex-wrap:wrap}}
+#tb tr.bh th{text-align:left;background:var(--page);color:var(--ink);font-size:13px;padding:8px 4px}#tb tr.bh{cursor:default}#tb tr.bh th span{position:sticky;left:4px}#v-sets #tb tr.bh th{position:static}
+#tb tr.old{cursor:default}#tb tr.old:hover{background:none}
 #pview{margin:6px 0}
 #lbox{width:100%;box-sizing:border-box;font:inherit;margin:8px 0;padding:8px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit;resize:vertical}
 .lrow{border:1px solid var(--line);border-radius:4px;margin:8px 0;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}.lrow.unsure{border-color:#d97706;border-width:2px}
@@ -123,7 +126,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  </div>
 </section>
 <dialog id="zoom" aria-label="Card picture"><form method="dialog"><button aria-label="Close">✕ Close</button></form><img id="zimg" alt=""></dialog>
-<section id="v-sets" class="panel"><h2>Research</h2><div class="helper"><a href="https://claude.ai/artifact/SDRFtnLHSyxQ5VGQjZcCLt" target="_blank" rel="noopener">Ask about prices ↗</a><span class="m">Opens in Claude. Needs a Claude account and uses your Claude usage.</span></div><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="row tax" id="stax" hidden></div><input id="sq" type="search" autocomplete="off" placeholder="Search sets, e.g. prismatic or mega" aria-label="Search sets"><div id="dbar" aria-hidden="true"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section id="v-sets" class="panel"><h2>Research</h2><div class="helper"><a href="https://claude.ai/artifact/SDRFtnLHSyxQ5VGQjZcCLt" target="_blank" rel="noopener">Ask about prices ↗</a><span class="m">Opens in Claude. Needs a Claude account and uses your Claude usage.</span></div><div class="m" id="tnote"></div><div class="row" id="mode2"></div><div class="row tax" id="stax" hidden></div><div id="blocks" role="group" aria-label="Show one series"></div><input id="sq" type="search" autocomplete="off" placeholder="Search sets, e.g. prismatic or mega" aria-label="Search sets"><div id="dbar" aria-hidden="true"></div><div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div></section>
 <section id="v-port" hidden>
  <div class="panel" id="acct" hidden></div>
  <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="sum"></div></div>
@@ -138,7 +141,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index to compare"></select><span>vs</span><select id="cwith" aria-label="Compare against"></select><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol, name or sector"><ul id="ticks" role="listbox" hidden></ul></span><button id="cgo">Compare</button></form>
  <div class="m" id="chint">Try a sector, such as semiconductors, healthcare or energy.</div><div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
  <div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
-<section id="v-about" class="panel" hidden><h2>Accounts and privacy</h2><p class="m">Signing in is optional. If you do, syncing starts once your email is verified, and your email, display name and holdings are stored with Google's Firebase so they follow you between devices. Other visitors can't see them; the site's owner can, through the Firebase console. Passwords are handled by Firebase and never stored by this site. You can delete your account and holdings on the Portfolio tab.</p><h2>About the data</h2><p class="m">Card images and prices come from TCGplayer through TCGCSV; this is an unofficial fan site. </p><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. The Singles Index follows the combined price of a set's tracked cards (cards that have been worth $3 or more), weighted the same way. MSRP means the usual US release price at stores such as Target, Best Buy and Pokémon Center; you can add your sales tax to it. "Scan a photo" and "Ask about prices" open a separate page on claude.ai, where photos and questions are sent to Claude under your own account. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
+<section id="v-about" class="panel" hidden><h2>Accounts and privacy</h2><p class="m">Signing in is optional. If you do, syncing starts once your email is verified, and your email, display name and holdings are stored with Google's Firebase so they follow you between devices. Other visitors can't see them; the site's owner can, through the Firebase console. Passwords are handled by Firebase and never stored by this site. You can delete your account and holdings on the Portfolio tab.</p><h2>About the data</h2><p class="m">Card images and prices come from TCGplayer through TCGCSV; this is an unofficial fan site. </p><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. Sets from before Scarlet & Violet appear on Research only. Their history starts Dec 31, 2026, because TCGCSV withdrew its past-price archive, so growth columns fill in as days pass. Old sealed products sell rarely, so figures can jump. The MSRP view of a block covers booster boxes only. The Singles Index follows the combined price of a set's tracked cards (cards that have been worth $3 or more), weighted the same way. MSRP means the usual US release price at stores such as Target, Best Buy and Pokémon Center; you can add your sales tax to it. "Scan a photo" and "Ask about prices" open a separate page on claude.ai, where photos and questions are sent to Claude under your own account. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
 </main>
 <script>
 const SNAPSHOTS=[{date:"2026-12-27",p:{"SVI":[300.31,147.23,98.48],"PAL":[476.44,200.78,122.35],"OBF":[375.86,251.08,119.82],"MEW":[null,486.62,182.93],"PAR":[284.75,138.07,101.97],"PAF":[null,421.16,182.58],"TEF":[327.07,137.72,89.01],"TWM":[349.96,109.56,82.91],"SFA":[null,112.56,51.12],"SCR":[299.27,151.84,74.0],"SSP":[306.83,148.9,66.55],"PRE":[null,148.94,99.26],"JTG":[203.36,136.49,45.53],"DRI":[365.39,120.16,70.0],"BLK":[null,171.15,92.2],"WHT":[null,154.55,89.24],"MEG":[299.97,116.91,68.53],"PFL":[339.66,163.02,100.96],"ASC":[null,133.73,95.2],"POR":[175.15,63.0,37.72],"CRI":[172.54,69.63,39.43],"PBL":[185.5,72.99,39.75],"DLR":[181.85,72.68,44.47],"30C":[null,129.13,63.73]}}];
@@ -274,7 +277,7 @@ function chrome(){
  $("nav").innerHTML="";[["Research","sets"],["Sealed Index","quote"],["Singles Index","singles"],["Portfolio","port"],["Compare","cmp"],["About","about"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>goTab(v)));
  $("tape").innerHTML="";for(const g of ["ALL","SV","ME"]){const m=msrp?adj(S["M"+g].at(-1)[1]):null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
   $("tape").lastChild.innerHTML=`<span class="m">${g==="ALL"?"All Modern":g==="SV"?"SV Block":"Mega Block"}</span><strong>${msrp?(m>=0?"+":"")+m.toFixed(1)+"%":S[g].at(-1)[1].toFixed(2)}</strong><span class="m">${msrp?"vs MSRP":"1M "+fp(pct(cut(S[g],"1M")))}</span>`}
- $("tape").hidden=view_==="port"||view_==="cmp"||view_==="singles";if(view_==="cmp")compare();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
+ $("tape").hidden=view_==="port"||view_==="cmp"||view_==="singles"||view_==="about";if(view_==="cmp")compare();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
 }
 function range(){
  const idx=!!GROUPS[set],ser=S[idx?set:set+":"+prod];if(!ser){$("range").innerHTML="";$("stats").innerHTML=`<div><span class="m">MSRP</span><span>$${mp(PROD[prod][1])}</span></div><div><span class="m">vs retail</span><span>${(now[set][prod]/taxed(PROD[prod][1])).toFixed(2)}×</span></div>`;return}
@@ -329,21 +332,44 @@ const oldNote=s=>stale(s)?`<div class="m">last priced ${day(s.at(-1)[0])}</div>`
 const spark=a=>{if(!a)return'<span class="m">not loaded</span>';const v=a.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);return`<svg style="width:90px;height:28px;display:inline-block" viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--${v.at(-1)>=v[0]?"up":"dn"})" stroke-width="2" points="${v.map((y,i)=>(a[i][0]-a[0][0])*86/(a.at(-1)[0]-a[0][0]||1)+2+","+(25-(y-lo)/(hi-lo||1)*22)).join(" ")}"/></svg>`};
 const draw0=draw;draw=function(){draw0();range()};
 const setSeries=c=>S["E:"+c]||S[c+":0"]||S[c+":1"];
+// sets from before Scarlet & Violet: sealed only, shown on Research
+let OLDER=[],block="All";
+const BLOCK_ORDER=["Mega Evolution","Scarlet & Violet","Sword & Shield","Sun & Moon","XY","Black & White","HeartGold & SoulSilver","Platinum","Diamond & Pearl","EX","e-Card","Neo","Gym","Base"];
+function olderSets(d){if(!d?.sets)return[];
+ const times=d.dates.map(k=>Date.parse(k+"T20:00Z"));
+ return Object.entries(d.sets).map(([id,x])=>{const items=Object.values(x.p).filter(p=>!MULTI.test(p[0])),last=[],out=[];let v=100,seen=false;
+  times.forEach((t,k)=>{let was=0,is=0;items.forEach((p,i)=>{const price=p[1][k]??last[i];if(price==null)return;if(last[i]!=null){was+=last[i];is+=price}last[i]=price;seen=true});
+   if(was)v*=is/was;if(seen)out.push([t,v])});
+  const boxes=items.filter(p=>/booster box(\s*[\[(].*)?$/i.test(p[0])).map(p=>p[1].findLast(v=>v!=null)).filter(v=>v!=null);
+  return{c:"o"+id,n:x.n,era:x.era,d:x.d,series:out.length>1?out:null,info:boxes.length?"box from "+usd(Math.min(...boxes)):items.length?items.length+" sealed product"+(items.length===1?"":"s"):"",since:out.length?day(out[0][0]):""}}).sort((a,b)=>a.d<b.d?-1:1)}
+const researchSets=()=>[...SETS.map(x=>({c:x.c,n:x.n,d:x.d,era:x.era==="SV"?"Scarlet & Violet":"Mega Evolution",series:setSeries(x.c),open:true})),...OLDER];
 // Research sorts by any number column; tapping "Set" goes back to release order
 let sortBy=null,sortDir=-1;
 function sortClick(e){const b=e.target.closest("button[data-s]");if(!b)return;const k=b.dataset.s,focused=document.activeElement===b&&$("th").contains(b);
  if(k==="Set")sortBy=null;else if(sortBy===k)sortDir=-sortDir;else{sortBy=k;sortDir=-1}
  table();if(focused)$("th").querySelector(`button[data-s="${k}"]`)?.focus()}
 function table(){
- const all=SETS.map(x=>setSeries(x.c)).filter(Boolean),spans=SPANS.filter(p=>all.some(k=>cut(k,p)));
- const cols=msrp?["Box","ETB","Bundle"].map((l,i)=>[l,x=>now[x.c][i]==null?null:adj(toPct(now[x.c][i],i))]):spans.map(p=>[p,x=>pct(cut(setSeries(x.c),p))]);
+ const every=researchSets(),blocks=BLOCK_ORDER.filter(b=>every.some(x=>x.era===b));
+ // MSRP is only on file from Scarlet & Violet on
+ const usableBlock=b=>!msrp||every.some(x=>x.era===b&&x.open),shown=block!=="All"&&usableBlock(block)?block:"All";
+ $("blocks").innerHTML="";["All",...blocks].forEach(b=>btn($("blocks"),b,b===shown,b!=="All"&&!usableBlock(b),()=>{block=b;table()}));
+ const list=every.filter(x=>(shown==="All"||x.era===shown)&&(!msrp||x.open));
+ const all=every.map(x=>x.series).filter(Boolean),spans=SPANS.filter(p=>all.some(k=>cut(k,p)));
+ const cols=msrp?["Box","ETB","Bundle"].map((l,i)=>[l,x=>now[x.c][i]==null?null:adj(toPct(now[x.c][i],i))]):spans.map(p=>[p,x=>pct(cut(x.series,p))]);
  const head=l=>`<th aria-sort="${l===sortBy?sortDir>0?"ascending":"descending":"none"}"><button data-s="${l}">${l}${l===sortBy?sortDir>0?" ↑":" ↓":""}</button></th>`;
  $("th").innerHTML=head("Set")+(msrp?"":"<th>Trend</th>")+cols.map(c=>head(c[0])).join("");
- const order=[...SETS].sort((a,b)=>has(b.c)-has(a.c)),by=cols.find(c=>c[0]===sortBy);
+ const by=cols.find(c=>c[0]===sortBy),order=[...list].sort((a,b)=>by?0:blocks.indexOf(a.era)-blocks.indexOf(b.era)||!a.series-!b.series);
  if(by)order.sort((a,b)=>{const x=by[1](a),y=by[1](b);return x==null?(y==null?0:1):y==null?-1:(x-y)*sortDir});
- $("tnote").textContent=msrp?"Latest price compared with MSRP"+(taxOn&&taxRate?" plus "+taxRate+"% sales tax":"")+", as of "+asOf+". +100% means double what you'd pay at retail.":"Tap a set for its products, or a column heading to sort. The trend line covers each set's full history. It and the growth columns follow "+(SEALED?"all of its sealed products.":"the booster box, or the Elite Trainer Box for sets without one.");
+ $("tnote").textContent=msrp?"Latest price compared with MSRP"+(taxOn&&taxRate?" plus "+taxRate+"% sales tax":"")+", as of "+asOf+". +100% means double what you'd pay at retail.":"Tap a Scarlet & Violet or Mega Evolution set for its products, or a column heading to sort. The trend line covers each set's full history. It and the growth columns follow "+(SEALED?"all of its sealed products.":"the booster box, or the Elite Trainer Box for sets without one.");
  $("stax").hidden=!msrp;
- $("tb").innerHTML=order.map(s=>{if(msrp)return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td>`+now[s.c].slice(0,3).map((v,i)=>`<td>${v==null?"—":fp(adj(toPct(v,i)))}</td>`).join("")+"</tr>";const k=setSeries(s.c);return`<tr tabindex="0" data-c="${s.c}"><td>${s.n}<div class="m">${s.era}</div></td><td>${k?spark(k):'<span class="m">—</span>'}</td>${spans.map(p=>`<td>${fp(pct(cut(k,p)))}</td>`).join("")}</tr>`}).join("");
+ const width=$("th").children.length;let last="";
+ $("tb").innerHTML=order.map(x=>{
+  // block headings, unless sorting mixes the blocks together
+  const title=!by&&shown==="All"&&x.era!==last?`<tr class="bh"><th colspan="${width}"><span>${last=x.era}</span></th></tr>`:"";
+  const words=esc(x.n+" "+x.era+" "+x.c+(x.era==="Scarlet & Violet"?" SV":x.era==="Mega Evolution"?" ME":""));
+  const name=`<td>${esc(x.n)}<div class="m">${by?x.era+" · ":""}${x.d.slice(0,4)}${x.info?" · "+x.info:""}</div></td>`;
+  const cells=msrp?cols.map(c=>`<td>${fp(c[1](x))}</td>`).join(""):`<td>${x.series?spark(x.series):`<span class="m">${x.since?"since "+x.since:"no prices"}</span>`}</td>`+cols.map(c=>`<td>${fp(c[1](x))}</td>`).join("");
+  return title+`<tr class="set${x.open?"":" old"}" data-q="${words}" data-b="${x.era}"${x.open?` tabindex="0" data-c="${x.c}"`:""}>${name}${cells}</tr>`}).join("");
  filterSets();
  $("tb").querySelectorAll("tr[data-c]").forEach(t=>t.onclick=t.onkeydown=e=>{if(e.key&&e.key!=="Enter")return;open_(t.dataset.c);
  // keyboard users land on the set's heading instead of losing their place
@@ -351,8 +377,9 @@ function table(){
 }
 // narrow the table to sets whose name, short code or era match what is typed
 function filterSets(){const want=$("sq").value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);let shown=0;
- $("tb").querySelectorAll("tr[data-c]").forEach(tr=>{const s=SETS.find(x=>x.c===tr.dataset.c),have=(s.n+" "+s.c+" "+(s.era==="SV"?"SV Scarlet Violet":"ME Mega Evolution")).toLowerCase().split(/[^a-z0-9]+/);
+ $("tb").querySelectorAll("tr.set").forEach(tr=>{const have=tr.dataset.q.toLowerCase().split(/[^a-z0-9]+/);
   tr.hidden=!want.every(t=>have.some(w=>w.startsWith(t)));if(!tr.hidden)shown++});
+ $("tb").querySelectorAll("tr.bh").forEach(h=>{const b=h.textContent;h.hidden=![...$("tb").querySelectorAll("tr.set")].some(r=>r.dataset.b===b&&!r.hidden)});
  $("tb").querySelector(".none")?.remove();
  if(!shown)$("tb").insertAdjacentHTML("beforeend",`<tr class="none"><td colspan="${$("th").children.length}" class="m">No matching set</td></tr>`);
  fitBar()}
@@ -1070,5 +1097,6 @@ Promise.all([read("history.json"),read("prices.json"),get("sealed.json")]).then(
  // international versions and half boxes are left out everywhere; with them gone, "Retail Version" says nothing
  if(all)for(const[id,p]of Object.entries(all.products)){if(/international|half booster box/i.test(p[1]))delete all.products[id];else p[1]=p[1].replace(/ \(Retail Version\)/i,"")}
  if(all&&(old||daily))buildEtf(all);
- mine=load();prods();dataDone();port();ready(!!(old&&all));if(location.hash)route()}).catch(e=>{console.error(e);dataDone();ready(false)});
+ mine=load();prods();dataDone();port();ready(!!(old&&all));if(location.hash)route();
+ get("older.json").then(d=>{OLDER=olderSets(d);if(OLDER.length)table()})}).catch(e=>{console.error(e);dataDone();ready(false)});
 </script></body></html>

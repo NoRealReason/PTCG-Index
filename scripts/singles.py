@@ -110,6 +110,9 @@ def history(sets):
             if error.code == 429:
                 print("Still rate limited; the next run will pick up from here.")
                 break
+            if error.code == 403:
+                print(f"The price archive is not being served ({error}); leaving history as it is.")
+                break
             print(f"{day}: skipped ({error})")
         except Exception as error:
             print(f"{day}: skipped ({error})")

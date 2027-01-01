@@ -1,11 +1,10 @@
 """Sealed prices for sets released before Scarlet & Violet, saved to data/older.json (Research tab only).
 
-Today's prices come from TCGCSV; days not saved yet come from its daily archives, once each.
+History builds up one day at a time: TCGCSV withdrew its price archive on 2026-12-31.
 """
-import json, pathlib, re, subprocess, tempfile, time, urllib.error, urllib.request
+import json, pathlib, re
 
-from backfill import wanted
-from update import BASE, get, is_sealed
+from update import get, is_sealed
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "older.json"
 SKIP = re.compile(r"international|half booster box", re.I)
@@ -101,27 +100,10 @@ def record(sets, day, prices):
                 history[day] = prices[gid][i]
 
 
-def read_archive(day, gids):
-    with tempfile.TemporaryDirectory() as tmp:
-        archive = pathlib.Path(tmp) / "day.7z"
-        req = urllib.request.Request(f"{BASE}archive/tcgplayer/prices-{day}.ppmd.7z",
-                                     headers={"User-Agent": "PTCG-Index/1.0"})
-        with urllib.request.urlopen(req, timeout=120) as res:
-            archive.write_bytes(res.read())
-        paths = [f"{day}/3/{gid}/prices" for gid in gids]
-        subprocess.run(["7z", "x", "-y", f"-o{tmp}", str(archive), *paths], check=True, stdout=subprocess.DEVNULL)
-        out = {}
-        for gid in gids:
-            path = pathlib.Path(tmp) / str(day) / "3" / gid / "prices"
-            out[gid] = market(json.loads(path.read_text())["results"]) if path.exists() else {}
-        return out
-
-
 def main():
     dates, saved = load()
     found = find_groups()
     sets = {gid: {**info, "p": saved.get(gid, {}).get("p", {})} for gid, info in found.items()}
-    added = {gid for gid in sets if gid not in saved}
     today = get("last-updated.txt").strip()[:10]
     prices = {}
     for gid, s in sets.items():
@@ -138,33 +120,6 @@ def main():
         print(f"{s['n']}: {len(s['p'])} sealed products")
     record(sets, today, prices)
     dates.add(today)
-    # a set seen for the first time needs every past day read again
-    missing = [d for d in wanted() if str(d) not in dates or (added and saved)]
-    print(f"{len(missing)} days of older history to load", flush=True)
-    waits = 0
-    while missing:
-        day = missing[0]
-        try:
-            old = read_archive(day, list(sets))
-        except urllib.error.HTTPError as error:
-            if error.code == 429 and waits < 8:
-                waits += 1
-                print(f"{day}: rate limited, waiting 11 minutes", flush=True)
-                time.sleep(660)
-                continue
-            if error.code == 429:
-                print("Still rate limited; the next run will pick up from here.")
-                break
-            print(f"{day}: skipped ({error})")
-        except Exception as error:
-            print(f"{day}: skipped ({error})")
-        else:
-            record(sets, str(day), old)
-            dates.add(str(day))
-            save(dates, sets)
-            print(f"{day}: loaded", flush=True)
-        missing.pop(0)
-        time.sleep(5)
     save(dates, sets)
 
 
