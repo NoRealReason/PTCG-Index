@@ -202,7 +202,7 @@ const S={};for(const k in HIST)S[k]=pts(HIST[k]);
 // chain-linked: each month moves by the average % change of the booster boxes priced in both months
 const GROUPS={ALL:["All Modern",["SSP","DRI","MEG","POR","PBL"]],SV:["Scarlet & Violet Block",["SSP","DRI"]],ME:["Mega Evolution Block",["MEG","POR","PBL"]]};
 for(const g in GROUPS){let v=100;S[g]=DATES.map((t,i)=>{if(i){const r=GROUPS[g][1].map(c=>HIST[c+":0"]).filter(h=>h[i]!=null&&h[i-1]!=null).map(h=>h[i]/h[i-1]-1);v*=1+r.reduce((x,y)=>x+y,0)/r.length}return[t,v]})}
-const SPANS=["1D","5D","1M","6M","YTD","1Y","Max"],BACK={"1M":1,"6M":6};
+const SPANS=["1D","5D","1M","6M","1Y","YTD","Max"],BACK={"1M":1,"6M":6};
 const SPAN_DAYS={"1D":[1,.5],"5D":[5,1.5],"1M":[31,6],"6M":[183,16],"1Y":[365,16],"5Y":[1826,30]};
 function cut(s,sp){if(!s||s.length<2)return null;
  if(sp==="Max")return s;
@@ -425,7 +425,7 @@ async function syncWatch(){const uid=user.uid,local=guestWatch();
  try{const l=await writeWatch(a=>[...new Set([...a,...local])]);if(user?.uid!==uid)return;watch=l;watchLocal=false;localStorage.removeItem(WKEY)}
  catch(e){console.error(e);watchLocal=true;watch=local}
  paintWatch()}
-const WSPANS=["1D","5D","1M","6M","YTD","Max"];
+const WSPANS=["1D","5D","1M","6M","1Y","YTD","Max"];
 function watchPage(){
  const sets=watch.filter(k=>!k.includes(":")),items=watch.filter(k=>k.includes(":")).map(w=>{const[c,k]=w.split(":");return{w,c,k:/^\d$/.test(k)?+k:k}});
  const head=first=>`<thead><tr><th>${first}</th><th>Price</th>${WSPANS.map(p=>`<th>${p}</th>`).join("")}<th></th></tr></thead>`;
