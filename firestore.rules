@@ -1,16 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // each signed-in person can reach only their own portfolio
+    // each signed-in person can reach only their own portfolio and watchlist
     match /users/{uid} {
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow get: if request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true
-        && request.resource.data.keys().hasOnly(['holdings', 'updated'])
+        && request.resource.data.keys().hasOnly(['holdings', 'watch', 'updated'])
         && request.resource.data.holdings is list
-        && request.resource.data.holdings.size() <= 500;
+        && request.resource.data.holdings.size() <= 500
+        && (!('watch' in request.resource.data)
+          || (request.resource.data.watch is list && request.resource.data.watch.size() <= 500));
     }
   }
 }

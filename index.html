@@ -57,8 +57,8 @@ th{background:var(--page);font-size:12px;color:var(--mut)}.scroll{overflow-x:aut
 #espans,#tspans,#mspans{flex-wrap:wrap;margin:8px 0}#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#sum strong{display:block;font-size:22px}
 #add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#add label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
 #add input,#add select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}#find{position:relative;max-width:520px;margin-bottom:10px}#q{font:inherit;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}
-#hits{position:absolute;z-index:5;left:0;right:0;margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
-#hits li{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line)}#hits li[aria-selected=true],#hits li:hover{background:var(--page)}
+#hits,#whits{position:absolute;z-index:5;left:0;right:0;margin:2px 0 0;padding:0;list-style:none;max-height:320px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0004}
+#hits li,#whits li{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line)}#hits li[aria-selected=true],#hits li:hover,#whits li[aria-selected=true],#whits li:hover{background:var(--page)}
 #add input{width:110px}#add select{max-width:min(100%,320px)}#add label{min-width:0;max-width:100%}#pos .sym{white-space:normal;text-align:left;max-width:220px}
 #pos{white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}#pos th,#pos td{text-align:right;padding:8px 10px}
 #pos th:first-child,#pos td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}#pos tbody tr{cursor:default}#pos tbody td:first-child{white-space:normal;min-width:150px}
@@ -98,7 +98,13 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
 #v-sets td,#v-sets th{white-space:nowrap;padding-left:10px}
 #v-sets td:first-child,#v-sets th:first-child{position:sticky;left:0;z-index:1;background:var(--panel);white-space:normal;min-width:104px;padding-left:4px}
 #v-sets th:first-child{background:var(--page)}
-@media(max-width:480px){nav{display:grid;grid-template-columns:repeat(3,1fr)}}</style></head><body><div id="pop" hidden><div class="ph" hidden><h2 id="ptitle"></h2><span id="plink"></span></div><div class="m" id="psub"></div><div id="pprice"></div><div id="pdelta"></div><div class="row" id="pview" role="group" aria-label="Graph shows"></div><div class="row" id="pspans"></div><div id="pchart"></div></div><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
+.find{position:relative;max-width:520px;margin-bottom:8px}#wq{font:inherit;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit}
+.wb{flex:none;width:26px;height:26px;padding:0;border-radius:50%;line-height:1;margin-right:6px;vertical-align:middle}.wb.wide{width:auto;height:auto;border-radius:18px;padding:5px 12px;margin:6px 0}.wb.x{margin:0}
+.wn{display:flex;align-items:center}#v-sets td:first-child{min-width:132px}
+#v-watch td,#v-watch th{white-space:nowrap;padding-left:10px}#v-watch td:first-child,#v-watch th:first-child{position:sticky;left:0;z-index:1;background:var(--panel);white-space:normal;min-width:130px;padding-left:4px}#v-watch th:first-child{background:var(--page)}#v-watch .xrow td{position:static;padding-left:4px}
+#v-watch .pname{border:0;background:none;padding:0;border-radius:0;text-align:left;color:inherit;font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:10px;color:var(--mut);font-size:12px}footer summary{cursor:pointer}footer h2{font-size:13px;color:var(--ink);margin:12px 0 4px}
+@media(max-width:480px){nav{display:grid;grid-template-columns:repeat(3,1fr)}}</style></head><body><div id="pop" hidden><div class="ph" hidden><h2 id="ptitle"></h2><span id="plink"></span></div><div class="m" id="psub"></div><div id="pprice"></div><div id="pw"></div><div id="pdelta"></div><div class="row" id="pview" role="group" aria-label="Graph shows"></div><div class="row" id="pspans"></div><div id="pchart"></div></div><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
 <main class="loading">
 <p id="status" class="m" role="status">Loading prices…</p>
 <div id="tape"></div>
@@ -106,7 +112,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <div class="panel"><div class="row" style="margin:0"><select id="set" aria-label="Look up a set"></select><span id="prods" class="row" style="margin:0"></span></div>
  <div class="row" id="mode" role="group" aria-label="Growth measured against" style="margin-bottom:0"></div><div id="groups" hidden></div></div>
  <div class="cols">
-  <div class="panel"><h1 id="name"></h1><div class="m" id="sub"></div>
+  <div class="panel"><h1 id="name"></h1><div id="qw"></div><div class="m" id="sub"></div>
    <div><span id="price"></span> <span class="m" id="unit">USD</span></div><div id="delta"></div>
    <div class="row" id="spans"></div><div id="chart"></div><div id="note" class="m"></div></div>
   <div class="side"><aside class="panel"><h2>Key statistics</h2><div id="stats"></div><div id="range"></div></aside>
@@ -118,7 +124,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <div class="panel"><div class="row" style="margin:0"><button type="button" id="sback">← Sealed</button><select id="sset" aria-label="Look up a set's singles"></select></div></div>
  <p class="panel m" id="sempty"></p>
  <div id="sbody">
-  <div class="cols"><div class="panel"><h1 id="sname"></h1><div class="m" id="ssub"></div><div><span id="sprice"></span> <span class="m">points</span></div><div id="sdelta"></div><div class="row" id="sspans"></div><div id="schart"></div></div>
+  <div class="cols"><div class="panel"><h1 id="sname"></h1><div id="sw"></div><div class="m" id="ssub"></div><div><span id="sprice"></span> <span class="m">points</span></div><div id="sdelta"></div><div class="row" id="sspans"></div><div id="schart"></div></div>
    <aside class="panel"><h2>Key statistics</h2><div id="sstats"></div></aside></div>
   <div class="panel"><h2>Top cards</h2><div class="m">Priciest singles by TCGplayer market price, with 1M change. Tap a card for its graph and a larger picture.</div><div id="rkey"></div><div id="cards"></div></div>
   <div class="panel" id="movers"></div>
@@ -137,11 +143,16 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
   <div class="row"><button type="button" id="lexport">Show my list</button><button type="button" id="lcopy">Copy</button><button type="button" id="lcheck">Check list to import</button></div>
   <div id="lreview"></div><div class="m" id="lmsg" role="status"></div></div>
 </section>
+<section id="v-watch" hidden>
+ <div class="panel"><h2>Watchlist</h2><div class="find"><input id="wq" type="search" role="combobox" aria-expanded="false" aria-controls="whits" aria-autocomplete="list" autocomplete="off" placeholder="Add a set, product or card" aria-label="Add a set, product or card"><ul id="whits" role="listbox" hidden></ul></div><div class="m" id="wnote" role="status"></div></div>
+ <div id="wl"></div>
+</section>
 <section id="v-cmp" class="panel" hidden><h2>Compare</h2>
  <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index to compare"></select><span>vs</span><select id="cwith" aria-label="Compare against"></select><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol, name or sector"><ul id="ticks" role="listbox" hidden></ul></span><button id="cgo">Compare</button></form>
  <div class="m" id="chint">Try a sector, such as semiconductors, healthcare or energy.</div><div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
  <div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
-<section id="v-about" class="panel" hidden><h2>Accounts and privacy</h2><p class="m">Signing in is optional. If you do, syncing starts once your email is verified, and your email, display name and holdings are stored with Google's Firebase so they follow you between devices. Other visitors can't see them; the site's owner can, through the Firebase console. Passwords are handled by Firebase and never stored by this site. You can delete your account and holdings on the Portfolio tab.</p><h2>About the data</h2><p class="m">Card images and prices come from TCGplayer through TCGCSV; this is an unofficial fan site. </p><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. The Singles Index follows the combined price of a set's tracked cards (cards that have been worth $3 or more), weighted the same way. MSRP means the usual US release price at stores such as Target, Best Buy and Pokémon Center; you can add your sales tax to it. "Scan a photo" and "Ask about prices" open a separate page on claude.ai, where photos and questions are sent to Claude under your own account. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key. Not financial advice.</p></section>
+
+<footer id="about"><p>Unofficial fan site, not affiliated with Nintendo, The Pokémon Company or TCGplayer. Prices are estimates and this is not financial advice.</p><details><summary>About the data, accounts and privacy</summary><h2>Accounts and privacy</h2><p class="m">Signing in is optional. If you do, syncing starts once your email is verified, and your email, display name, holdings and watchlist are stored with Google's Firebase so they follow you between devices. Other visitors can't see them; the site's owner can, through the Firebase console. Passwords are handled by Firebase and never stored by this site. You can delete your account and saved data on the Portfolio tab.</p><h2>About the data</h2><p class="m">Card images and prices come from TCGplayer through TCGCSV; this is an unofficial fan site. </p><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. The Singles Index follows the combined price of a set's tracked cards (cards that have been worth $3 or more), weighted the same way. MSRP means the usual US release price at stores such as Target, Best Buy and Pokémon Center; you can add your sales tax to it. "Scan a photo" and "Ask about prices" open a separate page on claude.ai, where photos and questions are sent to Claude under your own account. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key.</p></details></footer>
 </main>
 <script>
 const SNAPSHOTS=[{date:"2026-12-27",p:{"SVI":[300.31,147.23,98.48],"PAL":[476.44,200.78,122.35],"OBF":[375.86,251.08,119.82],"MEW":[null,486.62,182.93],"PAR":[284.75,138.07,101.97],"PAF":[null,421.16,182.58],"TEF":[327.07,137.72,89.01],"TWM":[349.96,109.56,82.91],"SFA":[null,112.56,51.12],"SCR":[299.27,151.84,74.0],"SSP":[306.83,148.9,66.55],"PRE":[null,148.94,99.26],"JTG":[203.36,136.49,45.53],"DRI":[365.39,120.16,70.0],"BLK":[null,171.15,92.2],"WHT":[null,154.55,89.24],"MEG":[299.97,116.91,68.53],"PFL":[339.66,163.02,100.96],"ASC":[null,133.73,95.2],"POR":[175.15,63.0,37.72],"CRI":[172.54,69.63,39.43],"PBL":[185.5,72.99,39.75],"DLR":[181.85,72.68,44.47],"30C":[null,129.13,63.73]}}];
@@ -232,6 +243,7 @@ function draw(){
  else $("delta").innerHTML=`<span class="m">Current price, ${asOf}</span>`;
  if(msrp){const now_=view?view.at(-1)[1]:adj(toPct(cur,prod));$("delta").innerHTML=`${fp(now_)} <span class="m">${idx?"average box premium over MSRP":"vs MSRP of $"+mp(PROD[prod][1])+(taxOn&&taxRate?" with tax":"")}</span>`+(a?` <span class="m">· ${(a.at(-1)[1]-a[0][1]>=0?"up ":"down ")+Math.abs(a.at(-1)[1]-a[0][1]).toFixed(1)} points ${span}</span>`:"")}
  $("spans").innerHTML="";SPANS.forEach(p=>btn($("spans"),p,p===span&&!!a,!cut(view,p),()=>{span=p;draw()}));
+ const ws=etf?set.slice(2):idx?null:set;$("qw").innerHTML=ws?star(ws,SETS.find(x=>x.c===ws).n,"set"):"";
  chart(a,idx);holdings();if(view_==="quote")singlesLink();if(view_==="singles")singles();
  $("note").textContent=ser?(full?"TCGplayer market prices: month-ends, then daily from late Nov 2026.":"Month-end points during 2026"+(live?", then daily TCGplayer market prices":"")+".")+" Greyed-out time spans don't have enough history yet."+(idx&&!SEALED?" Covers only the sets named above; later releases join once they are out.":""):"";
  $("stats").innerHTML=ser?["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${(idx?"":"$")+f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join(""):"";
@@ -241,14 +253,14 @@ function draw(){
 }
 
 let view_="sets";
-const PAGES={sets:"research",quote:"sealed",singles:"singles",port:"portfolio",cmp:"compare",about:"about"};
+const PAGES={sets:"research",quote:"sealed",singles:"singles",watch:"watchlist",port:"portfolio",cmp:"compare"};
 function address(){const v=view_,arg=v==="quote"?(GROUPS[set]||set.startsWith("E:")?set:set+"."+prod):v==="singles"?cardCode():"";
  return v==="sets"?location.pathname+location.search:"#"+PAGES[v]+(arg?"/"+arg:"")}
 history.scrollRestoration="manual";
 function show(v,back){
  // remember where this page was scrolled before leaving it
  if(!back&&history.state)history.replaceState({...history.state,y:scrollY,x:view_==="sets"?$("tb").closest(".scroll").scrollLeft:0},"");
- view_=v;if(v!=="singles"&&item&&["cards","movers","comp"].includes(item.where))closeItem();if(v==="port")loadCards($("aset").value);for(const k of ["quote","singles","port","cmp","sets","about"])$("v-"+k).hidden=k!==v;draw();
+ view_=v;if(v!=="watch"&&item?.where==="watch")closeItem();if(v!=="singles"&&item&&["cards","movers","comp"].includes(item.where))closeItem();if(v==="port")loadCards($("aset").value);for(const k of ["quote","singles","watch","port","cmp","sets"])$("v-"+k).hidden=k!==v;draw();
  // each tab or set is a step the phone's Back button can return to
  if(!back&&(history.state?.v!==v||history.state?.set!==set))history.pushState({v,set,prod},"",address())}
 // open the tab and set named in a shared or reloaded link
@@ -257,6 +269,7 @@ function route(){
  if(location.hash.startsWith("#import/")){let t="";try{t=decodeURIComponent(location.hash.slice(8))}catch(e){}
   show("port",true);history.replaceState({v:"port",set,prod},"",address());$("lbox").value=t.slice(0,20000);checkList().then(()=>$("lbox").closest(".panel").scrollIntoView());return}
  let name="",arg="";try{[name,arg=""]=decodeURIComponent(location.hash.slice(1)).split("/")}catch(e){}
+ if(name==="about"){const f=$("about");f.querySelector("details").open=true;f.scrollIntoView();return}
  const v=Object.keys(PAGES).find(k=>PAGES[k]===name)||"sets",known=c=>SETS.some(x=>x.c===c);
  if(v==="quote"){const[c,i]=arg.split(".");if(GROUPS[arg]||arg.startsWith("E:")&&ETF[arg.slice(2)])set=arg;else if(known(c)&&S[c+":"+i]){set=c;prod=+i}}
  if(v==="singles"){if(known(arg))set="E:"+arg;else return goTab(v)}
@@ -274,10 +287,10 @@ function goTab(v){
  if(v==="singles"&&!cardCode()){const have=SETS.filter(x=>S["E:"+x.c]);set="E:"+[...(have.length?have:SETS)].sort((a,b)=>a.d<b.d?1:-1)[0].c}
  show(v)}
 function chrome(){
- $("nav").innerHTML="";[["Research","sets"],["Sealed Index","quote"],["Singles Index","singles"],["Portfolio","port"],["Compare","cmp"],["About","about"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>goTab(v)));
+ $("nav").innerHTML="";[["Research","sets"],["Sealed Index","quote"],["Singles Index","singles"],["Watchlist","watch"],["Portfolio","port"],["Compare","cmp"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>goTab(v)));
  $("tape").innerHTML="";for(const g of ["ALL","SV","ME"]){const m=msrp?adj(S["M"+g].at(-1)[1]):null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
   $("tape").lastChild.innerHTML=`<span class="m">${g==="ALL"?"All Modern":g==="SV"?"SV Block":"Mega Block"}</span><strong>${msrp?(m>=0?"+":"")+m.toFixed(1)+"%":S[g].at(-1)[1].toFixed(2)}</strong><span class="m">${msrp?"vs MSRP":"1M "+fp(pct(cut(S[g],"1M")))}</span>`}
- $("tape").hidden=view_==="port"||view_==="cmp"||view_==="singles"||view_==="about";if(view_==="cmp")compare();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
+ $("tape").hidden=view_==="port"||view_==="cmp"||view_==="singles"||view_==="watch";if(view_==="cmp")compare();if(view_==="watch")watchPage();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
 }
 function range(){
  const idx=!!GROUPS[set],ser=S[idx?set:set+":"+prod];if(!ser){$("range").innerHTML="";$("stats").innerHTML=`<div><span class="m">MSRP</span><span>$${mp(PROD[prod][1])}</span></div><div><span class="m">vs retail</span><span>${(now[set][prod]/taxed(PROD[prod][1])).toFixed(2)}×</span></div>`;return}
@@ -369,11 +382,11 @@ function table(){
   // block headings, unless sorting mixes the blocks together
   const title=!by&&shown==="All"&&x.era!==last?`<tr class="bh"><th colspan="${width}"><span>${last=x.era}</span></th></tr>`:"";
   const words=esc(x.n+" "+x.era+" "+x.c+(x.era==="Scarlet & Violet"?" SV":x.era==="Mega Evolution"?" ME":""));
-  const name=`<td>${esc(x.n)}<div class="m">${by?x.era+" · ":""}${x.d.slice(0,4)}${x.info?" · "+x.info:""}</div></td>`;
+  const name=`<td><div class="wn">${x.open?star(x.c,x.n):""}<div>${esc(x.n)}<div class="m">${by?x.era+" · ":""}${x.d.slice(0,4)}${x.info?" · "+x.info:""}</div></div></div></td>`;
   const cells=msrp?cols.map(c=>`<td>${fp(c[1](x))}</td>`).join(""):`<td>${x.series?spark(x.series):`<span class="m">${x.since?"since "+x.since:"no prices"}</span>`}</td>`+cols.map(c=>`<td>${fp(c[1](x))}</td>`).join("");
   return title+`<tr class="set${x.open?"":" old"}" data-q="${words}" data-b="${x.era}"${x.open?` tabindex="0" data-c="${x.c}"`:""}>${name}${cells}</tr>`}).join("");
  filterSets();
- $("tb").querySelectorAll("tr[data-c]").forEach(t=>t.onclick=t.onkeydown=e=>{if(e.key&&e.key!=="Enter")return;open_(t.dataset.c);
+ $("tb").querySelectorAll("tr[data-c]").forEach(t=>t.onclick=t.onkeydown=e=>{if(e.target.closest("[data-w]")||e.key&&e.key!=="Enter")return;open_(t.dataset.c);
  // keyboard users land on the set's heading instead of losing their place
  if(e.key){const n=$("name");n.tabIndex=-1;n.focus({preventScroll:true})}});
 }
@@ -385,6 +398,67 @@ function filterSets(){const want=$("sq").value.toLowerCase().split(/[^a-z0-9]+/)
  $("tb").querySelector(".none")?.remove();
  if(!shown)$("tb").insertAdjacentHTML("beforeend",`<tr class="none"><td colspan="${$("th").children.length}" class="m">No matching set</td></tr>`);
  fitBar()}
+// ---- watchlist: sets ("PRE"), products and cards ("PRE:i123", "PRE:s456") ----
+const WKEY="watch-v1";
+const watchable=k=>typeof k==="string"&&/^\w+(:([0-2]|[is]\d+))?$/.test(k)&&SETS.some(x=>x.c===k.split(":")[0]);
+let watch=[],watchLocal=false;
+const guestWatch=()=>{try{const l=JSON.parse(localStorage.getItem(WKEY));return Array.isArray(l)?l.filter(watchable):[]}catch(e){return watch}};
+const keepWatch=()=>{try{localStorage.setItem(WKEY,JSON.stringify(watch))}catch(e){}};
+watch=guestWatch();
+function star(k,name,kind){const on=watch.includes(k);
+ return`<button type="button" class="wb${kind?" wide":""}" data-w="${k}" data-n="${esc(name)}"${kind?` data-kind="${kind}"`:""} aria-pressed="${on}" aria-label="${on?"Remove "+esc(name)+" from":"Add "+esc(name)+" to"} watchlist" title="${on?"On your watchlist":"Add to watchlist"}">${starText(on,kind)}</button>`}
+const starText=(on,kind)=>kind?(on?"✓ Watching "+kind:"+ Watch "+kind):on?"✓":"+";
+function paintWatch(){document.querySelectorAll("[data-w]:not(.x)").forEach(b=>{const on=watch.includes(b.dataset.w);b.setAttribute("aria-pressed",on);b.textContent=starText(on,b.dataset.kind);b.title=on?"On your watchlist":"Add to watchlist";b.setAttribute("aria-label",(on?"Remove "+b.dataset.n+" from":"Add "+b.dataset.n+" to")+" watchlist")});
+ if(view_==="watch")watchPage()}
+// in an account the change is applied to the newest saved copy
+async function writeWatch(change){const ref=fb.doc(db,"users",user.uid);
+ return fb.runTransaction(db,async t=>{const d=(await t.get(ref)).data()||{},l=change((d.watch||[]).filter(watchable)).slice(-500);t.set(ref,{holdings:d.holdings||[],watch:l,updated:Date.now()},{merge:true});return l})}
+function toggleWatch(k){const add=!watch.includes(k),change=l=>add?[...l.filter(x=>x!==k),k]:l.filter(x=>x!==k);
+ if(!add&&item?.where==="watch")closeItem();
+ watch=change(watch).slice(-500);paintWatch();
+ if(!synced()||watchLocal)return keepWatch();
+ writeWatch(change).catch(e=>{console.error(e);watchLocal=true;keepWatch();paintWatch()})}
+addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b)toggleWatch(b.dataset.w)});
+// browser-saved entries move into the account; if that fails they stay here
+async function syncWatch(){const uid=user.uid,local=guestWatch();
+ try{const l=await writeWatch(a=>[...new Set([...a,...local])]);if(user?.uid!==uid)return;watch=l;watchLocal=false;localStorage.removeItem(WKEY)}
+ catch(e){console.error(e);watchLocal=true;watch=local}
+ paintWatch()}
+const WSPANS=["1D","5D","1M","6M","YTD","Max"];
+function watchPage(){
+ const sets=watch.filter(k=>!k.includes(":")),items=watch.filter(k=>k.includes(":")).map(w=>{const[c,k]=w.split(":");return{w,c,k:/^\d$/.test(k)?+k:k}});
+ const head=first=>`<thead><tr><th>${first}</th><th>Price</th>${WSPANS.map(p=>`<th>${p}</th>`).join("")}<th></th></tr></thead>`;
+ const moves=ser=>WSPANS.map(p=>`<td>${fp(ser&&!stale(ser)?pct(cut(ser,p)):null)}</td>`).join("");
+ const drop=(w,n)=>`<td><button type="button" class="wb x" data-w="${w}" aria-label="Remove ${esc(n)} from watchlist">✕</button></td>`;
+ const table=(title,first,rows,note)=>`<div class="panel"><h2>${title}</h2>${note?`<div class="m">${note}</div>`:""}<div class="scroll"><table>${head(first)}<tbody>${rows}</tbody></table></div></div>`;
+ let html="";
+ if(sets.length)html+=table("Sets","Set",sets.map(c=>{const n=setName(c),ser=setSeries(c);
+  return`<tr data-set="${c}"><td><button class="pname" type="button">${esc(n)}</button></td><td>${ETF[c]?usd(ETF[c].total):"—"}</td>${moves(ser)}${drop(c,n)}</tr>`}).join(""),"Price is the cost of one of each sealed product. Tap a set to open it.");
+ if(items.length){
+  items.filter(x=>/^s/.test(x.k)).forEach(x=>loadCards(x.c));
+  html+=table("Products and cards","Item",items.map(x=>{const card=/^s/.test(x.k)?CARDS[x.c]?.by?.[x.k]:null,v=now[x.c]?.[x.k],n=typeof x.k==="number"?PROD[x.k][0]:itemName(x.c,x.k),ser=S[x.c+":"+x.k];
+   if(!n||v==null)return`<tr><td><span class="m">${CARDS[x.c]?.state==="loading"?"Loading…":"Price not available"} · ${esc(setName(x.c))}</span></td><td>—</td>${moves(null)}${drop(x.w,"this item")}</tr>`;
+   return`<tr><td>${card?badge(card.rarity)+" ":""}<button class="pname" type="button" aria-expanded="false" data-key="${x.c}:${x.k}">${esc(n)}</button><div class="m">${esc(setName(x.c))}</div></td><td>${usd(v)}${oldNote(ser)}</td>${moves(ser)}${drop(x.w,n)}</tr>`}).join(""),"Tap a name for its graph.")}
+ $("wl").innerHTML=html||'<div class="panel m">Nothing here yet. Search above, or tap + next to a set or card anywhere on the site.</div>';
+ $("wnote").textContent=synced()&&!watchLocal?"Your watchlist is saved to your account.":synced()?"Your account couldn't save the watchlist, so it is saved only in this browser.":"Your watchlist is saved only in this browser. Sign in on the Portfolio tab to keep it across devices.";
+ placeItem("watch")}
+$("wl").onclick=e=>{if(e.target.closest("[data-w],#pop"))return;const set_=e.target.closest("tr[data-set]"),b=e.target.closest("[data-key]");
+ if(set_)open_(set_.dataset.set);else if(b){const[c,k]=b.dataset.key.split(":");toggleItem("watch",c,/^\d$/.test(k)?+k:k)}};
+let wfound=[],wat=0;
+function findWatch(){const q=$("wq").value,want=words(q);
+ const sets=want.length?SETS.filter(s=>{const have=[...words(s.n),s.c.toLowerCase()];return want.every(t=>have.some(w=>w.startsWith(t)))}).slice(0,4).map(s=>({w:s.c,n:s.n,sub:"Set"})):[];
+ wfound=[...sets,...search(q).map(h=>({w:h.c+":"+h.k,n:h.n,r:h.r,sub:h.set+" · $"+now[h.c][h.k].toFixed(2)}))];wat=0;showWatch()}
+function showWatch(){const open=!!$("wq").value.trim();$("whits").hidden=!open;$("wq").setAttribute("aria-expanded",open);
+ $("whits").innerHTML=wfound.map((h,i)=>`<li role="option" id="whit${i}" aria-selected="${i===wat}" data-i="${i}">${h.r?badge(h.r)+" ":""}${esc(h.n)}<div class="m">${esc(h.sub)}${watch.includes(h.w)?" · ✓ on your watchlist":""}</div></li>`).join("")||`<li class="m">No match</li>`;
+ $("wq").setAttribute("aria-activedescendant",open&&wfound.length?"whit"+wat:"");$("whit"+wat)?.scrollIntoView({block:"nearest"})}
+function addWatch(h){if(!h)return;$("wq").value="";showWatch();if(!watch.includes(h.w))toggleWatch(h.w)}
+$("wq").onfocus=()=>allCards();
+$("wq").oninput=()=>{allCards();findWatch()};
+$("wq").onkeydown=e=>{if(e.key==="Escape"){$("whits").hidden=true;return}if(e.key==="Enter"){e.preventDefault();if(!$("whits").hidden)addWatch(wfound[wat]);return}
+ if((e.key==="ArrowDown"||e.key==="ArrowUp")&&wfound.length){e.preventDefault();wat=(wat+(e.key==="ArrowDown"?1:wfound.length-1))%wfound.length;showWatch()}};
+$("wq").onblur=()=>setTimeout(()=>$("whits").hidden=true,150);
+$("whits").onpointerdown=e=>e.preventDefault();
+$("whits").onclick=e=>{const li=e.target.closest("li[data-i]");if(li)addWatch(wfound[li.dataset.i])};
 // ---- portfolio ----
 const OWN={};
 // one flat selling fee, about what TCGplayer and eBay take; the user can change it
@@ -554,10 +628,10 @@ const say=t=>{amsg=t;const m=$("amsg");if(m)m.textContent=t};
 async function edit(change){
  if(!synced()){mine=change(mine.map(h=>({...h})));save();port();return true}
  const uid=user.uid,ref=fb.doc(db,"users",uid);
- try{const list=await fb.runTransaction(db,async t=>{const l=change(((await t.get(ref)).data()?.holdings||[]).filter(shaped));t.set(ref,{holdings:l,updated:Date.now()});return l});
+ try{const list=await fb.runTransaction(db,async t=>{const l=change(((await t.get(ref)).data()?.holdings||[]).filter(shaped));t.set(ref,{holdings:l,updated:Date.now()},{merge:true});return l});
   if(user?.uid===uid){mine=list;say("");port()}return true}
  catch(e){console.error(e);say("Couldn't reach your account, so that change wasn't saved. Check your connection and try again.");$("acct").scrollIntoView({block:"nearest"});return false}}
-async function refresh(){if(!synced())return;const uid=user.uid;try{const d=await fb.getDoc(fb.doc(db,"users",uid));if(user?.uid===uid){mine=(d.data()?.holdings||[]).filter(shaped);port()}}catch(e){console.error(e)}}
+async function refresh(){if(!synced())return;const uid=user.uid;try{const d=await fb.getDoc(fb.doc(db,"users",uid));if(user?.uid===uid){mine=(d.data()?.holdings||[]).filter(shaped);port();if(!watchLocal){watch=(d.data()?.watch||[]).filter(watchable);paintWatch()}}}catch(e){console.error(e)}}
 addEventListener("visibilitychange",()=>{if(document.hidden)return;refresh();check().catch(e=>console.error(e))});
 // sent automatically once per account in this browser; the button sends it again
 let vfail=false;
@@ -568,15 +642,16 @@ async function sendLink(again){const u=user;if(!u||u.emailVerified||!u.providerD
 async function check(){const u=user;if(!u||u.emailVerified)return false;await u.reload();if(user!==u||!u.emailVerified)return false;await sync();return true}
 async function signedIn(u){
  user=u;demo=false;deleting=false;amsg="";
- if(!synced()){mine=guest();account();port();if(u)check().catch(e=>console.error(e)).then(done=>done||sendLink()).catch(e=>console.error(e));return}
+ if(!synced()){watchLocal=false;watch=guestWatch();paintWatch();mine=guest();account();port();if(u)check().catch(e=>console.error(e)).then(done=>done||sendLink()).catch(e=>console.error(e));return}
  await sync()}
 async function sync(){
- mine=[];account();port();
+ mine=[];watch=[];watchLocal=false;paintWatch();account();port();
  // the database checks verification from the sign-in token, so fetch a current one
  try{await user.getIdToken(true)}catch(e){console.error(e)}
  // holdings saved in this browser move into the account
  const local=guest(),ok=await edit(l=>{for(const g of local){const o=l.find(x=>x.c===g.c&&x.p===g.p);if(!o||o.q!==g.q||o.cost!==g.cost)addTo(l,g)}return l});
- if(ok)try{localStorage.removeItem(KEY)}catch(e){}}
+ if(ok)try{localStorage.removeItem(KEY)}catch(e){}
+ await syncWatch()}
 const WHY={"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong password.","auth/user-not-found":"Wrong email or password.","auth/email-already-in-use":"That email already has an account. Sign in instead.","auth/weak-password":"Use a password of at least 6 characters.","auth/password-does-not-meet-requirements":"That password doesn't meet the requirements. Try a longer one.","auth/invalid-email":"That doesn't look like an email address.","auth/missing-email":"Type your email first.","auth/too-many-requests":"Too many tries. Wait a few minutes.","auth/network-request-failed":"Couldn't connect. Check your connection.","auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups and try again.","auth/popup-closed-by-user":"","auth/cancelled-popup-request":"","auth/operation-not-allowed":"This sign-in method isn't turned on yet.","auth/unauthorized-domain":"This web address isn't approved for sign-in yet."};
 async function attempt(fn){say("Working…");try{await fn();if(amsg==="Working…")say("")}catch(e){console.error(e);say(WHY[e.code]??"Something went wrong ("+(e.code||e.message)+").")}}
 function account(){
@@ -608,7 +683,7 @@ import("./firebase.js").then(m=>{fb=m;const app=m.initializeApp(FB);auth=m.getAu
 // ---- price chart pop-up ----
 const BOX=document.getElementById("pop");
 let item=null,pspan="Max";
-const rowOf=(where,c,k)=>where==="cards"||where==="movers"?(set==="E:"+c?$(where).querySelector(`.tile[data-k="${k}"]`):null):where==="comp"?(set==="E:"+c?$("comp").querySelector(`.pname[data-k="${k}"]`):null):where==="etf"?(set==="E:"+c?$("etf").querySelector(`.pname[data-k="${k}"]`):null):$("pos").querySelector(`[data-key="${c}:${k}"]`);
+const rowOf=(where,c,k)=>where==="cards"||where==="movers"?(set==="E:"+c?$(where).querySelector(`.tile[data-k="${k}"]`):null):where==="comp"?(set==="E:"+c?$("comp").querySelector(`.pname[data-k="${k}"]`):null):where==="etf"?(set==="E:"+c?$("etf").querySelector(`.pname[data-k="${k}"]`):null):$(where==="watch"?"wl":"pos").querySelector(`[data-key="${c}:${k}"]`);
 function toggleItem(where,c,k){const same=item&&item.where===where&&item.c===c&&String(item.k)===String(k);
  closeItem();if(!same){item={where,c,k};pspan="Max";placeItem(where)}}
 // the graph opens under the tapped card: across the grid, or below a sideways strip
@@ -628,7 +703,7 @@ function drawItem(){
  const card=own&&k[0]==="s"?CARDS[c]?.by[k]:null,msrpOf=card?null:own?retail(name):PROD[k][1];
  $("ptitle").innerHTML=card?badge(card.rarity)+" "+esc(cardName(card)+" "+cardNo(card)):esc(name);$("plink").innerHTML=card?tcg(card.id,cardName(card)):own?tcg(k.slice(1),name):"";BOX.querySelector(".ph").hidden=!card;
  $("psub").textContent=SETS.find(x=>x.c===c).n+(card?[card.num,card.rarity].filter(Boolean).map(t=>" · "+t).join(""):"")+(stale(ser)?" · last priced "+day(ser.at(-1)[0]):"")+(msrpOf?" · "+(v/taxed(msrpOf)).toFixed(2)+"× MSRP of $"+mp(msrpOf)+(taxOn&&taxRate?" with tax":""):"");
- $("pprice").textContent="$"+v.toFixed(2);
+ $("pprice").textContent="$"+v.toFixed(2);$("pw").innerHTML=star(c+":"+k,name,card?"card":"product");
  BOX.querySelector(".big")?.remove();
  if(card){const z=document.createElement("button");z.type="button";z.className="big";z.setAttribute("aria-label","View "+cardName(card)+" larger");z.innerHTML=`<img src="${esc(bigger(card))}" alt="${esc(cardName(card))}"><span class="m">Tap to enlarge</span>`;
   const img=z.querySelector("img");img.onerror=()=>{img.onerror=null;img.src=card.img};z.onclick=()=>{$("zimg").src=img.src;$("zimg").alt=img.alt;$("zoom").showModal()};$("psub").after(z)}
@@ -692,7 +767,7 @@ function singles(){
  if(!ok){drawn="";return}
  const ser=d.series,a=cut(ser,sspan)||cut(ser,"Max");
  $("sname").textContent=set_.n+" Singles Index";$("ssub").textContent=d.list.length+" cards, weighted by price · 100 = "+monthYear(ser[0][0]);
- $("sprice").textContent=ser.at(-1)[1].toFixed(2);
+ $("sprice").textContent=ser.at(-1)[1].toFixed(2);$("sw").innerHTML=star(c,set_.n,"set");
  if(a){const g=a.at(-1)[1]-a[0][1];$("sdelta").innerHTML=`<span class="${g>=0?"up":"dn"}">${g>=0?"+":"−"}${Math.abs(g).toFixed(2)} (${Math.abs(pct(a)).toFixed(2)}%) ${g>=0?"↑":"↓"}</span> <span class="m">${day(a[0][0])} – ${day(a.at(-1)[0])}</span>`}else $("sdelta").innerHTML="";
  $("sspans").innerHTML="";SPANS.forEach(p=>btn($("sspans"),p,p===sspan&&!!a,!cut(ser,p),()=>{sspan=p;singles()}));
  chart(a,true,$("schart"),false);
@@ -711,7 +786,7 @@ function singles(){
  $("movers").innerHTML=`<h2>Card movers</h2><div class="row" id="mspans"></div>`+strip("Top performers",moved.slice(0,n))+strip("Bottom performers",moved.slice(n).slice(-10).reverse());
  spanRow($("mspans"),mp,d.list.map(o=>o.ser),p=>{mper=p;singles()});
  $("comp").innerHTML=`<h2>What's in it: ${d.list.length} cards</h2><div class="m">Every card worth about $3 or more. Weight is each card's share of the price of buying one of each. Cards are picked by today's prices, so past performance looks a bit better than it was.</div><div class="row" id="tspans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Card</th><th>Price</th><th>Weight</th><th>${tp} change</th></tr></thead><tbody>`+
-  d.list.map(o=>`<tr><td>${badge(o.rarity)} <button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button> <span class="m">${esc(cardNo(o))}</span>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,tp)))}</td></tr>`).join("")+"</tbody></table></div>";
+  d.list.map(o=>`<tr><td>${star(c+":"+o.k,cardName(o))}${badge(o.rarity)} <button class="pname" aria-expanded="false" data-k="${o.k}">${esc(cardName(o))}</button> <span class="m">${esc(cardNo(o))}</span>${oldNote(o.ser)}</td><td>$${o.x.toFixed(2)}</td><td>${(o.x/d.total*100).toFixed(1)}%</td><td>${fp(stale(o.ser)?null:pct(cut(o.ser,tp)))}</td></tr>`).join("")+"</tbody></table></div>";
  spanRow($("tspans"),tp,d.list.map(o=>o.ser),p=>{tper=p;singles()});
  placeItem("cards");placeItem("movers");placeItem("comp");
 }
@@ -962,7 +1037,7 @@ $("q").oninput=()=>{allCards();hits=search($("q").value);at=0;showHits()};
 // card files arrive one by one: refresh whatever is waiting on them
 let arrived=0;
 function cardsArrived(c){clearTimeout(arrived);arrived=setTimeout(()=>{if(document.activeElement===$("q")&&$("q").value.trim()){hits=search($("q").value);at=0;showHits()}port()},60);
- if($("aset").value===c)options()}
+ if($("aset").value===c)options();if(view_==="watch"){watchPage();if(document.activeElement===$("wq")&&$("wq").value.trim())findWatch()}}
 $("q").onkeydown=e=>{if(e.key==="Escape"){$("hits").hidden=true;return}if(e.key==="Enter"){e.preventDefault();if(!$("hits").hidden)pick(hits[at]);return}
  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&hits.length){e.preventDefault();at=(at+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;showHits()}};
 $("q").onblur=()=>setTimeout(()=>$("hits").hidden=true,150);
@@ -1058,7 +1133,7 @@ function holdings(){
  const el=$("etf"),c=set.startsWith("E:")?set.slice(2):null;el.hidden=!c;if(!c)return;
  const e=ETF[c],ep=usable(e.items.map(i=>i.s),eper);
  el.innerHTML=`<h2>What's in it: ${e.items.length} sealed products</h2><div class="m">Tap a name to open its price chart and TCGplayer link. Weight is each product's share of the price of buying one of everything ($${e.total.toFixed(2)}). vs MSRP compares with the usual US retail price; a dash means no single retail price is on file.${taxOn&&taxRate?" MSRP includes "+taxRate+"% sales tax.":""}</div><div class="row tax" id="etax"></div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Product</th><th>Price</th><th>MSRP</th><th>vs MSRP</th><th>Weight</th><th>${ep} change</th></tr></thead><tbody>`+
- e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td><button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${retail(i.n)?"$"+taxed(retail(i.n)).toFixed(2):"—"}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,ep)))}</td></tr>`}).join("")+"</tbody></table></div>";
+ e.items.map(i=>{const real=S[c+":i"+i.id];return`<tr><td>${star(c+":i"+i.id,i.n)}<button class="pname" aria-expanded="false" data-k="i${esc(i.id)}">${esc(i.n)}</button>${tcg(i.id,i.n)}${oldNote(real)}</td><td>$${i.x.toFixed(2)}</td><td>${retail(i.n)?"$"+taxed(retail(i.n)).toFixed(2):"—"}</td><td>${vsMsrp(i.n,i.x)}</td><td>${i.w.toFixed(1)}%</td><td>${fp(stale(real)?null:pct(cut(i.s,ep)))}</td></tr>`}).join("")+"</tbody></table></div>";
  taxRow($("etax"));
  spanRow($("espans"),ep,e.items.map(i=>i.s),p=>{eper=p;holdings()});
  placeItem("etf");
