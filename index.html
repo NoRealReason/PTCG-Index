@@ -122,12 +122,12 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding-top:10px;color:v
  <div class="panel" id="etf" hidden></div>
 </section>
 <section id="v-singles" hidden>
- <div class="panel"><div class="row" style="margin:0"><button type="button" id="sback">← Sealed</button><select id="sset" aria-label="Look up a set's singles"></select></div></div>
+ <div class="panel"><div class="row" style="margin:0"><select id="sset" aria-label="Look up a set's singles"></select></div></div>
  <p class="panel m" id="sempty"></p>
  <div id="sbody">
   <div class="cols"><div class="panel"><h1 id="sname"></h1><div id="sw"></div><div class="m" id="ssub"></div><div><span id="sprice"></span> <span class="m">points</span></div><div id="sdelta"></div><div class="row" id="sspans"></div><div id="schart"></div></div>
    <aside class="panel"><h2>Key statistics</h2><div id="sstats"></div></aside></div>
-  <div class="panel"><h2>Top cards</h2><div class="m">Priciest singles by TCGplayer market price, with 1M change. Tap a card for its graph and a larger picture.</div><div id="rkey"></div><div id="cards"></div></div>
+  <div class="panel" id="topcards"><h2>Top cards</h2><div class="m">Priciest singles by TCGplayer market price, with 1M change. Tap a card for its graph and a larger picture.</div><div id="rkey"></div><div id="cards"></div></div>
   <div class="panel" id="movers"></div>
   <div class="panel" id="comp"></div>
  </div>
@@ -153,7 +153,7 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding-top:10px;color:v
  <div class="m" id="chint">Try a sector, such as semiconductors, healthcare or energy.</div><div id="ckeybox"><p class="m">Stock prices come from Alpha Vantage. Get a <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">free key</a> and paste it here. It is saved only in this browser.</p><form id="kform" class="row"><input id="ckey" aria-label="Alpha Vantage key" placeholder="Your free key" autocomplete="off"><button>Save key</button></form></div>
  <div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="cmsg" class="m" role="status"></div><div id="clegend"></div><div class="row" id="cspans"></div><div id="cchart"></div><div class="m" id="cnote"></div></section>
 
-<footer id="about"><p>Unofficial fan site, not affiliated with Nintendo, The Pokémon Company or TCGplayer. Prices are estimates and this is not financial advice.</p><details><summary>About the data, accounts and privacy</summary><h2>Accounts and privacy</h2><p class="m">Signing in is optional. If you do, syncing starts once your email is verified, and your email, display name, holdings and watchlist are stored with Google's Firebase so they follow you between devices. Other visitors can't see them; the site's owner can, through the Firebase console. Passwords are handled by Firebase and never stored by this site. You can delete your account and saved data on the Portfolio tab.</p><h2>About the data</h2><p class="m">Card images and prices come from TCGplayer through TCGCSV; this is an unofficial fan site. </p><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes count each set equally. The MSRP view of a block covers booster boxes only. The Singles Index follows the combined price of a set's tracked cards (cards that have been worth $3 or more), weighted the same way. MSRP means the usual US release price at stores such as Target, Best Buy and Pokémon Center; you can add your sales tax to it. "Scan a photo" and "Ask about prices" open a separate page on claude.ai, where photos and questions are sent to Claude under your own account. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key.</p></details></footer>
+<footer id="about"><p>Unofficial fan site, not affiliated with Nintendo, The Pokémon Company or TCGplayer. Prices are estimates and this is not financial advice.</p><details><summary>About the data, accounts and privacy</summary><h2>Accounts and privacy</h2><p class="m">Signing in is optional. If you do, syncing starts once your email is verified, and your email, display name, holdings and watchlist are stored with Google's Firebase so they follow you between devices. Other visitors can't see them; the site's owner can, through the Firebase console. Passwords are handled by Firebase and never stored by this site. You can delete your account and saved data on the Portfolio tab.</p><h2>About the data</h2><p class="m">Card images and prices come from TCGplayer through TCGCSV; this is an unofficial fan site. </p><p class="m">TCGplayer market prices collected from tcgcsv.com: month-ends since each set's release (the archive starts Feb 2024), then daily. Products with several versions are averaged. A set index follows the combined price of all its sealed products (single cards, code cards, cases, displays and multi-item sets are left out), so expensive items move it most. Block indexes, sealed and singles, count each set equally. The MSRP view of a block covers booster boxes only. The Singles Index follows the combined price of a set's tracked cards (cards that have been worth $3 or more), weighted the same way. MSRP means the usual US release price at stores such as Target, Best Buy and Pokémon Center; you can add your sales tax to it. "Scan a photo" and "Ask about prices" open a separate page on claude.ai, where photos and questions are sent to Claude under your own account. On the Compare tab, stock prices are fetched by your browser from Alpha Vantage with your own key.</p></details></footer>
 </main>
 <script>
 const SNAPSHOTS=[{date:"2026-12-27",p:{"SVI":[300.31,147.23,98.48],"PAL":[476.44,200.78,122.35],"OBF":[375.86,251.08,119.82],"MEW":[null,486.62,182.93],"PAR":[284.75,138.07,101.97],"PAF":[null,421.16,182.58],"TEF":[327.07,137.72,89.01],"TWM":[349.96,109.56,82.91],"SFA":[null,112.56,51.12],"SCR":[299.27,151.84,74.0],"SSP":[306.83,148.9,66.55],"PRE":[null,148.94,99.26],"JTG":[203.36,136.49,45.53],"DRI":[365.39,120.16,70.0],"BLK":[null,171.15,92.2],"WHT":[null,154.55,89.24],"MEG":[299.97,116.91,68.53],"PFL":[339.66,163.02,100.96],"ASC":[null,133.73,95.2],"POR":[175.15,63.0,37.72],"CRI":[172.54,69.63,39.43],"PBL":[185.5,72.99,39.75],"DLR":[181.85,72.68,44.47],"30C":[null,129.13,63.73]}}];
@@ -254,8 +254,10 @@ function draw(){
 }
 
 let view_="sets";
+// what Singles Index is showing: sg is a block ("ALL", "SV", "ME") or null for one set; spick remembers either
+let sg="ALL",spick="ALL";
 const PAGES={sets:"research",quote:"sealed",singles:"singles",watch:"watchlist",port:"portfolio",cmp:"compare"};
-function address(){const v=view_,arg=v==="quote"?(GROUPS[set]||set.startsWith("E:")?set:set+"."+prod):v==="singles"?cardCode():"";
+function address(){const v=view_,arg=v==="quote"?(GROUPS[set]||set.startsWith("E:")?set:set+"."+prod):v==="singles"?(sg?sg.toLowerCase():cardCode()):"";
  return v==="sets"?location.pathname+location.search:"#"+PAGES[v]+(arg?"/"+arg:"")}
 history.scrollRestoration="manual";
 function show(v,back){
@@ -263,35 +265,39 @@ function show(v,back){
  if(!back&&history.state)history.replaceState({...history.state,y:scrollY,x:view_==="sets"?$("tb").closest(".scroll").scrollLeft:0},"");
  view_=v;if(v!=="watch"&&item?.where==="watch")closeItem();if(v!=="singles"&&item&&["cards","movers","comp"].includes(item.where))closeItem();if(v==="port")loadCards($("aset").value);for(const k of ["quote","singles","watch","port","cmp","sets"])$("v-"+k).hidden=k!==v;draw();
  // each tab or set is a step the phone's Back button can return to
- if(!back&&(history.state?.v!==v||history.state?.set!==set))history.pushState({v,set,prod},"",address())}
+ if(!back&&(history.state?.v!==v||history.state?.set!==set||(history.state?.sg??null)!==sg))history.pushState({v,set,prod,sg},"",address())}
 // open the tab and set named in a shared or reloaded link
 function route(){
  // a scanned list arriving from the helper page: shown for checking, nothing is added until the user says so
  if(location.hash.startsWith("#import/")){let t="";try{t=decodeURIComponent(location.hash.slice(8))}catch(e){}
-  show("port",true);history.replaceState({v:"port",set,prod},"",address());$("lbox").value=t.slice(0,20000);checkList().then(()=>$("lbox").closest(".panel").scrollIntoView());return}
+  show("port",true);history.replaceState({v:"port",set,prod,sg},"",address());$("lbox").value=t.slice(0,20000);checkList().then(()=>$("lbox").closest(".panel").scrollIntoView());return}
  let name="",arg="";try{[name,arg=""]=decodeURIComponent(location.hash.slice(1)).split("/")}catch(e){}
  if(name==="about"){const f=$("about");f.querySelector("details").open=true;f.scrollIntoView();return}
  const v=Object.keys(PAGES).find(k=>PAGES[k]===name)||"sets",known=c=>SETS.some(x=>x.c===c);
  if(v==="quote"){const[c,i]=arg.split(".");if(GROUPS[arg]||arg.startsWith("E:")&&ETF[arg.slice(2)])set=arg;else if(known(c)&&S[c+":"+i]){set=c;prod=+i}}
- if(v==="singles"){if(known(arg))set="E:"+arg;else return goTab(v)}
- show(v,true);history.replaceState({v,set,prod},"",address());
+ if(v==="singles"){if(known(arg)){set="E:"+arg;sg=null;spick=arg}else{sg=BLOCKS[arg.toUpperCase()]?arg.toUpperCase():"ALL";spick=sg}}
+ show(v,true);history.replaceState({v,set,prod,sg},"",address());
  if(v==="cmp"&&$("cwith").value==="stock"&&stock?.s!==sym&&loading!==sym)loadStock(sym)}
-history.replaceState({v:view_,set,prod},"");
-addEventListener("popstate",e=>{const s=e.state;if(!s)return route();set=s.set;prod=s.prod;show(s.v,true);
+history.replaceState({v:view_,set,prod,sg},"");
+addEventListener("popstate",e=>{const s=e.state;if(!s)return route();set=s.set;prod=s.prod;sg=s.sg??null;if(s.v==="singles")spick=sg||cardCode();show(s.v,true);
  scrollTo(0,s.y||0);if(s.v==="sets")$("tb").closest(".scroll").scrollLeft=s.x||0;
  if(s.v==="cmp"&&stock?.s!==sym&&loading!==sym)loadStock(sym)});
 // the Singles tab needs a set: the one being looked at, else the newest. Quote keeps its own place
-let quoteSet=null;
+let quoteSet="ALL";
 function goTab(v){
  if(view_==="quote")quoteSet=set;
  if(v==="quote"&&quoteSet)set=quoteSet;
- if(v==="singles"&&!cardCode()){const have=SETS.filter(x=>S["E:"+x.c]);set="E:"+[...(have.length?have:SETS)].sort((a,b)=>a.d<b.d?1:-1)[0].c}
+ // Singles Index keeps its own place, apart from the sealed pages
+ if(v==="singles")return openSingles(spick);
  show(v)}
 function chrome(){
  $("nav").innerHTML="";[["Research","sets"],["Sealed Index","quote"],["Singles Index","singles"],["Watchlist","watch"],["Portfolio","port"],["Compare","cmp"]].forEach(([l,v])=>btn($("nav"),l,view_===v,false,()=>goTab(v)));
- $("tape").innerHTML="";for(const g of ["ALL","SV","ME"]){const m=msrp?adj(S["M"+g].at(-1)[1]):null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
+ $("tape").innerHTML="";
+ if(view_==="singles")for(const g of ["ALL","SV","ME"]){const b=cardsPending()?null:singlesBlock(g),ser=b?.codes.length?b.series:null;btn($("tape"),"",sg===g,false,()=>openSingles(g));
+  $("tape").lastChild.innerHTML=`<span class="m">${TILES[g]}</span><strong>${ser?ser.at(-1)[1].toFixed(2):"…"}</strong><span class="m">1M ${fp(ser?pct(cut(ser,"1M")):null)}</span>`}
+ else for(const g of ["ALL","SV","ME"]){const m=msrp?adj(S["M"+g].at(-1)[1]):null;btn($("tape"),"",set===g&&view_==="quote",false,()=>{set=g;show("quote")});
   $("tape").lastChild.innerHTML=`<span class="m">${g==="ALL"?"All Modern":g==="SV"?"SV Block":"Mega Block"}</span><strong>${msrp?(m>=0?"+":"")+m.toFixed(1)+"%":S[g].at(-1)[1].toFixed(2)}</strong><span class="m">${msrp?"vs MSRP":"1M "+fp(pct(cut(S[g],"1M")))}</span>`}
- $("tape").hidden=view_==="port"||view_==="cmp"||view_==="singles"||view_==="watch";if(view_==="cmp")compare();if(view_==="watch")watchPage();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
+ $("tape").hidden=view_==="port"||view_==="cmp"||view_==="watch";if(view_==="cmp")compare();if(view_==="watch")watchPage();$("mode2").innerHTML="";[["Growth over time",false],["Growth vs MSRP",true]].forEach(([l,m])=>btn($("mode2"),l,msrp===m,false,()=>{msrp=m;draw()}));
 }
 function range(){
  const idx=!!GROUPS[set],ser=S[idx?set:set+":"+prod];if(!ser){$("range").innerHTML="";$("stats").innerHTML=`<div><span class="m">MSRP</span><span>$${mp(PROD[prod][1])}</span></div><div><span class="m">vs retail</span><span>${(now[set][prod]/taxed(PROD[prod][1])).toFixed(2)}×</span></div>`;return}
@@ -751,28 +757,54 @@ const badge=r=>{if(!r)return"";const[t,c,d]=RAR[r]||[r.split(/\s+/).map(w=>w[0])
 const cardName=o=>o.name.replace(/\s+-\s+[A-Z]*\d+\s*\/\s*[A-Z]*\d+/i,""),cardNo=o=>o.num?"#"+o.num.split("/")[0]:"";
 const tile=(o,p)=>`<button class="tile" aria-expanded="false" data-k="${o.k}" title="${esc(cardName(o))} ${esc(o.num)}"><span class="cn">${badge(o.rarity)} ${esc(cardName(o))}${cardNo(o)?` <small>${esc(cardNo(o))}</small>`:""}</span>${picture(o)}<span><b>$${o.x.toFixed(2)}</b> ${fp(stale(o.ser)?null:pct(cut(o.ser,p)))}</span></button>`;
 const bigger=o=>(o.img||"https://tcgplayer-cdn.tcgplayer.com/product/"+o.id+"_200w.jpg").replace(/_200w(?=\.\w+$)/,"_in_1000x1000");
-let sspan="Max";
+let sspan="Max",bper="1M";
+const BLOCKS={ALL:"All Modern",SV:"Scarlet & Violet Block",ME:"Mega Evolution Block"},TILES={ALL:"All Modern",SV:"SV Block",ME:"Mega Block"};
+function openSingles(pick){spick=pick;if(BLOCKS[pick])sg=pick;else{sg=null;set="E:"+pick}show("singles")}
+const blockCodes=g=>SETS.filter(x=>g==="ALL"||x.era===g).map(x=>x.c);
+const cardsPending=()=>SETS.some(x=>!CARDS[x.c]||CARDS[x.c].state==="loading");
+// a block's singles index: each set's card index counts equally, like the sealed blocks
+function singlesBlock(g){const codes=blockCodes(g).filter(c=>CARDS[c]?.state==="ok"),maps=codes.map(c=>new Map(CARDS[c].series));
+ const times=[...new Set(codes.flatMap(c=>CARDS[c].series.map(p=>p[0])))].sort((a,b)=>a-b);let v=100;
+ return{codes,series:times.map((t,k)=>{if(k){const r=maps.filter(m=>m.has(t)&&m.has(times[k-1])).map(m=>m.get(t)/m.get(times[k-1])-1);if(r.length)v*=1+r.reduce((a,b)=>a+b,0)/r.length}return[t,v]})}}
 const monthYear=t=>new Date(t).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"});
 // the small box under Key statistics that leads to the singles page
 function singlesLink(){
  const c=cardCode(),el=$("slink");el.hidden=!c;if(!c)return;loadCards(c);const d=CARDS[c];
  if(d.state!=="ok"){el.innerHTML=`<h2>Singles</h2><div class="m">${d.state==="loading"?"Loading cards…":"Card prices for this set aren't loaded yet."}</div>`;return}
  el.innerHTML=`<h2>Singles</h2><div class="m">Singles index ${d.series.at(-1)[1].toFixed(2)} · 1M ${fp(pct(cut(d.series,"1M")))}</div><div class="peek">${d.list.slice(0,3).map(picture).join("")}</div><button type="button">View singles →</button>`;
- el.querySelector("button").onclick=()=>{quoteSet=set;show("singles");scrollTo({top:0})};
+ el.querySelector("button").onclick=()=>{quoteSet=set;openSingles(c);scrollTo({top:0})};
 }
+function showSummary(ser,a){
+ if(a){const g=a.at(-1)[1]-a[0][1];$("sdelta").innerHTML=`<span class="${g>=0?"up":"dn"}">${g>=0?"+":"−"}${Math.abs(g).toFixed(2)} (${Math.abs(pct(a)).toFixed(2)}%) ${g>=0?"↑":"↓"}</span> <span class="m">${day(a[0][0])} – ${day(a.at(-1)[0])}</span>`}else $("sdelta").innerHTML="";
+ $("sspans").innerHTML="";SPANS.forEach(p=>btn($("sspans"),p,p===sspan&&!!a,!cut(ser,p),()=>{sspan=p;singles()}));
+ chart(a,true,$("schart"),false);
+ return["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join("")}
+function singlesOverview(){
+ SETS.forEach(x=>loadCards(x.c));
+ if(item&&["cards","movers","comp"].includes(item.where))closeItem();
+ drawn="";const wait=cardsPending(),b=wait?null:singlesBlock(sg),ok=!!b&&b.codes.length>0;
+ $("sbody").hidden=!ok;$("sempty").hidden=ok;$("sempty").textContent=wait?"Loading cards…":"Card prices aren't loaded yet. Check back later.";
+ $("topcards").hidden=$("movers").hidden=true;$("sw").innerHTML="";
+ if(!ok)return;
+ const ser=b.series,cards=b.codes.reduce((t,c)=>t+CARDS[c].list.length,0);
+ $("sname").textContent=BLOCKS[sg]+" Singles Index";$("ssub").textContent="Average of "+b.codes.length+" sets, each counted equally · "+cards+" cards · 100 = "+monthYear(ser[0][0]);
+ $("sprice").textContent=ser.at(-1)[1].toFixed(2);
+ $("sstats").innerHTML=showSummary(ser,cut(ser,sspan)||cut(ser,"Max"))+`<div><div class="m">One of each</div>${usd(b.codes.reduce((t,c)=>t+CARDS[c].total,0))}</div>`;
+ blockTable({el:$("comp"),codes:b.codes,block:ser,of:c=>CARDS[c].series,total:c=>CARDS[c].total,count:c=>CARDS[c].list.length,per:bper,
+  setPer:p=>{bper=p;singles()},spans:"tspans",noun:"cards",each:"tracked card",note:" Cards are picked by today's prices, so past performance looks a bit better than it was."})}
 function singles(){
+ if($("sset").options.length<2)$("sset").innerHTML='<option value="">Pick a set…</option>'+SETS.map(x=>`<option value="${x.c}">${x.n}</option>`).join("");
+ $("sset").value=sg?"":cardCode()||"";
+ if(sg)return singlesOverview();
+ $("topcards").hidden=$("movers").hidden=false;
  const c=cardCode();if(!c)return;loadCards(c);const d=CARDS[c],set_=SETS.find(x=>x.c===c),ok=d.state==="ok";
- $("sset").innerHTML=SETS.filter(x=>S["E:"+x.c]).map(x=>`<option value="${x.c}">${x.n}</option>`).join("");$("sset").value=c;
  $("sbody").hidden=!ok;$("sempty").hidden=ok;$("sempty").textContent=d.state==="loading"?"Loading cards…":"Card prices for this set aren't loaded yet. Check back later.";
  if(item&&["cards","movers","comp"].includes(item.where)&&item.c!==c)closeItem();
  if(!ok){drawn="";return}
  const ser=d.series,a=cut(ser,sspan)||cut(ser,"Max");
  $("sname").textContent=set_.n+" Singles Index";$("ssub").textContent=d.list.length+" cards, weighted by price · 100 = "+monthYear(ser[0][0]);
  $("sprice").textContent=ser.at(-1)[1].toFixed(2);$("sw").innerHTML=star(c,set_.n,"set");
- if(a){const g=a.at(-1)[1]-a[0][1];$("sdelta").innerHTML=`<span class="${g>=0?"up":"dn"}">${g>=0?"+":"−"}${Math.abs(g).toFixed(2)} (${Math.abs(pct(a)).toFixed(2)}%) ${g>=0?"↑":"↓"}</span> <span class="m">${day(a[0][0])} – ${day(a.at(-1)[0])}</span>`}else $("sdelta").innerHTML="";
- $("sspans").innerHTML="";SPANS.forEach(p=>btn($("sspans"),p,p===sspan&&!!a,!cut(ser,p),()=>{sspan=p;singles()}));
- chart(a,true,$("schart"),false);
- $("sstats").innerHTML=["1M","6M","YTD"].map(p=>`<div><div class="m">${p} growth</div>${fp(pct(cut(ser,p)))}</div>`).join("")+[["High",Math.max],["Low",Math.min]].map(([n,f])=>`<div><div class="m">${n}</div>${f(...ser.map(p=>p[1])).toFixed(2)}</div>`).join("")+`<div><div class="m">One of each</div>$${d.total.toFixed(2)}</div>`;
+ $("sstats").innerHTML=showSummary(ser,a)+`<div><div class="m">One of each</div>$${d.total.toFixed(2)}</div>`;
  const key=c+mper+tper;
  // leave the pictures and any open graph alone unless something changed
  if(key===drawn)return;drawn=key;
@@ -792,9 +824,8 @@ function singles(){
  placeItem("cards");placeItem("movers");placeItem("comp");
 }
 for(const where of ["cards","movers"])$(where).onclick=e=>{const b=e.target.closest(".tile");if(b)toggleItem(where,cardCode(),b.dataset.k)};
-$("comp").onclick=e=>{const b=e.target.closest(".pname");if(b)toggleItem("comp",cardCode(),b.dataset.k)};
-$("sset").onchange=e=>{set="E:"+e.target.value;show("singles")};
-$("sback").onclick=()=>show("quote");
+$("comp").onclick=e=>{const b=e.target.closest(".pname");if(b?.dataset.open){openSingles(b.dataset.open);return scrollTo({top:0})}if(b)toggleItem("comp",cardCode(),b.dataset.k)};
+$("sset").onchange=e=>e.target.value&&openSingles(e.target.value);
 $("zoom").onclick=e=>{if(e.target.id!=="zimg")$("zoom").close()};
 // ---- compare with a stock or ETF ----
 const AV="alphavantage-key",STOCK="stock-cache:";
@@ -1038,7 +1069,7 @@ $("q").oninput=()=>{allCards();hits=search($("q").value);at=0;showHits()};
 // card files arrive one by one: refresh whatever is waiting on them
 let arrived=0;
 function cardsArrived(c){clearTimeout(arrived);arrived=setTimeout(()=>{if(document.activeElement===$("q")&&$("q").value.trim()){hits=search($("q").value);at=0;showHits()}port()},60);
- if($("aset").value===c)options();if(view_==="watch"){watchPage();if(document.activeElement===$("wq")&&$("wq").value.trim())findWatch()}}
+ if($("aset").value===c)options();if(view_==="singles"&&sg)draw();if(view_==="watch"){watchPage();if(document.activeElement===$("wq")&&$("wq").value.trim())findWatch()}}
 $("q").onkeydown=e=>{if(e.key==="Escape"){$("hits").hidden=true;return}if(e.key==="Enter"){e.preventDefault();if(!$("hits").hidden)pick(hits[at]);return}
  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&hits.length){e.preventDefault();at=(at+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;showHits()}};
 $("q").onblur=()=>setTimeout(()=>$("hits").hidden=true,150);
@@ -1141,18 +1172,21 @@ function holdings(){
 }
 // what a block index is made of: each set's share of the price, and how far each one moved the index
 function blockParts(el){
- const codes=GROUPS[set][1].filter(c=>ETF[c]&&S["E:"+c]),block=S[set],p=usable([block],eper),a=cut(block,p),maps=codes.map(c=>new Map(S["E:"+c]));
+ blockTable({el,codes:GROUPS[set][1].filter(c=>ETF[c]&&S["E:"+c]),block:S[set],of:c=>S["E:"+c],total:c=>ETF[c].total,count:c=>ETF[c].items.length,per:eper,
+  setPer:p=>{eper=p;holdings()},spans:"espans",noun:"products",each:"sealed product",note:""})}
+function blockTable({el,codes,block,of,total:cost,count,per,setPer,spans,noun,each,note}){
+ const p=usable([block],per),a=cut(block,p),maps=codes.map(c=>new Map(of(c)));
  el.hidden=!codes.length;if(!codes.length)return;
  // each day the index moves by the average of its sets' moves, so those parts add up to the block's change
  const push=codes.map(()=>0),from=a?block.length-a.length:0;
  if(a)for(let k=from+1;k<block.length;k++){const t=block[k][0],u=block[k-1][0],on=maps.map((m,i)=>[i,m]).filter(x=>x[1].has(t)&&x[1].has(u));
   for(const[i,m]of on)push[i]+=block[k-1][1]/block[from][1]*(m.get(t)/m.get(u)-1)/on.length*100}
- const total=codes.reduce((t,c)=>t+ETF[c].total,0),points=v=>{const r=+v.toFixed(2)||0;return`<span class="${r>0?"up":r<0?"dn":""}">${r>0?"+":""}${r.toFixed(2)}</span>`};
- const rows=codes.map((c,i)=>{const ser=S["E:"+c],part=a?ser.filter(x=>x[0]>=a[0][0]):[];
-  return{c,n:setName(c),x:ETF[c].total,count:ETF[c].items.length,w:ETF[c].total/total*100,push:push[i],move:pct(part.length>1?part:null),late:part.length>1&&part[0][0]>a[0][0]?part[0][0]:null}}).sort((x,y)=>y.x-x.x);
- el.innerHTML=`<h2>What's in it: ${codes.length} sets</h2><div class="m">The number in parentheses is how many sealed products the set has; more of them raises its one-of-each cost. Share of price is each set's part of the cost of one of every sealed product in the block ($${total.toFixed(2)}). The index counts each set equally, so a cheap set moves it as much as an expensive one. Push is how many percentage points a set added to or took from the block's ${p} change${a?" of "+fp(pct(a)):""}. Tap a set to open it.</div><div class="row" id="espans" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Set</th><th class="mid">One of each</th><th>Share of price</th><th>${p} change</th><th>${p} push</th></tr></thead><tbody>`+
- rows.map(r=>`<tr><td><button class="pname" type="button" data-open="${r.c}">${esc(r.n)}</button></td><td class="mid">${usd(r.x)}<div class="m">(${r.count} products)</div></td><td>${r.w.toFixed(1)}%</td><td>${fp(r.move)}${r.late?`<div class="m">since ${day(r.late)}</div>`:""}</td><td>${a?points(r.push):"—"}</td></tr>`).join("")+"</tbody></table></div>";
- spanRow($("espans"),p,[block],q=>{eper=q;holdings()});
+ const total=codes.reduce((t,c)=>t+cost(c),0),points=v=>{const r=+v.toFixed(2)||0;return`<span class="${r>0?"up":r<0?"dn":""}">${r>0?"+":""}${r.toFixed(2)}</span>`};
+ const rows=codes.map((c,i)=>{const ser=of(c),part=a?ser.filter(x=>x[0]>=a[0][0]):[];
+  return{c,n:setName(c),x:cost(c),count:count(c),w:cost(c)/total*100,push:push[i],move:pct(part.length>1?part:null),late:part.length>1&&part[0][0]>a[0][0]?part[0][0]:null}}).sort((x,y)=>y.x-x.x);
+ el.innerHTML=`<h2>What's in it: ${codes.length} sets</h2><div class="m">The number in parentheses is how many ${each}s the set has; more of them raises its one-of-each cost. Share of price is each set's part of the cost of one of every ${each} in the block ($${total.toFixed(2)}). The index counts each set equally, so a cheap set moves it as much as an expensive one. Push is how many percentage points a set added to or took from the block's ${p} change${a?" of "+fp(pct(a)):""}. Tap a set to open it.${note}</div><div class="row" id="${spans}" role="group" aria-label="Change over"></div><div class="scroll"><table><thead><tr><th>Set</th><th class="mid">One of each</th><th>Share of price</th><th>${p} change</th><th>${p} push</th></tr></thead><tbody>`+
+ rows.map(r=>`<tr><td><button class="pname" type="button" data-open="${r.c}">${esc(r.n)}</button></td><td class="mid">${usd(r.x)}<div class="m">(${r.count} ${noun})</div></td><td>${r.w.toFixed(1)}%</td><td>${fp(r.move)}${r.late?`<div class="m">since ${day(r.late)}</div>`:""}</td><td>${a?points(r.push):"—"}</td></tr>`).join("")+"</tbody></table></div>";
+ spanRow($(spans),p,[block],setPer);
 }
 // ---- daily prices saved by the GitHub job ----
 function apply(snaps){
