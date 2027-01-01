@@ -1000,7 +1000,97 @@ NKE|Nike
 F|Ford
 GM|General Motors
 BA|Boeing
-XOM|Exxon Mobil`.split("\n").map(l=>{const[t,n]=l.split("|");return{t,n}});
+XOM|Exxon Mobil
+QQQM|Invesco NASDAQ 100 ETF
+QQQJ|Invesco NASDAQ Next Gen 100 ETF
+SPMO|Invesco S&P 500 Momentum ETF
+SPHQ|Invesco S&P 500 Quality ETF
+SPLV|Invesco S&P 500 Low Volatility ETF
+SPHD|Invesco S&P 500 High Dividend Low Volatility ETF
+RSPT|Invesco S&P 500 Equal Weight Technology ETF
+PSI|Invesco Semiconductors ETF
+PPA|Invesco Aerospace & Defense ETF
+PHO|Invesco Water Resources ETF
+PBW|Invesco WilderHill Clean Energy ETF
+PRF|Invesco RAFI US 1000 ETF
+KBWB|Invesco KBW Bank ETF
+PNQI|Invesco NASDAQ Internet ETF
+DBC|Invesco DB Commodity Index Fund
+PDBC|Invesco Diversified Commodity Strategy ETF
+PGX|Invesco Preferred ETF
+BKLN|Invesco Senior Loan ETF
+SOXL|Direxion Daily Semiconductor Bull 3X ETF
+SOXS|Direxion Daily Semiconductor Bear 3X ETF
+XSD|SPDR S&P Semiconductor ETF
+TQQQ|ProShares UltraPro QQQ 3X
+SQQQ|ProShares UltraPro Short QQQ
+FSKAX|Fidelity Total Market Index Fund
+FZROX|Fidelity ZERO Total Market Index Fund
+FNILX|Fidelity ZERO Large Cap Index Fund
+FZILX|Fidelity ZERO International Index Fund
+FTIHX|Fidelity Total International Index Fund
+FSPSX|Fidelity International Index Fund
+FSMDX|Fidelity Mid Cap Index Fund
+FSSNX|Fidelity Small Cap Index Fund
+FXNAX|Fidelity US Bond Index Fund
+FNCMX|Fidelity Nasdaq Composite Index Fund
+FCNTX|Fidelity Contrafund
+FBGRX|Fidelity Blue Chip Growth Fund
+FDGRX|Fidelity Growth Company Fund
+FMAGX|Fidelity Magellan Fund
+FLPSX|Fidelity Low-Priced Stock Fund
+FBALX|Fidelity Balanced Fund
+FSCSX|Fidelity Select Software & IT Services Fund
+FDCPX|Fidelity Select Tech Hardware Fund
+FSRPX|Fidelity Select Retailing Fund
+FDLSX|Fidelity Select Leisure Fund
+FSUTX|Fidelity Select Utilities Fund
+FIDSX|Fidelity Select Financials Fund
+ONEQ|Fidelity Nasdaq Composite Index ETF
+FHLC|Fidelity MSCI Health Care ETF
+FNCL|Fidelity MSCI Financials ETF
+FENY|Fidelity MSCI Energy ETF
+FSTA|Fidelity MSCI Consumer Staples ETF
+FDIS|Fidelity MSCI Consumer Discretionary ETF
+FIDU|Fidelity MSCI Industrials ETF
+FUTY|Fidelity MSCI Utilities ETF
+FMAT|Fidelity MSCI Materials ETF
+FCOM|Fidelity MSCI Communication Services ETF
+FREL|Fidelity MSCI Real Estate ETF
+FDVV|Fidelity High Dividend ETF
+FQAL|Fidelity Quality Factor ETF
+FVAL|Fidelity Value Factor ETF
+FDMO|Fidelity Momentum Factor ETF
+FDLO|Fidelity Low Volatility Factor ETF
+FBTC|Fidelity Wise Origin Bitcoin Fund
+VO|Vanguard Mid-Cap ETF
+VB|Vanguard Small-Cap ETF
+VXF|Vanguard Extended Market ETF
+VYM|Vanguard High Dividend Yield ETF
+VIG|Vanguard Dividend Appreciation ETF
+VEA|Vanguard Developed Markets ETF
+BNDX|Vanguard Total International Bond ETF
+VFIAX|Vanguard 500 Index Fund
+VTSAX|Vanguard Total Stock Market Index Fund
+SCHB|Schwab US Broad Market ETF
+SCHX|Schwab US Large-Cap ETF
+SCHG|Schwab US Large-Cap Growth ETF
+SWPPX|Schwab S&P 500 Index Fund
+SWTSX|Schwab Total Stock Market Index Fund
+IJH|iShares Core S&P Mid-Cap ETF
+IJR|iShares Core S&P Small-Cap ETF
+IWF|iShares Russell 1000 Growth ETF
+IWD|iShares Russell 1000 Value ETF
+IEFA|iShares Core MSCI EAFE ETF
+IEMG|iShares Core MSCI Emerging Markets ETF
+EFA|iShares MSCI EAFE ETF
+EEM|iShares MSCI Emerging Markets ETF
+TLT|iShares 20+ Year Treasury Bond ETF
+SHY|iShares 1-3 Year Treasury Bond ETF
+ARKK|ARK Innovation ETF
+JEPI|JPMorgan Equity Premium Income ETF
+JEPQ|JPMorgan Nasdaq Equity Premium Income ETF`.split("\n").map(l=>{const[t,n]=l.split("|");return{t,n}});
+for(const[t,n]of SECTORS.flatMap(x=>x.funds))if(!TICKERS.some(o=>o.t===t))TICKERS.push({t,n});
 const flat=x=>x.toLowerCase().replace(/&/g,"").replace(/[^a-z0-9 ]+/g," ").trim();
 function suggest(q){
  const f=flat(q),up=q.trim().toUpperCase();if(!f)return[];
@@ -1010,7 +1100,7 @@ function suggest(q){
  // a sector name lists its ETFs and funds first
  const asked=f.split(/ +/),sector=f.length>2?SECTORS.find(x=>asked.every(t=>x.words.split(" ").some(w=>w.startsWith(t)||(t.length>3&&t.replace(/s$/,"")===w)))):null;
  const picks=sector?sector.funds.map(([t,n])=>({t,n:n+" · "+sector.label})):[];
- const out=[...picks,...TICKERS.map(o=>[rank(o),o]).filter(x=>x[0]&&!picks.some(p=>p.t===x[1].t)).sort((a,b)=>b[0]-a[0]).map(x=>x[1])].slice(0,7);
+ const out=[...picks,...TICKERS.map(o=>[rank(o),o]).filter(x=>x[0]&&!picks.some(p=>p.t===x[1].t)).sort((a,b)=>b[0]-a[0]).map(x=>x[1])].slice(0,50);
  // always let an unlisted symbol through, or look it up by name
  if(!picks.length&&(up.length<6||!out.length)&&/^[A-Z0-9.\-]{1,10}$/.test(up)&&!out.some(o=>o.t===up))out.push({t:up,n:"Use this symbol as typed"});
  if(avKey)out.push({find:q.trim(),n:"Search all symbols (uses 1 free request)"});
