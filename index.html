@@ -87,7 +87,10 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
 @media(max-width:400px){nav{flex-wrap:wrap}nav button{padding:8px 4px!important;font-size:13px}}
 #dbar{position:sticky;top:0;z-index:3;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#dbar::-webkit-scrollbar{display:none}
 #th button,#dbar th button{all:unset;cursor:pointer}#th button:focus-visible{outline:2px solid var(--ac)}#v-sets:has(#th button:focus-visible) #dbar{visibility:hidden}
-#pview{margin:6px 0}#dbar table{table-layout:fixed}#dbar th{box-sizing:border-box}
+#pview{margin:6px 0}
+#lbox{width:100%;box-sizing:border-box;font:inherit;margin:8px 0;padding:8px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit;resize:vertical}
+.lrow{border:1px solid var(--line);border-radius:4px;margin:8px 0;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}.lrow.unsure{border-color:#d97706;border-width:2px}
+.lrow legend{max-width:100%;overflow-wrap:anywhere}.lrow select{max-width:100%;flex:1 1 220px}.lrow input{width:80px}#dbar table{table-layout:fixed}#dbar th{box-sizing:border-box}
 #v-sets td,#v-sets th{white-space:nowrap;padding-left:10px}
 #v-sets td:first-child,#v-sets th:first-child{position:sticky;left:0;z-index:1;background:var(--panel);white-space:normal;min-width:104px;padding-left:4px}
 #v-sets th:first-child{background:var(--page)}
@@ -125,6 +128,10 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
  <div class="panel"><h2>Account summary</h2><div class="row fees"><label><input type="checkbox" class="feeon"> Take off selling fees</label><label>Fees <input type="number" class="feerate" min="0" max="50" step="0.25" inputmode="decimal" aria-label="Selling fee percent">%</label></div><div id="sum"></div></div>
  <div class="panel"><h2>Positions</h2><div id="example" class="row" style="margin-top:0"></div><div class="scroll"><table id="pos"></table></div><div class="m" id="pnote"></div><div class="row"><button type="button" id="csv" hidden>Download spreadsheet (CSV)</button></div></div>
  <div class="panel"><h2>Add a holding</h2><div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Search products or cards, e.g. prismatic etb or umbreon" aria-label="Search products and cards"><ul id="hits" role="listbox" hidden></ul></div><form id="add"><label>Set<select id="aset"></select></label><label>Product<select id="aprod"></select></label><label>Quantity<input id="aqty" type="number" min="1" step="1" value="1" required></label><label>Paid per item ($)<input id="acost" type="number" min="0" step="0.01" required></label><button>Add</button></form><div class="row tax" id="ptax"></div><div class="m" id="saved"></div></div>
+ <div class="panel"><h2>Export or import a list</h2><div class="m">One item per line, as quantity x name @ price paid per item. For example: 3 x Prismatic Evolutions Booster Bundle @ 26.94</div>
+  <textarea id="lbox" rows="6" spellcheck="false" aria-label="List of holdings" placeholder="Paste or type a list here"></textarea>
+  <div class="row"><button type="button" id="lexport">Show my list</button><button type="button" id="lcopy">Copy</button><button type="button" id="lcheck">Check list to import</button></div>
+  <div id="lreview"></div><div class="m" id="lmsg" role="status"></div></div>
 </section>
 <section id="v-cmp" class="panel" hidden><h2>Compare</h2>
  <form id="cform" class="row"><select id="cpk" aria-label="Pokémon index to compare"></select><span>vs</span><select id="cwith" aria-label="Compare against"></select><span id="symbox"><input id="csym" role="combobox" aria-expanded="false" aria-controls="ticks" aria-autocomplete="list" aria-label="Stock or ETF symbol or name" value="SPY" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Symbol, name or sector"><ul id="ticks" role="listbox" hidden></ul></span><button id="cgo">Compare</button></form>
@@ -447,6 +454,63 @@ function port(){
  placeItem("pos");
  $("pos").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const gone=list[b.dataset.del];edit(l=>l.filter(x=>!(x.c===gone.c&&x.p===gone.p)))});
 }
+// ---- export and import holdings as plain text ----
+const plain=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9#]+/g," ").trim();
+const setName=c=>SETS.find(x=>x.c===c).n;
+// everything that can be held in one set; the three main products come first so they keep their short keys
+function listItems(c){return[...PROD.map(([n],i)=>({p:i,n:setName(c)+" "+n})),...(OWN[c]||[]).map(o=>({p:o.k,n:o.n})),
+ ...(CARDS[c]?.list||[]).filter(addable).map(o=>({p:o.k,n:cardName(o)+(cardNo(o)?" "+cardNo(o):"")}))].filter(o=>now[c]?.[o.p]!=null)}
+const holdingName=h=>typeof h.p==="number"?setName(h.c)+" "+PROD[h.p][0]:itemName(h.c,h.p);
+const note=t=>$("lmsg").textContent=t;
+async function exportList(){
+ if(!mine.length)return note("You have no holdings to export yet.");
+ note("Getting your list…");await Promise.all(mine.filter(h=>/^s/.test(h.p)).map(h=>loadCards(h.c)));
+ const named=mine.filter(h=>holdingName(h));
+ $("lbox").value=named.map(h=>`${h.q} x ${holdingName(h)} [${h.c}] @ ${h.cost.toFixed(2)}`).join("\n");$("lreview").innerHTML="";
+ note(named.length+" item"+(named.length===1?"":"s")+" listed."+(named.length<mine.length?" "+(mine.length-named.length)+" couldn't be named right now; refresh and try again.":""))}
+function readLine(line){
+ const m=line.match(/^\s*(?:(\d+)\s*[x×]\s+)?(.*?)(?:\s*@\s*\$?\s*([\d,]*\.?\d+))?\s*$/i);
+ let name=m[2],c=null;const tag=name.match(/\s*\[(\w+)\]$/);
+ if(tag&&SETS.some(x=>x.c===tag[1].toUpperCase())){c=tag[1].toUpperCase();name=name.slice(0,tag.index)}
+ return{line,name,c,q:Math.max(1,+m[1]||1),cost:m[3]?+m[3].replace(/,/g,""):null}}
+// an exact name is filled in; anything less is left for the user to choose, never guessed
+function matchLine(r){
+ const want=plain(r.name),sets=r.c?[r.c]:SETS.map(x=>x.c),exact=[];
+ for(const c of sets){const o=listItems(c).find(o=>plain(o.n)===want);if(o)exact.push({c,p:o.p,n:o.n})}
+ if(exact.length===1)return{...r,pick:0,options:exact};
+ const near=exact.length?exact:search(r.name).filter(h=>!r.c||h.c===r.c).map(h=>({c:h.c,p:h.k,n:h.n}));
+ return{...r,pick:-1,options:near.slice(0,8)}}
+const paidGuess=o=>{const m=typeof o.p==="number"?PROD[o.p][1]:/^i/.test(o.p)?retail(o.n):null;return m?{v:mp(m),why:"MSRP"}:{v:now[o.c][o.p].toFixed(2),why:"today's price"}};
+let pending=[];
+async function checkList(){
+ const lines=$("lbox").value.split("\n").filter(l=>l.trim());
+ if(!lines.length)return note("Paste or type a list first.");
+ if(lines.length>300)return note("That's more than 300 lines. Import it in smaller parts.");
+ note("Matching your list…");await Promise.all(SETS.map(x=>loadCards(x.c)));
+ pending=lines.map(l=>matchLine(readLine(l)));showReview();note("")}
+function showReview(){
+ const unsure=pending.filter(r=>r.pick<0).length;
+ $("lreview").innerHTML=`<div class="m">${pending.length} line${pending.length===1?"":"s"}${unsure?`, ${unsure} to choose. Lines left on "Skip" are not added.`:", all matched."}</div>`+
+ pending.map((r,i)=>{const o=r.options[r.pick],g=o&&r.cost==null?paidGuess(o):null;
+  return`<fieldset class="lrow${r.pick<0?" unsure":""}" data-i="${i}"><legend class="m">${esc(r.line.trim())}</legend><select aria-label="Item"><option value="-1">Skip${r.options.length?": choose the item":": no match found"}</option>${r.options.map((x,k)=>`<option value="${k}" ${k===r.pick?"selected":""}>${esc(x.n)} · ${esc(setName(x.c))}</option>`).join("")}</select><label>Qty <input class="lq" type="number" min="1" step="1" value="${r.q}"></label><label>Paid each $ <input class="lc" type="number" min="0" step="0.01" value="${r.cost??g?.v??""}"></label>${g?`<div class="m">No price in your line, so ${g.why} is filled in.</div>`:""}</fieldset>`}).join("")+
+ `<div class="row tax"><label><input type="checkbox" id="lreplace"> Replace my current holdings instead of adding to them</label><button type="button" id="ladd">Add to portfolio</button></div>`;
+ $("lreview").querySelectorAll(".lrow").forEach(el=>{const r=pending[el.dataset.i];
+  el.querySelector("select").onchange=e=>{r.pick=+e.target.value;showReview()};
+  el.querySelector(".lq").oninput=e=>r.q=Math.floor(+e.target.value);
+  el.querySelector(".lc").oninput=e=>r.cost=e.target.value===""?null:+e.target.value});
+ $("ladd").onclick=addList}
+async function addList(){
+ const add=pending.filter(r=>r.pick>=0).map(r=>{const o=r.options[r.pick];return{c:o.c,p:o.p,q:r.q,cost:r.cost??+paidGuess(o).v}}).filter(valid),replace=$("lreplace").checked;
+ if(!add.length)return note("Nothing to add yet. Choose an item and a quantity of at least 1.");
+ if(replace&&mine.length&&!confirm("Replace all your current holdings with this list?"))return;
+ $("ladd").disabled=true;demo=false;
+ if(await edit(l=>add.reduce(addTo,replace?[]:l))){const skipped=pending.length-add.length;pending=[];$("lreview").innerHTML="";$("lbox").value="";
+  note((replace?"Replaced your holdings with ":"Added ")+add.length+" line"+(add.length===1?"":"s")+"."+(skipped?" Skipped "+skipped+".":""))}
+ else $("ladd").disabled=false}
+$("lexport").onclick=exportList;$("lcheck").onclick=checkList;
+$("lbox").oninput=()=>{pending=[];$("lreview").innerHTML="";note("")};
+$("lcopy").onclick=async()=>{const t=$("lbox").value;if(!t)return note("There's nothing to copy yet.");
+ try{await navigator.clipboard.writeText(t);note("Copied.")}catch(e){$("lbox").select();note("Press and hold the selected text to copy it.")}};
 // ---- accounts: optional sign-in so a portfolio follows you between devices ----
 const FB={apiKey:"AIzaSyDL4s5-3cOWLBO5UWkkSUwGuvNHCKxGaqI",authDomain:"ptcg-index.firebaseapp.com",projectId:"ptcg-index",storageBucket:"ptcg-index.firebasestorage.app",messagingSenderId:"635493837089",appId:"1:635493837089:web:e111fd17001b138774f660"};
 let fb=null,auth=null,db=null,signup=false,deleting=false,amsg="";
