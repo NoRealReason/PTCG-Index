@@ -105,6 +105,7 @@ nav button{white-space:nowrap}@media(max-width:420px){nav{gap:0}nav button{paddi
 #v-watch .pname{border:0;background:none;padding:0;border-radius:0;text-align:left;color:inherit;font-weight:700}
 footer{border-top:1px solid var(--line);margin-top:24px;padding-top:10px;color:var(--mut);font-size:12px}footer summary{cursor:pointer}footer h2{font-size:13px;color:var(--ink);margin:12px 0 4px}
 #etf th.mid,#etf td.mid{text-align:center;white-space:nowrap}
+tbody tr:not(.xrow):has(.pname){cursor:pointer}
 @media(max-width:480px){nav{display:grid;grid-template-columns:repeat(3,1fr)}}</style></head><body><div id="pop" hidden><div class="ph" hidden><h2 id="ptitle"></h2><span id="plink"></span></div><div class="m" id="psub"></div><div id="pprice"></div><div id="pw"></div><div id="pdelta"></div><div class="row" id="pview" role="group" aria-label="Graph shows"></div><div class="row" id="pspans"></div><div id="pchart"></div></div><header><div><b>Sealed Index</b><nav id="nav" aria-label="Sections"></nav></div></header>
 <main class="loading">
 <p id="status" class="m" role="status">Loading prices…</p>
@@ -1278,6 +1279,9 @@ function blockTable({el,codes,block,of,total:cost,count,per,setPer,spans,noun,ea
  rows.map(r=>`<tr><td><button class="pname" type="button" data-open="${r.c}">${esc(r.n)}</button></td><td class="mid">${usd(r.x)}<div class="m">(${r.count} ${noun})</div></td><td>${r.w.toFixed(1)}%</td><td>${fp(r.move)}${r.late?`<div class="m">since ${day(r.late)}</div>`:""}</td><td>${a?points(r.push):"—"}</td></tr>`).join("")+"</tbody></table></div>";
  spanRow($(spans),p,[block],setPer);
 }
+// a table row with a name button is clickable anywhere, not only on the name
+addEventListener("click",e=>{if(e.target.closest("button,a,input,select,label,#pop")||String(getSelection()))return;
+ e.target.closest("tbody tr:not(.xrow)")?.querySelector(".pname")?.click()});
 // ---- daily prices saved by the GitHub job ----
 function apply(snaps){
  const after=DATES.at(-1),last={},level={};let prev=null;
